@@ -1,124 +1,224 @@
 ---
-name: faceless-shorts
-description: Make narrated faceless YouTube Shorts / TikToks / Reels fully in code on the user's computer, with a free local AI voice and word-synced captions, $0. Six styles - Deep Dive 3D (Zack D. Films-like 3D "what happens if" body/science explainers), Night File 3D (unsolved mysteries, true crime), Inside Out (flat 2D x-ray explainers), Stick Story (stick-figure "what would you do if" survival steps), Paper Atlas (history in cut paper with maps), Tall Tale 3D (funny true stories with flat 2D cartoon people in a sunny 3D world, one-word captions). Use whenever someone wants a faceless short, a what-if or what-happens-if explainer, a Zack D. Films style video, a mystery or true-crime short, a stick-figure story, a history short, a funny true story or storytime cartoon short, or a video in one of these styles, even from just a topic. Can also upload the finished short to the user's YouTube channel through Zapier when they ask.
+name: cabron-shorts
+description: Toon-shaded 3D cartoon videos in Remotion + React Three Fiber, for vertical Shorts and calm 16:9 films. Covers beat-driven camera work, post-process ink lines, color grading, flicker hunting, deterministic multi-tab rendering, motion blur, captions, sound and QA, with a ready starter project. Use it to start or fix a 3D cartoon video in Remotion, or when a render flickers, shimmers, shows broken outlines or changes between runs.
 ---
 
-# Faceless Shorts
+# cabron-shorts: toon-shaded 3D Shorts and long-form videos in Remotion
 
-You make a finished vertical short from a topic: script, voice, word-synced captions, animated shots, sound and
-music, rendered to MP4. **Everything is code**: canvas drawing, headless Chrome capture, ffmpeg, a local Kokoro voice,
-local Whisper word timing, numpy sound. No AI images or video, no API keys, no credits.
-`SKILL` = the folder this file is in. Projects live in `~/faceless-shorts/<short-name>/`.
+New machine? Follow [SETUP.md](SETUP.md) first (tools, Earshot venv, ElevenLabs + vidIQ connectors, path lines to edit).
 
-| style | what it makes | length · aspect |
-|---|---|---|
-| **Deep Dive 3D** `deep-dive` | the flagship, Zack D. Films-like: sculpted 3D people in sunlit sets, glowing x-ray bodies, camera journeys through blood vessels, shallow focus. "What happens if…?" body and science | 30-45 s · 9:16 |
-| **Night File 3D** `night-file` | unsolved mysteries / true crime: dark 3D places with one light, faceless people (the subject glows red), typewriter dates, case-file inserts | 30-45 s · 9:16 |
-| **Inside Out** `inside-out` | flat 2D "What happens if…?" explainer: a simple hero, x-ray cutaways, bold 1-3 word captions, punchy cuts | 25-40 s · 9:16 |
-| **Stick Story** `stick-story` | "What would you do if…?" survival steps: stick people with acting eyes, flat rooms day/night, gold step cards | 30-45 s · 9:16 |
-| **Paper Atlas** `paper-atlas` | history in cut paper: parchment maps, crimson routes, gold date ribbons, period figures | 30-45 s · 9:16 |
-| **Tall Tale 3D** `tall-tale` | funny true stories: flat 2D cartoon people (big round heads, ink outlines) acting in a sunny 3D small-town world, camera always moving, one-word captions | 40-60 s · 9:16 |
+A field guide distilled from building 3D cartoon Shorts and long-form films in Remotion + three.js / React Three Fiber
+(R3F). Every rule below came from a render that was rejected. Deeper notes live in `references/`:
 
-Which style: body / health / science "what happens if" → **Deep Dive 3D** (or **Inside Out** for a lighter, faster 2D
-look) · creepy, unexplained, true crime, "this happened in 1971" → **Night File 3D** · survival, life hacks, "here's what
-you do" → **Stick Story** · a historical event, "how X happened" → **Paper Atlas** · a funny or clever true story, a con, a loophole, "this guy did X" → **Tall Tale 3D**. If it isn't obvious, ask once.
+- [camera-and-editing.md](references/camera-and-editing.md): the beat rig, transitions, long-form vs Short grammar,
+  vertical reframing
+- [look-and-ink.md](references/look-and-ink.md): grade, lights, the post-process ink outline, materials, numbers that
+  worked
+- [flicker-and-determinism.md](references/flicker-and-determinism.md): every flicker cause found, its fix, how to hunt
+  the next one
+- [render-and-qa.md](references/render-and-qa.md): render recipe, motion blur, the GPU lock, QA tools and thresholds
+- [shorts.md](references/shorts.md): Shorts from scratch and Shorts cut from a long form, captions, sound-off
+  readability
+- [audio-and-voice.md](references/audio-and-voice.md): voice-over workflow, music, SFX levels, loudness
+- [production.md](references/production.md): plan-first workflow, gates, contracts, working with sub-agents and
+  budgets, privacy
+- [characters.md](references/characters.md): one character family, form shading, 3/4 heads, character ink, acting
+- [analytics-loop.md](references/analytics-loop.md): record what each Short tried, pull its numbers (vidIQ),
+  read the report before choosing the next format
+- [sets-and-materials.md](references/sets-and-materials.md): painted textures, per-material recipes, set dressing,
+  real scale, sky, sea and weather
+- [autonomous-short.md](references/autonomous-short.md): **the end-to-end runbook** (channel link → pick the
+  reference → script → Liam VO → silence cut → timings → plan → build → SFX/music/mix → chunked render → QA → cover +
+  SEO), with every command, only fully narrated references (a narration check in `ref_transcribe.py`; picture-first Shorts are retired), and PowerShell gotchas. Follow it when
+  asked to make a Short "on your own".
 
-Each style = `styles/<style>/style-sheet.png` (the look in one image, drawn by the style's own code) + `STYLE.md` (the rules + the engine manual) +
-`example/` (a complete project that renders as-is). **Read the style's STYLE.md in full before planning.**
+`scripts/` (Python 3 + numpy + ffmpeg, paths as arguments): `flicker.py` (one-frame spikes + broken-tab stride test),
+`analyze_pacing.py` (beats/min, % still, % fast, hard cuts, mean L*), `gpu_lock.py` (one render on the GPU at a time; `--gentle` = low priority, 2 tabs, so the PC stays usable),
+`sfx_find.py` (finds and ranks every SFX: Openverse CC0 + Earshot, run with the Earshot venv) and `sfx_files.py`
+(plugs the picks into the mix). `scripts/pipeline/`: `rank_channel.py` (ranks a channel's Shorts by views and
+views/day), `ref_transcribe.py`, `vo_prep.py` (the HF-Space silence cut + word timings + txt) and `render_chunks.ps1`
+(resumable chunked render with a hang watchdog), `progress.py` (which runbook stages are done, stale or partial, and where
+to resume).
 
-## 0. First use on a computer
-`bash SKILL/scripts/setup.sh` until it prints **All set** (checks Node 22+, ffmpeg, Chrome; builds `~/.faceless-shorts/venv`;
-downloads the Kokoro voice ~340 MB and Whisper small.en ~0.5 GB). Install anything missing the free, official way, and ask
-before anything that needs a password. Then `bash SKILL/scripts/selftest.sh` must print **SELFTEST PASSED**: open the
-contact sheet and clip it names and look at them.
+`examples/outlet/`: the full source of a shipped Short (scene code, planner, VO placement, SFX cues, original music,
+mix, cover, SEO), to copy and adapt; see its README.
 
-## 1. Intake (ONE message, defaults filled in)
-Ask only what's unknown, all at once: topic (or "you pick 3 ideas"), a link to a short whose format they like (optional),
-length (default ~30 s), voice (`SKILL/scripts/py SKILL/scripts/voice.py --list`; default `am_michael`), voiceover mode:
-**AI voice** (default) · **their own recording** (they record after seeing the script; `words.py --audio`) ·
-**captions-only** (no voice yet; `estimate.py`), music (built-in bed · none · their own royalty-free file), end line / handle.
-"Just go" = the defaults.
+## 0. Start every new project from `templates/`
+`templates/` is a Remotion 4 starter with the whole look already wired. For a new project:
+1. Copy the contents of `templates/` into the new project folder and run `npm install` (the one install this skill
+   asks for; on the first render Remotion itself also downloads its Chrome Headless Shell, ~130 MB).
+2. Render the demo still first: `npx remotion still src/index.ts Demo out/demo.jpg --scale=0.5 --gl=angle
+   --timeout=240000`. Look at the `DemoHero`, `DemoWide` and `Demo-<mood>` compositions before building a set, so you
+   know the baseline.
+3. Build on it; don't rebuild what is there:
+   - the post chain (ink, grade, bloom, DOF), toon and painted materials, moods (day, dusk, night, cold, lamp,
+     golden), per-character cast lights and the shadow PCF patch;
+   - the beat camera rig (`aim`, `poseAt`, shot presets in `core/shots.ts`);
+   - IK (`solveArm`, `handWorld`, `holdInFront`) for props held in the hand;
+   - all-white captions; a thick-liquid material (`core/liquid.tsx`);
+   - motion blur (`DemoMoveSub` + ffmpeg `tmix`, render-and-qa.md); the word-anchored planner `plan/plan_src.py`;
+   - a finished character system, `src/inkbeat/char/Character3D.tsx`, with one default family (`char/family.ts`: every
+     proportion, palette and face-style number) and three example characters (`char/cast.ts`: an adult, a kid, an
+     elder). Design your own cast by changing the overrides; keep every character of a film in one family
+     (characters.md). `DemoCast` shows the three in one light.
 
-## 2. The plan (ONE screen, then wait)
-Show: title · the full narration, one line per cut, with its caption chunks (`WHAT IF *YOU | SWALLOW *GUM?`) · the shot list,
-one line each (what we see, what moves, which word it lands on) · new components you'll add to the kit, if any · facts and
-their sources. Ask **"Build it?"** and wait.
+For a target look, give Claude 5-10 frames from videos you like, for private analysis only: measure light, color and
+pacing, but don't copy their characters, designs, sets or other distinctive elements. Keep the frames outside the
+project and its git repo, and never ship or publish them.
 
-**Script rules.** Write it the way a person actually talks to a friend: full, flowing sentences with connecting words
-("Well,", "where", "but", "so", "which means"), not a list of short caption-like statements. ~90-110 words for 35 s.
-**A line is a CUT, not a sentence**: split each sentence into 1-3 lines at natural pauses (commas, "and", "where"), so
-the picture changes every 1.5-3.5 s while the voice keeps flowing (voice.py speaks each whole sentence in one pass).
-Shape: hook question, then escalation, a myth or surprise, a twist ("but if you…"), a punchy last line that loops.
-Write numbers as they're said ("seven"). Read it out loud in your head: if it sounds like captions, rewrite it.
-Original writing only: take a format you like, never another creator's script or shots. Every fact is checked against a
-reliable source (list them in `script.json` "sources"). Health topics: accurate, no gore, no scary misinformation.
+## 1. Two grammars: pick the right one
+**Shorts (vertical), the viral 3D cartoon cadence** (measured on a sample of popular 3D cartoon Shorts):
+- **There are no cuts, there are camera beats.** About **56 beats/min** (range 45–66), a new framing every ~0.86 s,
+  hard cuts ≈ 0 per video. The move *is* the transition: dolly, orbit, crane, whip, push-through, dissolve for time
+  jumps.
+- **The camera is never still:** ~5% still frames, ~34% fast-motion frames. Between moves the camera keeps drifting at
+  about a third of peak speed. Moves last ~19 frames with a symmetric ease-in-out and start ~6 frames before their
+  word.
+- Pushes in outnumber pulls out about 2:1. Small rolls inside orbits. Shake only on a comic impact.
+- The key object is on screen in the first 2 s. The pace is fastest in the first 40% and ~25% calmer for the payoff;
+  the explanation gets the longest, calmest holds.
+- **Sentence starts land on a beat** (~68%). Moves follow clauses, not every word.
 
-## 3. Build
-1. `bash SKILL/scripts/new_video.sh <style> <short-name>` copies the example into `~/faceless-shorts/<short-name>/`.
-2. Write `script.json` (lines + caps + gaps; see STYLE.md).
-3. Timing: `SKILL/scripts/py SKILL/scripts/voice.py <proj>` then `SKILL/scripts/py SKILL/scripts/words.py <proj>`
-   (own recording: `words.py <proj> --audio their.m4a`; captions-only: `estimate.py <proj>`).
-4. Rewrite `src/shots.js`: one shot per line (or two for long lines), each placed with `cut(i)` and its key moments on
-   words with `Wd('word', line)`. Reuse the kit (`src/core/kit.js`); add new components there, in the style's look.
-5. In the project: `node tools/capture.mjs check` (must say CHECK OK) → `node tools/capture.mjs cues` →
-   `SKILL/scripts/py tools/mix.py .` → QA (section 4) → `node tools/capture.mjs video renders/<name>.mp4`.
-   Iterating on one shot: `node tools/capture.mjs frames review/f "4.2,4.6"` and look.
+**Long form (16:9), a calm film:** the Shorts cadence on a long film reads as cheap and tiring.
+- **Hold each framing ~3–6 s** (inserts such as a clock, phone or calendar ≥ 2 s), cut with classic coverage (master →
+  medium → close, reverses, keep the 180° line). No orbits, swings, whips, hand-held drift, decorative moves, or
+  inserts that cut away and straight back.
+- **A few zooms:** a slow eased push across a whole hold on about 1 framing in 3, 0.06–0.14 of the lens-to-subject
+  distance.
+- **No burned-in captions** in long form (ship an SRT). Held frames are perfectly still (drift 0): see section 5.
 
-## 4. QA: never show a frame you haven't looked at
-`node tools/capture.mjs sheet review/all.jpg 0.5 10` (a frame every 0.5 s, time-stamped) and read the whole sheet, then key
-frames full size. For every frame ask:
-- **Does it make sense?** One visual mode per shot: if the body is x-ray, ALL of it is x-ray (no shirt sleeves on an x-ray
-  body). Props move with whatever holds them (gum stays in the hand until the hand reaches the mouth). Nothing appears before
-  its cause.
-- **Does it match the narration at that moment?** The picture changes just before its line; reveals land on their word.
-- **Is anything colliding?** Moving things never cross labels, pills, the caption zone (y 1250-1550) or each other by accident.
-- **Captions:** 1-3 words, exactly one yellow word, spelled right, on the word being said, readable on a phone.
-- **Style sheet:** only the palette, flat shapes, x-ray views in cyan, danger in red.
-- **Sound:** voice clear over the music; effects soft (no harsh ticks or beeps).
-Fix, re-render the sheet, re-check. Tell the user what you caught and fixed.
+## 2. Plan first, never type a time
+- Get word timings for the final voice-over (TTS alignment or forced alignment). Write a small `plan_src.py` that
+  anchors every setup and beat to `(turn, "phrase", occurrence)` and generates `plan.json` + the TS module your
+  composition imports (the starter `plan/plan_src.py` does this for shots, captions and tags; add beats and a readable
+  `PLAN.md` as you grow it). To move a beat, edit the source and re-run.
+- Print the stats every run: beats/min, longest holds and where, hard cuts, sentence starts on a beat, an estimate of
+  fast-motion share. **Targets for Shorts: 56 ± 4 beats/min, ≤ 35% fast frames, ≈ 0 hard cuts.** Planning ~10% more
+  beats than the target helps: small moves on flat frames don't register on the analyzer.
+- Light follows the acts: give every act its own light and palette (dusk, night, a cold interior, or a golden payoff).
+- Put sound-off tags in the plan (section 7). Work in gates: plan → STOP → look-dev stills → STOP → pilot/Short →
+  STOP.
 
-## 5. Deliver
-Open the MP4 for the user. Also give: a share copy if > 35 MB (`ffmpeg -i in.mp4 -c:v libx264 -crf 21 -preset slow -c:a aac
--b:a 160k -movflags +faststart share.mp4`), the best cover frame (`capture.mjs frames`), a title, a caption and 5-8 hashtags.
-For own-recording mode, also give them the script with each line's timing to read against. Offer one round of precise changes
-and re-render only what changed.
+## 3. Look: crisp, not milky
+Haze, wide bloom, heavy depth of field, grain and lifted blacks read as cheap. Target:
+- a clear key light with definite shadows; heads with a lit and a shadow side (never flat white);
+- a saturated clean palette per act; bloom only on practical light cores; mild DOF; **no grain**;
+- bright day frames, **mean L\* ≈ 50–54**; slightly lifted, tinted blacks are fine for a Short, true black ink on top;
+- **premium pass**: stronger key and rim, less ambient, a fresnel rim term in the toon material, soft halation on
+  highlights; outdoors, aerial haze and sun rays **in the distance only** (haze on the subject washed the opening
+  out). Eye-check the first second after every light change.
+- **Glow grade + shadow floor (on by default for new films):** in the mood set `grade.glowKeep: 1`, `grade.violet:
+  1–1.2`, `grade.lift: "#0c0814"` and `toon.bump: 1`. Glow then keeps its colour (an oven stays orange), blacks get a
+  soft violet floor (`grade.floor`, default #8c6ad8) without the plum wash, and every painted map catches the light as
+  relief. Without glowKeep, unlit colors > 1.0 burn to cream: keep cores ≤ 1.0–1.2. With it, cores of 1.5–2.5 in an
+  orange/yellow hue bloom in colour (pure red cores still whiten toward salmon: pick #ff7c16, not #ff5a14). Recipe
+  and numbers: look-and-ink.md, "Glow grade and shadow floor".
+- **Hero props get their own painted map** (`toonMaterial({ map, bump })`): a crust, a label, a dial. The generic tiles
+  stay on the set (sets-and-materials.md, "Relief and hero-prop maps").
+- **Ink outlines in post**, not inverted hulls on everything: depth + normal + object-id edges; ink ≥ 2.5% of the
+  frame, colored per mood, never neutral black. Characters get heavier ink than the set. Settings in look-and-ink.md.
+- Warm against cool in every frame, no monochrome washes, no stacked shade tints; shadows colored, never gray; night
+  is luminous ultramarine, not murky (numbers in look-and-ink.md).
+- Painted textures (texture energy ≥ 0.45, but flat surfaces quiet so they don't read as dirt), ≥ 12 props in every
+  framing, real scale, toy-like props (sets-and-materials.md).
+- Characters: one written-down character family, lit and shadow side, 3/4 heads, always acting, never a real person's
+  likeness (characters.md).
+- **Props: dress from the prop library first** (`src/inkbeat/props/`: 36 real-scale props on painted maps with relief,
+  seeded variation; new props join its catalogue and pass the prop sheet; sets-and-materials.md, "The prop library").
+- **Animals: start from the animal kit** (`plan/animal/` + `src/inkbeat/animal/`: cow, dog, wolf; new species from a
+  species file), and pass its turnaround + walk check before any shot (characters.md, "Animals").
 
-## 5b. Publish to YouTube via Zapier (only when the user asks to upload)
-All calls are Code Mode tools: run them inside `execute` as `tools.zapier.*` (do not call them as normal tools). Validated once in a real upload; the values below are exact.
+## 4. Physical plausibility (check every framing)
+- Hands and arms vs blankets, tables, laptops, books, mugs; doors vs heads; bodies vs beds, walls, chairs; walks go
+  through open doorways. If a pose can't avoid it, change the pose, blocking, prop size or framing.
+- Props at real scale (a book ≈ 0.6 × head width), held IN the hand with two-bone IK to a world target, never
+  floating.
+- A floating UI panel is anchored to something (a desk, a wall, a prop); never alone in the air.
+- Signs and labels are mounted ON clear wall (a board 1 cm proud of the wall, the label 4 mm proud of the board),
+  never over a window, never a bare plane floating in front of a facade.
+- Shoulders are round and sloped: arms grow out of a shoulder cap, never out of the corners of a flat-topped torso
+  (no horizontal "T" ledge). Hands are mittens with a thumb, not balls; a hanging hand shows its back, not its thin
+  edge (edge-on it reads as a dark ink blob). Held props stay upright (a mug is never on its side, a book shows its
+  cover) and the hand stays visible on the prop's edge. Zoom-check shoulders and hands at full resolution.
+- Named actions are shown and readable: if the voice says someone lifts, opens or climbs something, show the whole
+  action.
+- The camera is never inside geometry (check the whole move, not only the keys), never above a missing ceiling, never
+  beyond a set edge (an interior must never show sky). Nothing sits where a character's head overhangs its shoulders.
+- Moves between distant framings must stay framed the whole way (no empty sky mid-move): pan from one position or
+  route the move past something.
 
-1. **Connect.** If `list_zapier_skills` has a saved skill for uploading, use it. Otherwise make sure the YouTube app is enabled:
-   `discover_zapier_actions({ app: "YouTube" })` → `enable_zapier_action({ selected_api: "YouTubeV4CLIAPI", app_display_name: "YouTube", action: "upload_video" })`.
-   If no connection exists yet, `manage_zapier_connections({ selected_api: "YouTubeV4CLIAPI" })` returns a connect URL for the user.
-2. **Host the file.** The action's `video` / `thumbnail` params need a URL Zapier's servers can fetch; a local path is silently wrong.
-   Put the MP4 on a temp host, in this order (all tested 2026-11-03; on Windows use `curl.exe`):
-   - a. **litterbox** (1 h to 72 h expiry, up to 1 GB): `curl -F "reqtype=fileupload" -F "time=1h" -F "fileToUpload=@renders/<name>.mp4" https://litterbox.catbox.moe/resources/internals/api.php` → returns the direct URL as plain text.
-   - b. **uguu.se** (about 3 h expiry, good for shorts under 35 MB): `curl -F "files[]=@renders/<name>.mp4" https://uguu.se/upload` → returns JSON; use `files[0].url` (the `d.uguu.se/...` link).
-   - c. **catbox** (permanent, no expiry): same call as (a) without `-F "time=1h"`. Public forever, so only with the user's OK.
-   - Skip these (verified broken 2026-11-03, don't waste retries): 0x0.st (uploads disabled), tmpfiles.org (link is a viewer page, not the raw file), gofile.io (raw download needs an account token), file.io (curl API redirects to its web app), bashupload.com, temp.sh (dead).
-   - **Always verify** the URL before using it: `curl -sSI <url>` must return 200/206 with a video content-type. Never trust a host's JSON without checking.
-   - Tell the user this puts their video on a public temp host that expires by itself.
-3. **Confirm first.** This writes to the user's real channel, so confirm before executing: title, visibility (private / unlisted / public) and category.
-   Resolve `category_id` with `inspect_zapier_actions({ tool_name: "youtube_upload_video", enum_property: "category_id" })` if needed.
-   Comedy = 23 (default suggestion for Tall Tale and Deep Dive), Education = 27, Pets & Animals = 15.
-4. **Upload.**
-   `execute_zapier_write_action({ selected_api: "YouTubeV4CLIAPI", action: "upload_video", tool_name: "youtube_upload_video", params: { video: "<temp URL>", title, description (end it with #shorts), tags: [5-8 hashtags without #], category_id: "23", privacy_status, made_for_kids: false, embeddable: true, notify_subscribers: true, default_language: "en", license: "youtube" } })`
-5. **Report.** The result contains `id`; the link is `https://www.youtube.com/watch?v=<id>`. A vertical video of 60 s or less becomes a Short automatically (no extra field).
-   Open the local file for the user (`tools.browser.preview({ path: "renders/<name>.mp4" })`) and give the YouTube URL in text. The in-app browser often fails to load youtube.com with ERR_ABORTED; that is not a failed upload.
-6. **Thumbnails.** Unlisted uploads don't take a custom thumbnail through this action; offer the saved cover frame if the user later makes the video public.
+## 5. Flicker: the causes found, and the rule behind each fix
+1. **Per-tab state.** Remotion renders with several browser tabs; any three.js state initialized once per tab differs
+   between tabs. **Every frame must be a pure function of the frame number**: no `Math.random`, `Date`,
+   `performance.now`, no one-time-initialized objects whose state changes later, no caches keyed by `Object3D.id`,
+   nothing mutated only on some frames. Example: a shadow camera whose projection was computed once → recompute and
+   call `updateProjectionMatrix()` every render.
+2. **GPU overload.** Three renders in parallel × concurrency 8 lost GL state: every 8th frame went dark. **One render
+   on the GPU at a time** (a lock, see render-and-qa.md); concurrency ≤ 8 for finals, ≤ 3 for tests.
+3. **Camera drift** makes screen-space ink and bloom crawl on fine detail → long-form held frames are perfectly still;
+   Shorts move but use motion blur.
+4. **Dotted ink**: double-sided wavy planes (curtains) → one flat normal per double-sided mesh in the normal pass;
+   object boundaries → object-id edges; sub-pixel sticks → skip ink below a projected thickness; grazing planes → turn
+   off the one-sided depth-jump test; animated grain or ink wobble → 0.
+5. **Z-fighting**: coplanar overlapping boxes (wall corners from two boxes sharing a face, ground slabs whose tops
+   meet) → offset ≥ 1 cm, start the second wall behind the first; decals ≥ 3–4 mm proud; live mirrors off when unused.
+   Bars and frames must only touch, never overlap (overlaps inked a flickering black blob).
+6. **Shadow crawl**: snap the shadow box to whole shadow texels and quantize its size; patch three's screen-locked PCF
+   dither (it crawls under any camera move).
+7. **Memory**: a per-object material cache grew every shot → the browser ran out of memory. Bound every cache.
+8. **Strobing**: fast periodic motion (anything cycling at ~4 Hz) and very fast lens moves read as flicker even with
+   motion blur: cycles ≤ ~2 Hz, big moves ≥ ~0.85 s.
+Hunt the next one with `scripts/flicker.py`, then crop the region over 3 frames (flicker-and-determinism.md).
 
-## Adding a new style (when the user asks)
-Make `styles/<new-style>/` with `style-sheet.png`, `STYLE.md` (same sections as Inside Out: look rules, palette, format,
-engine/kit map, components, shot anatomy, cue types, QA pitfalls) and a complete `example/`. Copy Inside Out's
-`tools/`, `index.html`, `src/main.js`, `src/core/{lib,timing,captions}.js`, then build the new look's kit and shots. The
-shared scripts (voice, words, estimate, new_video, selftest) work unchanged. Add a row to the table above and run
-`selftest.sh` until every style passes.
+## 6. Render and QA (summary; recipe in render-and-qa.md)
+- WebGL in headless Chrome: `--gl=angle`, a long `--timeout` (240 s), one render process, one bundle per project
+  (bundles copy `public/`: clean up old ones you created, watch the disk).
+- **Motion blur on every Short:** render 4 sub-frames per frame across a 180° shutter at 4× fps, average with ffmpeg
+  `tmix`, keep every 4th frame. Captions are keyed to the output frame, so they stay sharp.
+- QA on every render: `flicker.py` (spikes from whips or lightning are fine; trace the rest), `analyze_pacing.py`
+  (beats/min, % still, % fast, cuts, L\*), a 2 fps contact sheet eye-checked for interpenetration and empty frames,
+  loudness, and a **muted** read of the sheet: does the story read without sound?
 
-## 3D styles (Deep Dive, Night File, Tall Tale)
-They render real 3D with three.js in headless Chrome. With a graphics card it's fast and full quality. Without one
-(a laptop without GPU acceleration, a cloud sandbox) render with `SOFTWARE_GL=1 QS='&res=0.6&aa=0&shadow=1024'
-FPS=24` in front of `node tools/capture.mjs ...` (≈2 s per frame; tell the user the render time up front, run it in the
-background, and QA with `sheet review/all.jpg 1 10` first). Their STYLE.md files list the 3D API.
+## 7. Shorts specifics (more in shorts.md)
+- **Captions:** 1–2 lowercase words, swapped exactly on word onsets (2 frames early), no pop or scale, centered at
+  **70% height**, a heavy geometric sans, **≥ 90 px at 1080 wide**, a heavy dark outline, every word white (an accent
+  color is optional). Spoken punctuation kept.
+- **Sound-off readability:** viewers scroll muted. Put the story in the picture with 1–3 word tags painted on the key
+  objects (a year, a price, a label), bold, large, high contrast, **unlit** so the light can't wash them out.
+- **Vertical framing:** subject in the upper part (faces at 30–45% height) so captions at 70% never cover faces.
+- **Zoom levels:** the push inside a hold ~3%/s, on a set change ~12% (7% or 30% read as too busy).
+- The picture ends ~0.7 s after the last word.
 
-## Never
-Generate images or video with AI; spend the user's money or credits; upload to YouTube or any host without the user asking and confirming; copy another creator's script, shots or frames;
-overwrite a user's project without asking; ship a frame you haven't looked at.
+## 8. Audio (more in audio-and-voice.md)
+- Music bed ~14 dB under the speech (long-form edits ~20+ dB), a −3 dB duck under the voice, faded at the end.
+- Story SFX on the exact word, 6–8 per 20 s, **each leveled against the voice** (peak ~8 dB under the voice peak, the
+  loudest 100 ms ≥ 6 dB under the speech RMS); one global SFX gain lets transients and sustained tones jump out.
+- **Source every SFX with Openverse + Earshot; this is required on every video.** Hand-synthesized SFX (sines + noise)
+  scored ~0 on "does it sound like the thing" and the user rejected them: in the cave A/B test the real/Earshot set
+  was "way better". For each distinct sound, write a `cues.json` entry (description, Openverse search words, Earshot
+  request), run `scripts/sfx_find.py` (real CC0 recordings + Earshot takes, ranked by Earshot's listening model,
+  trimmed at the attack) and plug the picks into the mix with `scripts/sfx_files.py`. Synth only as a fallback when
+  it scores higher or nothing is found. Full steps in audio-and-voice.md, "SFX sourcing".
+- Two-pass loudnorm to −14 LUFS, −1 dBTP. Never overlap-crossfade cut VO segments (it shortens audio, captions drift).
+- Check licenses of every music track you ship; a library track can still draw a content claim.
+
+## 9. Production habits that saved the most time
+- **No machine paths in code or docs:** tool paths live in the project's `inkbeat.config.json` (`scripts/inkcfg.py
+  init` writes it); PowerShell scripts dot-source `scripts/pipeline/inkcfg.ps1` for `$py`, `$earshotPy`, `$refsDir`
+  and ffmpeg on PATH. Never ship that file.
+- **Resume, don't redo:** run `scripts/pipeline/progress.py <short>` at the start of every session; it says which
+  runbook stages are done, stale or partial and where to resume, and keeps the decisions log (autonomous-short.md).
+- **Close the loop:** add every published Short to `plan/analytics/shorts.json`, pull its numbers at ~48 h and 7 days,
+  and read `REPORT.md` before planning the next one (analytics-loop.md).
+- A contract file + plan JSON per sequence + one owner per area (core, sets, cast, sequences, UI, audio).
+- A pilot (~80 s or the first 15 s of a Short) under the new rules, shown before rolling out.
+- Shared sets change only additively: a new variant flag that defaults to the old behavior.
+- A typecheck gate before every bundle (one syntax error in an auto-loaded module breaks everyone's bundle).
+- Sub-agents burn budget fast (many in parallel can use up a usage window in well under an hour): default to none, at
+  most 2–3; at most 3 images per step.
+- If asked to work autonomously, don't stop for gates. Confirm a defect still exists before fixing it. For a whole
+  Short from a channel or video link, follow references/autonomous-short.md step by step.
+- Camera keys named after words fire only if that word and occurrence exist; furniture against a wall sits ≥ 1 cm
+  proud of it; a character renders only in the setups where it acts; captions end 0.45 s after their last word.
+- Nothing from the maker's computer or identity in anything published (paths, user names, emails, dates); no real
+  brands or logos (production.md).

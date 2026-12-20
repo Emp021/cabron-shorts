@@ -1,102 +1,102 @@
-# Faceless Shorts
+# cabron-shorts: a Claude Code skill for 3D cartoon Shorts in Remotion
 
-**An AI-agent skill that makes narrated faceless YouTube Shorts, TikToks and Reels 100% in code, on your own computer, for $0.**
+A skill that teaches Claude Code how to make **3D animated cartoon videos in Remotion + three.js / React Three
+Fiber**: vertical Shorts with the camera grammar of viral 3D cartoon Shorts, and calm 16:9 long-form films. It
+contains the rules and measured targets (beats per minute, % still, % fast, caption placement, ink density, texture
+energy, loudness), a crisp toon look with a post-process ink outline, a physical-plausibility checklist, every flicker
+cause found with its fix, a deterministic render recipe with motion blur, a QA routine, and a Remotion 4 starter
+project. Every rule exists because a render was rejected without it.
 
-Give it a topic. It writes the script, voices it with a free local AI voice, times every caption to the spoken word,
-animates every shot, adds sound effects and music, checks its own work frame by frame, and renders an MP4.
+## Made with this skill
 
-No AI image or video generation. No API keys. No credits. Works with **Claude Code, Codex, OpenCode and Antigravity**.
+Every Short below was planned, animated, voiced, scored, rendered and QA'd with cabron-shorts, then published on the
+[Cabron](https://www.youtube.com/@cabronreal) YouTube channel. Click a cover to watch. Titles, descriptions and
+tags for each are in [showcase/README.md](showcase/README.md).
 
-```
-"Make a Deep Dive 3D short: what happens if you crack your knuckles?"
-```
+| | | |
+|:---:|:---:|:---:|
+| [![How Outlets Really Work](showcase/outlet.jpg)](https://www.youtube.com/watch?v=pt9f5tPk0b0)<br>**How Outlets Really Work** 🐹⚡<br><sub>picture-first comedy explainer · full source in [`examples/outlet/`](examples/outlet/)</sub> | [![He Spat Out His Gum… Then Bought It Back](showcase/gum.jpg)](https://www.youtube.com/watch?v=R793k9Mzq98)<br>**He Spat Out His Gum… Then Bought It Back** 😳<br><sub>"how it's made" explainer</sub> | [![POV: You Have Social Anxiety](showcase/anx.jpg)](https://www.youtube.com/watch?v=VjZDOAck1TU)<br>**POV: You Have Social Anxiety** 😰<br><sub>narrated POV comedy</sub> |
+| [![Why Do Dobermans Have Pointy Ears?](showcase/dober.jpg)](https://www.youtube.com/watch?v=WroTTS_KtRY)<br>**Why Do Dobermans Have Pointy Ears?** 🐕<br><sub>animal explainer (animal kit)</sub> | [![The Truck That Can Roll Over You](showcase/tires.jpg)](https://www.youtube.com/watch?v=c1WqQhEhJxo)<br>**The Truck That Can Roll Over You** 😳<br><sub>invention explainer</sub> | [![Can Cows Make Red Milk?](showcase/cow.jpg)](https://www.youtube.com/watch?v=JEVGisqivKs)<br>**Can Cows Make Red Milk?** 🍓🐄<br><sub>science what-if (animal kit)</sub> |
 
----
-
-## Six styles
-
-Each style comes with a one-image style sheet, a style guide (`STYLE.md`) and a complete example project that renders as-is.
-
-| Style | Best for | Example included |
-|---|---|---|
-| **Deep Dive 3D** (flagship) | "What happens if…?" body & science explainers: sculpted 3D people, glowing x-ray bodies, camera trips through blood vessels | *What happens if you hold your breath?* |
-| **Night File 3D** | Unsolved mysteries & true crime: dark 3D rooms, one light, case-file inserts | *The man who jumped out of a plane* (D.B. Cooper) |
-| **Inside Out** | Fast, flat 2D x-ray explainers with bold 1–3 word captions | *What if you swallow gum?* |
-| **Stick Story** | "What would you do if…?" survival steps with stick figures | *What if the power went out for 3 days?* |
-| **Paper Atlas** | History in cut paper, parchment maps and date ribbons | *How one bakery burned down London* |
-| **Tall Tale 3D** | Funny true stories: flat cartoon people in a sunny 3D town, one-word captions | *The girl who was mailed to grandma* |
-
-Style sheets live at `styles/<style>/style-sheet.png`.
-
-## How it works
-
-```
-topic → script.json → Kokoro voice (local) → Whisper word timings (local)
-      → shots drawn in code, each cut & caption landing on its word
-      → procedural sound + music → headless Chrome captures every frame → ffmpeg → MP4
-```
-
-Before you see anything, the agent renders a contact sheet of the whole video and checks every frame: does it match the
-narration, is anything colliding, are captions on the right word. Then it tells you what it caught and fixed.
-
-Optional: when you ask, it can upload the finished short to your YouTube channel through Zapier
-(it always confirms title, visibility and category first).
-
-## Requirements
-
-- An AI coding agent: Claude Code, Codex, OpenCode or Antigravity
-- Node.js 22+, ffmpeg, Google Chrome, Python 3.10+
-- ~1 GB disk for the voice and Whisper models (downloaded once, free)
-- Windows: run the scripts in Git Bash (comes with Git for Windows)
-
-The agent installs anything missing for you.
+**Start with [SETUP.md](SETUP.md):** the complete step-by-step setup (tools, Earshot, connectors, first Short,
+troubleshooting). `scripts/setup_check.ps1` verifies the install.
 
 ## Install
-
-Clone the repo into your agent's skills folder:
-
-| Agent | Skills folder |
-|---|---|
-| Claude Code | `~/.claude/skills/faceless-shorts/` |
-| Codex | `~/.codex/skills/faceless-shorts/` |
-| OpenCode | `~/.config/opencode/skills/faceless-shorts/` |
-| Antigravity | `~/.gemini/config/skills/faceless-shorts/` |
-
-```bash
-git clone https://github.com/Emp021/faceless-shorts.git ~/.claude/skills/faceless-shorts
-cd ~/.claude/skills/faceless-shorts
-bash scripts/setup.sh      # prints "All set"
-bash scripts/selftest.sh   # prints "SELFTEST PASSED"
-```
-
-Start a new agent session and ask for a short.
-
-## Repo layout
+Copy the `cabron-shorts` folder into your project's `.claude/skills/` folder:
 
 ```
-SKILL.md                 what the agent follows (intake → plan → build → QA → deliver)
-scripts/                 setup, selftest, new_video, voice, words, estimate
-styles/<style>/
-  style-sheet.png        the look in one image
-  STYLE.md               look rules, palette, engine and kit manual
-  example/               a complete project that renders as-is
-licenses/                third-party font licenses
+your-project/
+  .claude/
+    skills/
+      cabron-shorts/
+        SKILL.md
+        references/
+        scripts/
+        templates/
 ```
 
-Projects you make go to `~/faceless-shorts/<short-name>/`.
+Claude Code picks it up automatically for matching tasks, or you can ask for it by name.
 
-## Add your own style
+## What's inside
+- `SKILL.md`: the short version of every rule, and how to start a project from `templates/`.
+- `references/`:
+  - `camera-and-editing.md`: the beat rig, transitions, long-form vs Short grammar, lens feel, inserts, retention
+    beats;
+  - `look-and-ink.md`: the ink outline, grade, act-to-light recipes, warm/cool color, shadows, night, blacks, aerial
+    perspective, DOF;
+  - `characters.md`: one character family, form shading, 3/4 heads, character ink, acting, likeness;
+  - `sets-and-materials.md`: painted textures and per-material recipes, set dressing, real scale, sky, sea, weather;
+  - `flicker-and-determinism.md`: every flicker cause found, its fix, how to hunt the next one;
+  - `render-and-qa.md`: render recipe, motion blur, the GPU lock, QA tools and thresholds;
+  - `shorts.md`: Shorts from scratch and cut from a long form, captions, sound-off tags;
+  - `audio-and-voice.md`: voice-over workflow, music, SFX levels, loudness;
+  - `production.md`: plan-first workflow, gates, budget, privacy;
+  - `analytics-loop.md`: log what each Short tried, pull its numbers, read the report before the next format.
+- `templates/`: a Remotion 4 starter with the post chain (ink, grade, bloom, DOF), toon and painted materials, moods,
+  cast lights, the shadow PCF patch, the beat camera rig and shot presets, arm IK, captions, a thick-liquid material,
+  motion blur, the word-anchored planner `plan/plan_src.py`, demo compositions, a character system with one family
+  and three example characters (adult, kid, elder) to adapt, the animal kit (`plan/animal`, `src/inkbeat/animal`:
+  cow, dog, wolf), a prop library of 36 props (`src/inkbeat/props`), and the analytics scripts (`plan/analytics`).
+- `references/autonomous-short.md`: the end-to-end runbook (reference pick → script → voice → plan → build → sound →
+  render → QA → cover/SEO → upload). `examples/outlet/`: a complete worked Short with every plan and source file.
+- `scripts/pipeline/`: channel ranking, reference transcription, Shazam music matching, voice-over silence cut, word
+  alignment, chunked rendering, `progress.py` (where to resume a Short). `scripts/sfx_find.py` + `sfx_files.py`: sound effects from Openverse + Earshot.
+- `scripts/` (Python 3 + numpy + ffmpeg):
+  - `flicker.py VIDEO`: one-frame spikes and the broken-render-tab stride test (exit code 3 on a stride pattern);
+  - `analyze_pacing.py VIDEO`: beats/min, % still, % fast, hard cuts, mean L\*;
+  - `inkcfg.py init|show|get`: the per-machine `inkbeat.config.json` with your tool paths (never shipped);
+  - `gpu_lock.py [--gentle] -- <render command>`: one render on the GPU at a time; `--gentle` keeps the PC usable
+    (low CPU priority, at most 2 render tabs).
 
-Ask your agent to "add a new style". `SKILL.md` explains how to build one from Inside Out's engine; the shared scripts work unchanged.
+## What you need
+- Node.js for the Remotion starter (`npm install` inside the copied `templates/`). WebGL renders need `--gl=angle`.
+  The first render downloads Remotion's Chrome Headless Shell (~130 MB) into `node_modules/.remotion/`.
+- ffmpeg on PATH (motion blur averaging, muxing, loudness, contact sheets).
+- Python 3 with numpy for `scripts/` and the planner.
+- A text-to-speech service with word timings if you want narrated videos (any provider; the workflow is generic).
+- Music you hold a license for.
 
-## Contributing
+**Licenses:** Remotion is not MIT: it is free for individuals and companies of up to 3 people; larger companies need a
+Remotion Company License (remotion.dev/license). This MIT license covers only this skill's own files. Fonts in
+templates/public/fonts/ are under the SIL OFL 1.1. Third-party code: see THIRD_PARTY_NOTICES.md.
 
-Issues and pull requests are welcome: new styles, new kit components, bug fixes, and setup fixes for other platforms.
-If you made a short with it, open an issue and share it.
+## A first prompt
+```
+Using the cabron-shorts skill, start a new Short from templates/, render the demo, then plan a 30 s Short from my
+VO in vo/. Show me the plan, then a look-dev sheet, then build and render it with motion blur and run the QA.
+Stop after each step.
+```
+
+For a target look, give Claude 5-10 frames from videos you like, for private analysis only: measure light, color and
+pacing, but don't copy their characters, designs, sets or other distinctive elements. Keep the frames outside the
+project and its git repo, and never ship or publish them.
+
+## Honest note
+This is a starting point, not a finished pipeline. Your taste, your characters and your channel will need their own
+rules: add them on top as you review renders, the same way these were written. Design your own character family by
+changing the overrides in `templates/src/inkbeat/char/`.
 
 ## License
-
-Code, stories, drawings and sound: [MIT](LICENSE). Third-party parts are listed in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-Please write your own scripts: take a format you like, never copy another creator's script, shots or frames.
+MIT, see [LICENSE](LICENSE). Remotion is not MIT: it is free for individuals and companies of up to 3 people; larger
+companies need a Remotion Company License (remotion.dev/license). This MIT license covers only this skill's own files.
+Fonts in templates/public/fonts/ are under the SIL OFL 1.1. Third-party code: see THIRD_PARTY_NOTICES.md.

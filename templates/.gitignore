@@ -1,0 +1,4 @@
+node_modules/
+out/
+# this machine's tool paths (scripts/inkcfg.py init): never commit or share it
+inkbeat.config.json

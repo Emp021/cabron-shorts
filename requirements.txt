@@ -1,0 +1,7 @@
+# Python 3.11 packages for the skill's scripts (Earshot is installed in its own venv: see SETUP.md)
+numpy>=2.0
+pillow>=10.0
+pydub>=0.25
+faster-whisper>=1.0
+yt-dlp>=2025.1.1
+shazamio>=0.7
