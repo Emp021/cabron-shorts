@@ -76,7 +76,7 @@ Keep it out of the Remotion project folder.
 2. **Optional baseline.** If the Short already has synth cues, write each one to `<out>/_synth/<cue>.wav`. It is then
    scored too, and kept when it wins (the cave tada fanfare did).
 3. **Find + rank:** `$env:EARSHOT_OFFLINE='1'; & $earshotPy -I
-   .claude/skills/cabron-shorts/scripts/sfx_find.py vo/<short>_cues.json vo/sfx_<short>` (run it in the background:
+   <skill>/scripts/sfx_find.py vo/<short>_cues.json vo/sfx_<short>` (run it in the background:
    ~1–5 min per cue on this CPU; the downloads come first). It prints the best score `z` per cue and the Earshot
    design it rendered.
 4. **Check the picks, don't trust them blindly:**
@@ -88,7 +88,7 @@ Keep it out of the Remotion project folder.
    - Check that the pick fits the *moment*: the cave "fire catching" pick was mid-fire crackle, not a whoomp.
    - Meme/brand sounds (vine boom, Discord, Minecraft) aren't on Openverse; don't use them in these Shorts.
 5. **Mix:** in the Short's mix script, after registering its cues, call `sfx_files.apply(S, "vo/sfx_<short>/picks.json")`
-   (add `.claude/skills/cabron-shorts/scripts` to `sys.path`). Level rules stay as above. Spiky recordings get up to
+   (add `<skill>/scripts` to `sys.path`). Level rules stay as above. Spiky recordings get up to
    +6 dB over the peak target automatically, or crackles and clacks get buried under the music.
 6. **Credits + report.** CC0 needs no credit, but list each pick (title, creator, Freesound link from `picks.json`) in
    the plan folder, and tell the user which cues are real, Earshot or synth, and which ones to check by ear. Earshot

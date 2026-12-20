@@ -19,8 +19,21 @@ from pathlib import Path
 
 import numpy as np
 
+def _skill_scripts():
+    """The cabron-shorts scripts folder for any agent (Claude Code, Codex, OpenCode, Antigravity); CABRON_SKILL overrides."""
+    import os
+    root, home = Path(__file__).resolve().parent.parent, Path.home()
+    cands = ([Path(os.environ["CABRON_SKILL"])] if os.environ.get("CABRON_SKILL") else []) + \
+        [root / d / "cabron-shorts" for d in (".claude/skills", ".agents/skills", ".opencode/skills", ".agent/skills")] + \
+        [home / d / "cabron-shorts" for d in (".claude/skills", ".agents/skills", ".codex/skills", ".config/opencode/skills",
+                                              ".gemini/config/skills", ".gemini/antigravity/skills")]
+    for c in cands:
+        if (c / "SKILL.md").exists(): return str(c / "scripts")
+    raise SystemExit("cabron-shorts skill folder not found: set CABRON_SKILL to it")
+
+
 sys.path.insert(0, str(Path(__file__).parent))
-sys.path.insert(0, str(Path(__file__).parent.parent / ".claude/skills/cabron-shorts/scripts"))
+sys.path.insert(0, _skill_scripts())
 import sfx_files  # noqa: E402
 import sfx_mix as S  # noqa: E402
 

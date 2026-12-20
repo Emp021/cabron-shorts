@@ -1,8 +1,10 @@
 # Loads inkbeat.config.json (searched upward from the current folder) into the calling script or shell.
-# Dot-source it:   . .claude/skills/cabron-shorts/scripts/pipeline/inkcfg.ps1
+# Dot-source it:   . <skill>/scripts/pipeline/inkcfg.ps1   (<skill> = this skill's folder, wherever your agent keeps it)
+# Also sets $skill = the skill folder itself, so later commands can use (Join-Path $skill "scripts/...").
 # Sets $py (python.exe), $earshotPy (the Earshot venv's python.exe), $refsDir (private reference downloads) and puts
 # ffmpeg_dir first on $env:PATH for this session. Without a config file it falls back to python/ffmpeg on PATH and the
 # default Earshot and refs folders, and says so. Create the file with: python scripts/inkcfg.py init (project root).
+$skill = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $__cfg = $null
 $__d = (Get-Location).Path
 while ($__d) {

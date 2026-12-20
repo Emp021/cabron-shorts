@@ -7,6 +7,11 @@ description: Toon-shaded 3D cartoon videos in Remotion + React Three Fiber, for 
 
 New machine? Follow [SETUP.md](SETUP.md) first (tools, Earshot venv, ElevenLabs + vidIQ connectors, path lines to edit).
 
+Works the same in Claude Code, Codex, OpenCode and Antigravity. `<skill>` in every command below = the folder this
+SKILL.md is in (e.g. `.claude/skills/cabron-shorts` or `.agents/skills/cabron-shorts`); after
+`. <skill>/scripts/pipeline/inkcfg.ps1`, PowerShell also has it as `$skill`. Connectors: ElevenLabs works through its official
+plugin / hosted MCP server on all four agents; the vidIQ upload is a claude.ai connector, so on other agents the user uploads the MP4 by hand.
+
 A field guide distilled from building 3D cartoon Shorts and long-form films in Remotion + three.js / React Three Fiber
 (R3F). Every rule below came from a render that was rejected. Deeper notes live in `references/`:
 

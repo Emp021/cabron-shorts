@@ -1,6 +1,6 @@
 # cabron-shorts: complete setup guide
 
-This sets up the whole workflow in one go: send Claude Code a reference video link (or just a channel), and it writes
+This sets up the whole workflow in one go: send your coding agent (Claude Code, Codex, OpenCode or Antigravity) a reference video link (or just a channel), and it writes
 the script, voices it, cuts the silences, plans every camera beat on the words, builds a toon-shaded 3D cartoon Short
 in Remotion, sources real sound effects, matches the reference's music, renders with motion blur, runs QA, makes the
 cover and SEO text, and (if you ask) uploads it to YouTube.
@@ -14,7 +14,7 @@ Plan on about an hour for the first setup. Most of it is downloads.
 | | Version tested | Notes |
 |---|---|---|
 | Windows 10 or 11 | Windows 10 Home | The scripts use PowerShell 5.1. macOS/Linux work with small path changes. |
-| Claude Code | desktop app (Code tab) or CLI | A plan that allows long sessions: one Short is several hours of agent work. |
+| A coding agent | Claude Code (tested), Codex, OpenCode or Antigravity | A plan that allows long sessions: one Short is several hours of agent work. |
 | A GPU with WebGL 2 | any recent NVIDIA/AMD/Intel | Renders run in headless Chrome with `--gl=angle`. 16 GB RAM recommended. |
 | Node.js | 20 or newer (tested 26) | For Remotion. |
 | Python | 3.11 | For the planner, voice prep, QA and sound tools. |
@@ -23,7 +23,7 @@ Plan on about an hour for the first setup. Most of it is downloads.
 
 Accounts (all optional, but the full workflow uses them):
 - **ElevenLabs** for the voice-over. The Free plan has **no commercial licence**: upgrade before monetising.
-- **vidIQ** (claude.ai connector) for uploading to YouTube from Claude. The free plan allows 3 uploads a day.
+- **vidIQ** (claude.ai connector, Claude only) for uploading to YouTube from Claude. The free plan allows 3 uploads a day.
 
 ---
 
@@ -73,7 +73,18 @@ Every line should say OK. Fix any MISSING line before you go on.
 ## 3. Install the skill and create a project
 
 1. Make a project folder, for example `Desktop\my-shorts`.
-2. Copy this whole `cabron-shorts` folder to `my-shorts\.claude\skills\cabron-shorts\`.
+2. Copy this whole `cabron-shorts` folder into your agent's skills folder inside `my-shorts\` (keep the folder name
+   `cabron-shorts`: the agents match it to the `name` in `SKILL.md`):
+
+| Agent | Project folder (this project only) | Global folder (all projects) |
+|---|---|---|
+| Claude Code | `.claude/skills/cabron-shorts/` | `~/.claude/skills/cabron-shorts/` |
+| Codex | `.agents/skills/cabron-shorts/` | `~/.agents/skills/cabron-shorts/` |
+| OpenCode | `.opencode/skills/cabron-shorts/` (also reads `.claude/skills/` and `.agents/skills/`) | `~/.config/opencode/skills/cabron-shorts/` |
+| Antigravity | `.agents/skills/cabron-shorts/` | `~/.gemini/config/skills/cabron-shorts/` |
+
+   The docs call that folder `<skill>` (for Codex, `<skill>` = `.agents\skills\cabron-shorts`). The scripts find it
+   on their own; if you keep it anywhere else, set the environment variable `CABRON_SKILL` to it.
 3. Copy the *contents* of `cabron-shorts\templates\` into `my-shorts\` itself (so `package.json` sits in
    `my-shorts\`).
 4. In `my-shorts\`:
@@ -86,7 +97,8 @@ npx remotion still src/index.ts Demo out/demo.jpg --scale=0.5 --gl=angle --timeo
 The first render downloads Remotion's Chrome Headless Shell (~130 MB). Open `out\demo.jpg`: you should see the toon
 look with ink outlines. `npx remotion studio src/index.ts` opens the preview app with the demo compositions.
 
-5. Open `my-shorts\` in Claude Code. The skill loads automatically for matching requests, or ask for "cabron-shorts".
+5. Open `my-shorts\` in your agent. The skill loads automatically for matching requests, or ask for "cabron-shorts"
+   (Codex: `$cabron-shorts`; restart the agent if a new skill doesn't show up).
 
 ---
 
@@ -95,14 +107,14 @@ look with ink outlines. `npx remotion studio src/index.ts` opens the preview app
 Once per computer, from your project's root folder (`my-shorts\`):
 
 ```powershell
-python .claude\skills\cabron-shorts\scripts\inkcfg.py init
+python <skill>\scripts\inkcfg.py init
 ```
 
 It finds your Python, ffmpeg and the Earshot venv and writes `inkbeat.config.json` there; every script and every
 command in the docs reads its tool paths from it, so you never edit a path by hand. Open it and fix any value marked
 MISSING (`python ...\inkcfg.py show` re-checks). Keep this file to yourself: it holds your computer's folder names.
 
-In PowerShell, `. .claude\skills\cabron-shorts\scripts\pipeline\inkcfg.ps1` loads it into the session (`$py`,
+In PowerShell, `. <skill>\scripts\pipeline\inkcfg.ps1` loads it into the session (`$py`,
 `$earshotPy`, `$refsDir`, ffmpeg on PATH); the skill's own scripts do this for you. `templates\.gitignore` keeps the
 file out of git.
 
@@ -111,18 +123,20 @@ outside the project, and never publish a reference.
 
 ---
 
-## 5. Connect the services (in Claude)
+## 5. Connect the services
 
-**ElevenLabs (voice-over).** Install the ElevenLabs plugin for Claude Code (GitHub: elevenlabs/plugin), then sign in
-through its MCP login. Never paste an API key into the chat. The skill uses the voice "Liam - Viral Short-Form
+**ElevenLabs (voice-over).** Install the official ElevenLabs plugin (GitHub: elevenlabs/plugin) and sign in through
+its MCP login: its INSTALL.md has the steps for Claude Code, Codex and Antigravity, and a fallback for other agents such
+as OpenCode (add the hosted MCP server `https://api.elevenlabs.io/v1/mcp` in the agent's MCP settings; it signs in with
+OAuth, no API key). Never paste an API key into the chat. The skill uses the voice "Liam - Viral Short-Form
 Storyteller" (`VCgLBmBjldJmfphyB8sZ`); Claude re-checks the id with the voice list. Pick another narrator if you like.
 Keep one narrator per channel.
 
-**vidIQ (YouTube upload, optional).** In claude.ai > Settings > Connectors, add "vidIQ for Claude", then connect your
+**vidIQ (YouTube upload, optional, Claude only).** In claude.ai > Settings > Connectors, add "vidIQ for Claude", then connect your
 YouTube channel when Claude gives you the sign-in link. Claude asks before every publish. vidIQ can't set "made for
 kids" or pin a comment: do those in YouTube Studio after the upload.
 
-Without these, the workflow still runs: give Claude your own voice-over WAV, word-timings JSON and script TXT, and
+Without these (or on an agent without them), the workflow still runs: give Claude your own voice-over WAV, word-timings JSON and script TXT, and
 upload the finished MP4 yourself.
 
 ---

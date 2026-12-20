@@ -3,8 +3,8 @@
 The exact runbook used on "How Outlets Really Work" (Dec 2026: 26.9 s, made overnight with no questions). Every
 script named here is in `scripts/pipeline/` (generic) or `examples/outlet/` (the outlet Short's own files: copy them
 into the project's `plan/` and `src/<short>/`, rename, then edit). Tool paths come from the machine's
-`inkbeat.config.json` (project root; create it once with `python .claude/skills/cabron-shorts/scripts/inkcfg.py init`):
-start every PowerShell session with `. .claude/skills/cabron-shorts/scripts/pipeline/inkcfg.ps1`, which sets `$py`,
+`inkbeat.config.json` (project root; create it once with `python <skill>/scripts/inkcfg.py init`):
+start every PowerShell session with `. <skill>/scripts/pipeline/inkcfg.ps1`, which sets `$py`,
 `$earshotPy` and `$refsDir` and puts ffmpeg on `$env:PATH`. Never write a machine path into a script or doc.
 
 **Resume first.** At the start of every session, and after a crash, a restart or lost context, run
@@ -101,7 +101,7 @@ still run every check below. End with the deliverables list, the QA numbers and 
 
 ## 6. Render (one GPU render at a time)
 1. `npx.cmd tsc --noEmit -p .` then `npx.cmd remotion bundle src/index.ts --out-dir out/bundle`.
-2. `powershell -ExecutionPolicy Bypass -File .claude/skills/cabron-shorts/scripts/pipeline/render_chunks.ps1 -Total
+2. `powershell -ExecutionPolicy Bypass -File <skill>/scripts/pipeline/render_chunks.ps1 -Total
    <frames×4> -Size 200 -Conc 4 -Comp <Short>Sub -Dir out/<short>_chunks -Out out/<short>_sub.mp4 -MaxMin 10`
    (run in the background). It renders 200-frame chunks in a fresh browser each, skips finished chunks, and kills and
    retries a chunk that hangs past `-MaxMin` (headless Chrome hung several times on outlet; all chunks finished).
@@ -132,7 +132,7 @@ still run every check below. End with the deliverables list, the QA numbers and 
 `out/<short>.mp4`, the cover, `seo.md`, `vo/<short>/script.txt`, the timings JSON, `vo/sfx_<short>/credits.txt`;
 the QA numbers; caveats (voice licence, what the flicker spikes are, the reference stays private).
 
-## 10. Upload (vidIQ connector, only when the user asks)
+## 10. Upload (vidIQ connector, only when the user asks; on agents without vidIQ the user uploads by hand)
 1. `vidiq_social_account_list` (platform YOUTUBE) → the channel's `platformAccountId` and `canPublish`. If nothing is
    listed, `vidiq_connect_youtube_channel` gives a sign-in link the user opens.
 2. Video: `vidiq_video_upload` with `localFile` {path, sizeBytes, "video/mp4"} returns a resumable-upload start URL

@@ -1,4 +1,4 @@
-﻿# Renders ShortSub in chunks (fresh browser per chunk, retries, skips finished chunks), then joins them.
+# Renders ShortSub in chunks (fresh browser per chunk, retries, skips finished chunks), then joins them.
 #   powershell -File plan/render_chunks.ps1          (add -Gentle: low CPU priority, at most 2 tabs; the PC stays usable)
 param([int]$Total = 4532, [int]$Size = 300, [int]$Conc = 3, [string]$Comp = "ShortSub", [string]$Dir = "out/chunks", [string]$Out = "out/short_sub.mp4", [int]$MaxMin = 6, [switch]$Gentle)
 . (Join-Path $PSScriptRoot "inkcfg.ps1")  # $py and ffmpeg on PATH, from inkbeat.config.json
@@ -13,7 +13,7 @@ for ($s = 0; $s -lt $Total; $s += $Size) {
     $t0 = Get-Date
     # watchdog: a sleeping PC or a lost GL context can hang headless Chrome forever without an error, so a chunk that
     # runs past $MaxMin minutes is killed (whole process tree) and retried
-    $lockArgs = @(".claude/skills/cabron-shorts/scripts/gpu_lock.py"); if ($Gentle) { $lockArgs += "--gentle" }
+    $lockArgs = @((Join-Path $skill "scripts/gpu_lock.py")); if ($Gentle) { $lockArgs += "--gentle" }
     $rargs = $lockArgs + @("--", "npx.cmd", "remotion", "render", "out/bundle", $Comp, "$f.part.mp4", "--frames=$s-$e", "--gl=angle", "--timeout=240000", "--concurrency=$Conc", "--codec=h264", "--crf=14", "--pixel-format=yuv420p", "--muted", "--log=error")
     $proc = Start-Process -FilePath $py -ArgumentList $rargs -NoNewWindow -PassThru
     $null = $proc.Handle  # cache the handle, or ExitCode comes back empty on PowerShell 5.1

@@ -1,6 +1,6 @@
-# cabron-shorts: a Claude Code skill for 3D cartoon Shorts in Remotion
+# cabron-shorts: an AI coding-agent skill for 3D cartoon Shorts in Remotion
 
-A skill that teaches Claude Code how to make **3D animated cartoon videos in Remotion + three.js / React Three
+A skill that teaches your coding agent (**Claude Code, Codex, OpenCode or Antigravity**) how to make **3D animated cartoon videos in Remotion + three.js / React Three
 Fiber**: vertical Shorts with the camera grammar of viral 3D cartoon Shorts, and calm 16:9 long-form films. It
 contains the rules and measured targets (beats per minute, % still, % fast, caption placement, ink density, texture
 energy, loudness), a crisp toon look with a post-process ink outline, a physical-plausibility checklist, every flicker
@@ -22,20 +22,38 @@ tags for each are in [showcase/README.md](showcase/README.md).
 troubleshooting). `scripts/setup_check.ps1` verifies the install.
 
 ## Install
-Copy the `cabron-shorts` folder into your project's `.claude/skills/` folder:
 
-```
-your-project/
-  .claude/
-    skills/
-      cabron-shorts/
-        SKILL.md
-        references/
-        scripts/
-        templates/
+One folder works in every agent below: they all read the same Agent Skills format (`SKILL.md` with `name` and
+`description`), and the scripts find their own folder wherever you put it. Clone it into your agent's skills folder
+(keep the name `cabron-shorts`):
+
+| Agent | Project folder (this project only) | Global folder (all projects) |
+|---|---|---|
+| Claude Code | `.claude/skills/cabron-shorts/` | `~/.claude/skills/cabron-shorts/` |
+| Codex | `.agents/skills/cabron-shorts/` | `~/.agents/skills/cabron-shorts/` |
+| OpenCode | `.opencode/skills/cabron-shorts/` (also reads `.claude/skills/` and `.agents/skills/`) | `~/.config/opencode/skills/cabron-shorts/` |
+| Antigravity | `.agents/skills/cabron-shorts/` | `~/.gemini/config/skills/cabron-shorts/` |
+
+```bash
+# Claude Code, inside your project
+git clone https://github.com/Emp021/cabron-shorts.git .claude/skills/cabron-shorts
+# Codex or Antigravity, inside your project
+git clone https://github.com/Emp021/cabron-shorts.git .agents/skills/cabron-shorts
+# OpenCode, inside your project
+git clone https://github.com/Emp021/cabron-shorts.git .opencode/skills/cabron-shorts
 ```
 
-Claude Code picks it up automatically for matching tasks, or you can ask for it by name.
+The agent picks it up for matching requests, or ask for "cabron-shorts" by name (Codex: `$cabron-shorts`). Restart
+the agent if a new skill doesn't appear. Kept somewhere else? Set the environment variable `CABRON_SKILL` to the folder.
+
+| | Claude Code | Codex | OpenCode | Antigravity |
+|---|:---:|:---:|:---:|:---:|
+| Skill, scripts, starter project | ✅ | ✅ | ✅ | ✅ |
+| ElevenLabs voice-over (official plugin) | ✅ | ✅ | ✅ via hosted MCP | ✅ |
+| One-click YouTube upload (vidIQ) | ✅ | upload by hand | upload by hand | upload by hand |
+
+Tested end to end in Claude Code (it made every Short in the showcase). Codex, OpenCode and Antigravity load the same
+folder; the install layout and script paths were checked for each, but no full Short has been made in them yet.
 
 ## What's inside
 - `SKILL.md`: the short version of every rule, and how to start a project from `templates/`.
