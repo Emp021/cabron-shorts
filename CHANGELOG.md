@@ -4,6 +4,7 @@
 
 The biggest update so far: people and objects no longer pass through each other unnoticed, characters move and act with their
 whole body, and the picture is checked at full size before anything is rendered.
+Pictures and clips of version 1 next to version 2: ["See the difference"](README.md#see-the-difference).
 
 ### New: nothing passes through anything
 - **Solidity check** (`templates/plan/solid_check.mjs`): measures the real shapes through a whole Short in about a minute and lists

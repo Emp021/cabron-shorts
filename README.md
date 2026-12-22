@@ -24,9 +24,41 @@ project. Every rule exists because a render was rejected without it.
 
 Full list, how to update from version 1, and known limits: **[CHANGELOG.md](CHANGELOG.md)**.
 
-## Made with this skill
+### See the difference
 
-Every Short below was planned, animated, voiced, scored, rendered and QA'd with cabron-shorts, then published on the
+**The same shots, rendered with version 1 and version 2:** fingers instead of mittens, hands that rest on the ground, real leaves, windows with
+a room behind them, deeper shadows.
+
+![Four shots side by side, version 1 and version 2](showcase/version-2/before-after.jpg)
+
+**People and objects are solid now.** Left: in a version 1 Short he came out through a closed wall. The new check found it, and in version 2
+he walks out of a real doorway. Right: a walk and a reach without and with the new tools.
+
+| Front door (slowed down) | Walking and reaching |
+|:---:|:---:|
+| <img src="showcase/version-2/front-door.gif" width="380" alt="Version 1: a man appears through a solid wall. Version 2: he walks out of a real doorway"> | <img src="showcase/version-2/solid-objects.gif" width="460" alt="Before: a man walks through a table and his hand goes through a wall. After: he walks around the table and his hand stops at the wall"> |
+
+**Whole-body movement:** run, crawl, jump, think, point, facepalm.
+
+<img src="showcase/version-2/moves.gif" width="720" alt="Four characters running, crawling, jumping and acting">
+
+| Living nature | Hero car with a driver |
+|:---:|:---:|
+| <img src="showcase/version-2/living-nature.gif" width="300" alt="A waterfall, a cliff, trees and grass moving in the wind"> | <img src="showcase/version-2/hero-car.gif" width="300" alt="A driver in a modelled red car on a street"> |
+
+**The library car, then and now:**
+
+![The boxy version 1 car and the modelled version 2 car](showcase/version-2/car.jpg)
+
+**All 37 expressions:**
+
+![37 faces of the same character, from neutral to furious](showcase/version-2/expressions.jpg)
+
+## Made with this skill (version 1)
+
+> **These Shorts were made with version 1 of the skill.** Shorts made with version 2 are coming soon, and this section will be updated with them.
+
+Every Short below was planned, animated, voiced, scored, rendered and QA'd with cabron-shorts version 1, then published on the
 [Cabron](https://www.youtube.com/@cabronreal) YouTube channel. Click a cover to watch. Titles, descriptions and
 tags for each are in [showcase/README.md](showcase/README.md).
 

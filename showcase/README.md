@@ -1,5 +1,8 @@
 # Showcase
 
+> **These Shorts were made with version 1 of the skill.** Shorts made with version 2 are coming soon. To see what version 2 changes, look at
+> ["See the difference"](../README.md#see-the-difference).
+
 Six Shorts made with cabron-shorts and published on the [Cabron](https://www.youtube.com/@cabronreal) YouTube channel, with the title, description and
 tags the skill wrote for each (the `seo.md` step of `references/autonomous-short.md`). Click a cover to watch.
 

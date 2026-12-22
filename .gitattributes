@@ -3,3 +3,5 @@
 *.jpg binary
 *.ttf binary
 *.otf binary
+*.gif binary
+*.glb binary
