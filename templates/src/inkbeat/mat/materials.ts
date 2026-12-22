@@ -3,9 +3,9 @@
 import * as THREE from "three";
 import { hashStr, mulberry, PAINTERS } from "./paint";
 
-export type TexKind = "plaster" | "planks" | "wood" | "stone" | "brick" | "roofTiles" | "shingles" | "rock" | "sand" | "grass" | "fabric" | "metal" | "paper" | "bark" | "foliage" | "paint" | "hay" | "clay" | "concrete" | "weave" | "none";
+export type TexKind = "plaster" | "planks" | "wood" | "stone" | "brick" | "roofTiles" | "shingles" | "rock" | "sand" | "grass" | "fabric" | "metal" | "paper" | "bark" | "foliage" | "paint" | "hay" | "clay" | "concrete" | "asphalt" | "siding" | "weave" | "none";
 
-export const TEX_KINDS: TexKind[] = ["plaster", "planks", "wood", "stone", "brick", "roofTiles", "shingles", "rock", "sand", "grass", "fabric", "metal", "paper", "bark", "foliage", "paint", "hay", "clay", "concrete", "weave", "none"];
+export const TEX_KINDS: TexKind[] = ["plaster", "planks", "wood", "stone", "brick", "roofTiles", "shingles", "rock", "sand", "grass", "fabric", "metal", "paper", "bark", "foliage", "paint", "hay", "clay", "concrete", "asphalt", "siding", "weave", "none"];
 
 // World meters covered by one texture tile at texScale = 1 (box/triplanar mapping).
 // planks: 8 boards of 0.22 m; stone: 6 courses of 0.37 m; brick: 16 courses of 7 cm; roof: 8 rows of 0.25 m.
@@ -24,11 +24,13 @@ export const TILE_METERS: Record<TexKind, number> = {
   metal: 1.5,
   paper: 0.5,
   bark: 1.2,
-  foliage: 1.6,
+  foliage: 1.3,
   paint: 0.8,
   hay: 0.9,
   clay: 0.5,
-  concrete: 1.5,
+  concrete: 2.4,
+  asphalt: 3.2,
+  siding: 1.7,
   weave: 0.35,
   none: 1,
 };
@@ -234,11 +236,15 @@ const GRAD = /* glsl */ `
 #ifdef USE_GRADIENTMAP
 	uniform sampler2D gradientMap;
 #endif
+vec3 tnGeomN = vec3( 0.0 ); // the normal before the painted relief tilted it
 vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
 	float dotNL = dot( normal, lightDirection );
 	vec2 coord = vec2( dotNL * 0.5 + 0.5, 0.5 );
 	#ifdef USE_GRADIENTMAP
-		return texture2D( gradientMap, coord ).rgb;
+		// relief may shade a lit surface, never light one that faces away: a level rim light caught every bump of a floor
+		// and speckled the shadows lying on it
+		float gate = dot( tnGeomN, tnGeomN ) > 0.5 ? smoothstep( -0.07, 0.05, dot( tnGeomN, lightDirection ) ) : 1.0;
+		return texture2D( gradientMap, coord ).rgb * gate;
 	#else
 		return vec3( smoothstep( 0.4, 0.6, coord.x ) );
 	#endif
@@ -271,6 +277,7 @@ const FRAG_OUT = /* glsl */ `
 // so mortar lines, grain and crust specks catch the light. Grooves (dark paint) sink, light paint rises.
 const FRAG_BUMP = /* glsl */ `
 #include <normal_fragment_maps>
+tnGeomN = normal;
 #ifdef USE_MAP
   {
     float bk = uBump * uBumpK * (1.0 - smoothstep(uBumpNear, uBumpFar, -vViewPosition.z));

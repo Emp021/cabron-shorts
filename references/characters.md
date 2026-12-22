@@ -22,8 +22,8 @@
 - **Torso as wide as the head or wider** (0.28 h wide, 0.29 h tall, depth 0.72 of the width): `block` (broad
   shoulders, squarer cross-section), `barrel` or `pear`; a short skin neck between torso and chin.
 - **Two-tone limbs:** sleeves in the top color (radius 0.026 → 0.021 h), pants in the bottom color (0.034 → 0.027 h),
-  upper arm 0.125 h, forearm 0.112 h, the arm plane turned 9° forward; cuffs and pant hems; skin mitten hands (radius
-  0.031 h) with a thumb; small shoes with a sole.
+  upper arm 0.125 h, forearm 0.112 h, the arm plane turned 9° forward; cuffs and pant hems; skin hands (radius 0.036 h) with
+  three real fingers and a thumb; sneakers or dress shoes (`look.shoe`) with a sole and laces.
 - **Face (drawn decal):** oval eyes with a highlight and a curved upper lid line, thick arched brows in a darker hair
   color, a hook or button nose, a mouth with a lip line and corner creases, cheek blush; optional lash flick, smile
   lines, mustache, beard, glasses (a mesh). Expressions: eyes (open, wide, half, closed, squint, angry), mouths
@@ -38,6 +38,52 @@
 - **Overrides per character:** `build` (headScale, torso, torsoWidth, torsoDepth, torsoHeight, limb, armLength, hand,
   stoop, neck) and `look` (skin, outfit, colors, hair, hairColor, hat, hatColor, hatBand, glasses, mustache, beard,
   ears, face style, seed). Pass the same `build` and `height` to `core/ik.ts`.
+
+## Movement: use the library, never hand-type joint angles
+The first engine only had stand, walk, sit and lean, with bent-tube limbs; every Short looked stiff and arms twisted.
+Now `pose={{ rig: MOVES.run(ph) }}` drives the whole body (pelvis, spine, shoulders, head, two-bone arms and legs with real
+elbows and knees), and old `armL: [..]` poses still work.
+- **Travel:** walk, run, sneak, march, tired, limp, waddle, tiptoe, crawl, climb, swim. The argument is a PHASE. Get it from
+  the distance covered: `gaitPhase("run", metres, height, build)`, so feet, hands and knees stay planted at any speed.
+  Check `gaitRate(...)` ≤ ~2.5 cycles/s; faster strobes: shorten the path or pick a faster gait. A crawl runs at ~1.3 m/s.
+- **Standing:** stand, handsOnHips, armsCrossed, think, point, wave, shrug, facepalm, headInHands, fistShake, cheer, surrender,
+  cower, drenched, startled, flourish, dance.
+- **Low and seated:** crouch, kneel, kneelBoth, beg, sit, sitFloor, pickUp, drive, lieBack, lieFront.
+- **Action (argument 0..1 through the move):** jump, throw, kick, punch, trip, flail; push, pull, carry.
+- **Between poses:** `act(t, [[0, MOVES.stand()], [0.8, MOVES.point()], ...])` eases with a small overshoot (`springy`);
+  `layer(base, over)` puts an arm action on a walk; `alive(rig, t)` adds breathing and weight shifts to holds.
+- **Overlapping action (optional, off by default):** `act(t, keys, 1)` lets the hips lead and the chest, head, arms and hands
+  arrive 0.04-0.14 s later, so a gesture flows instead of every part stopping at once. Use 0.5-1 on standing gestures, 0.5
+  at most when the character ends lying face down (a palm dipped 2.9 cm under the floor at 1, 0 at 0.5). Measured on crawl,
+  kneel, crouch, sit and pick up: no extra floor contact error. Leave it at 0 when a hand must land exactly on a word.
+- **Kneeling and crawling:** give the leg `kneeAt` (the knee's distance ahead of its hip). The solver lowers the hips until the knee
+  touches and lays the shin back. Knees placed by the ankle hovered 6-11 cm, invisible on a small sheet. After adding a low move,
+  run `plan/contact.ts` (numbers in seconds, no render): planted palms, knees and soles within ~2 cm of 0.
+- **Arms go around the body by themselves:** the elbow swings to the clearest side, so a hand can cross the chest or reach the
+  face without passing through. Touch targets (`touch: "chin"`, `"hip"`, `"brow"`...) put the hand ON the body.
+- **Hands:** `shape` = relaxed, open, flat, fist, point, grip, thumb, pinch. A held prop needs `grip` or `pinch`.
+- Bend the whole body on a strong beat: anticipation (dip) → action → overshoot → settle. A gesture with the arm only is
+  weak at phone size.
+- **New move:** add it to `moves.ts` in leg lengths and arm lengths, render it on the `Poses` lab sheet from side and 3/4 at
+  3+ phases, and look at every one at full size before using it.
+
+### Walking and reaching without passing through things
+`core/keepApart.ts` works on `Block`s, the solid things of the set (a box `w` x `d` with a `yaw`, or `round`; `y0`-`y1` high):
+```tsx
+const BLOCKS: Block[] = [{ x: 0, z: 0, w: 1.3, d: 0.8, y1: 0.8, what: "the table" }];
+const path = walkPath([[-2, 0, 0], [2, 0, 0]], BLOCKS);      // around the table, corners rounded
+const { p, yaw } = path.at(metres);                          // drive the gait from the same metres: gaitPhase("walk", metres, height, build)
+const hand = stopAt(shoulder, target, BLOCKS, 0.06);         // then reachRig({ target: hand, ... })
+```
+A walking adult needs `BODY_R` 0.42 m to each side because the arms swing out to 0.37 m (tiptoe: pass `r: 0.48`). `walkPath` throws when a
+stop is inside a block or no way through exists: fix the blocking of the scene, do not lower `r`.
+
+## Expressions
+`face={EMOTIONS.shocked}`; `faceAt(t, [[0, "smug"], [1.2, "shocked"]])` blends lids, brows, pupils and mouth over ~0.15 s and
+hides the shape change in a blink; `talkMouth(t, words, base)` moves the mouth on quoted lines only. 37 presets from neutral
+to furious, heart-eyed, dizzy, crying, suspicious; extras: tears, sweat, vein, gloom, bags, flush, splat.
+- **Change the face at every story turn** (at least every ~2 s in a comedy), and pair it with a body move of the same feeling.
+- Push it: at phone size a small smirk is invisible. Check at 25% scale that the feeling still reads.
 
 ## Form and light
 - **Lit side and shadow side** on every head (form shading); never flat white.
@@ -109,12 +155,11 @@ Earlier wolves, bats and dogs were rejected as sloppy; the cow and Peanut the ha
   vanish (only a ring shows): root them on the skull surface. Mid greys wash toward cream under the day grade: pick
   coats a step darker than they look in a swatch. A pale lip mask with hard edges reads as a white band: keep mask
   colours close to the coat.
-- Build the body as one custom mesh (surface nets / metaballs, `plan/cow_build.py`, `plan/ham_build.py` in the
-  project) and check the **signed volume is positive (outward winding)** before sculpting or weighting: an inward mesh
+- Build the body as one custom mesh (surface nets / metaballs, as `plan/animal/animal_build.py` does) and check the **signed volume is positive (outward winding)** before sculpting or weighting: an inward mesh
   hides the near skin and shows the inside of the far wall (the cow's "misplaced" eyes).
 - Place eyes by ray-marching onto the head surface from the face direction, then sink them slightly into a lid mound;
   zoom-check the eyes from both sides and in every pose (sleeping, running, exhausted).
-- A look-dev composition of the animal alone (`HamLD.tsx` in `examples/outlet/src`): front, 3/4, profile, close-up,
+- A look-dev composition of the animal alone (`HamLD.tsx` in `examples/animal`): front, 3/4, profile, close-up,
   in its set light, before it goes into any shot.
 - Signature colour accents read at Short size: a pink-red nose (#c83a5e on Peanut), light belly, dark-rimmed eyes with
   a catch light. A mostly dark face reads as a blob: show a light patch or the profile to the lens.

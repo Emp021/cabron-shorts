@@ -263,6 +263,7 @@ export const skinMat = (albedo: string) => {
 
 // ------------------------------------------------------------------ inverted-hull ink
 const HULL_VERT = /* glsl */ `
+uniform float uBack;
 uniform float uWidth;      // object units (character h = 1) at the sides
 uniform float uUnder;      // extra factor for the underside (n.y < 0)
 uniform float uMinPx;      // never thinner than this on screen
@@ -288,6 +289,10 @@ void main() {
   // push the hull a hair back so it never z-fights the surface it outlines
   gl_Position.z += 0.00002 * gl_Position.w;
   #include <clipping_planes_vertex>
+  if (uBack > 0.0) { // sit this far behind the surface: a hand's hull must outline the hand, not poke out between its fingers
+    float zv = -gl_Position.w - uBack;
+    gl_Position.z = (projectionMatrix[2][2] * zv + projectionMatrix[3][2]) / (-zv) * gl_Position.w;
+  }
 }
 `;
 const HULL_FRAG = /* glsl */ `
@@ -308,14 +313,15 @@ export const setCharInk = (c: string) => {
 const hullCache = new Map<string, THREE.ShaderMaterial>();
 
 /** Ink hull: width in object units of the character (h = 1). */
-export const hullMat = (width: number, under = 0.5, color?: string, minPx = INK_PX.min) => {
-  const key = [width.toFixed(5), under, color ?? "shared", minPx].join("|");
+export const hullMat = (width: number, under = 0.5, color?: string, minPx = INK_PX.min, back = 0) => {
+  const key = [width.toFixed(5), under, color ?? "shared", minPx, back].join("|");
   const hit = hullCache.get(key);
   if (hit) return hit;
   const m = new THREE.ShaderMaterial({
     uniforms: {
       uWidth: { value: width },
       uUnder: { value: under },
+      uBack: { value: back },
       uMinPx: { value: minPx },
       uColor: color ? { value: new THREE.Color(color) } : hullUniforms.uInk,
       uViewH: hullUniforms.uViewH,

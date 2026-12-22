@@ -6,6 +6,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import React, { useEffect, useMemo, useRef } from "react";
 import { useCurrentFrame } from "remotion";
 import { PostPipeline } from "./pipeline";
+import type { AirHook } from "./pipeline";
 
 export type PostSettings = {
   outline: {
@@ -33,6 +34,9 @@ export type PostSettings = {
     // double-sided surfaces (curtains, cloth, leaves) ink only their silhouettes, not their folds (default false)
     clothFlat?: boolean;
   };
+  /** contact shading where surfaces meet: strength 0..1.3 (0 = off), radius in world units (default 0.3 m), and the
+   *  sRGB color full occlusion multiplies by (a violet, never gray) */
+  ao?: { strength: number; radius?: number; tint?: string };
   dof: { enabled: boolean; focusDistance: number; focusRange: number; maxBlurPx: number }; // world units from camera
   bloom: {
     enabled: boolean;
@@ -66,6 +70,9 @@ export type PostSettings = {
   };
   vignette: { amount: number; softness: number; color: string }; // corners mix toward color*image by amount
   grain: number; // 0..1 subtle paper/film texture
+  /** optional (default off): air between the lens and the set (post/air.ts: low haze, mist), drawn after the color, depth
+   *  and edge passes and before bloom; returns the picture the rest of the chain reads */
+  air?: AirHook;
 };
 
 /** Tuned defaults: bold plum-black ink on all geometry,

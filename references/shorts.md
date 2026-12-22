@@ -2,7 +2,8 @@
 
 ## From scratch
 1. **Facts and script.** A source list with only checked facts; a script of ~150–170 words for ~60–70 s (the narrator
-   reads ~148–220 words/min depending on the voice speed). Shape: a concrete, strange hook in the first line;
+   reads ~148–220 words/min depending on the voice speed). Voice, hooks and the loop ending: [script-voice.md](script-voice.md).
+   Shape: a concrete, strange hook in the first line;
    escalation in short sentences; one plain explanation; a twist; a last line that lands. Numbers written as words for
    the TTS.
 2. **Voice-over** (audio-and-voice.md) → word timings.
@@ -31,15 +32,6 @@ Design notes that worked:
 - Hide captions after the last word, and end each chunk at its last word's end + 0.45 s: in a Short with voiceless
   stretches a caption held "until the next onset" hangs over seconds of silence.
 
-## Picture-first Shorts (few words, silent stretches): retired 2026-12
-Don't make these: the one we made held 50% of the feed against 70-81% for narrated Shorts. Pick fully narrated
-references and narrate from the first second (autonomous-short.md, section 0). The notes below are kept for reference.
-
-A format tried first on "How Outlets Really Work" (~30 spoken words in 27 s): the story is told by action, signs,
-SFX and music; the voice gives only a few character lines. Full recipe in autonomous-short.md ("Voiceless
-stretches"). Place the cut VO lines where the picture needs them (`outlet_vo_place.py`), anchor beats with offsets
-from word onsets, keep an action and an SFX about every second, and end on a music sting after the punchline.
-
 ## Sound-off readability
 Viewers scroll muted; a plain render with clear tags can beat a beautifully lit one on this alone. Put the story in
 the picture: 1–3 word tags on the key objects (a number on a wall, a label on a box, a name on a sign), bold, large,
@@ -47,7 +39,10 @@ high contrast, unlit. QA: read the 2 fps contact sheet with no sound; if the sto
 
 **Tag discipline:**
 - Tags carry only the story's key facts, taken from the checked sources: about one primary tag per ~15 s (a year, a
-  number, a short label). Other lettering only repeats names or words the voice says.
+  number, a short label). After the opening, other lettering only repeats names or words the voice says.
+- **The opening tag (visible within the first 2 s) adds what the voice leaves out:** 1–3 words on a prop in the first
+  shot, different from the first spoken sentence. Good: the voice says "the wrong food", the order ticket says BURGER.
+  Wasted: the voice says "at the bus stop", the sign says BUS STOP. Captions still show the spoken words as usual.
 - Never a sign on every object; drop a tag when color or costume already says it.
 - Never over a face; always whole inside the frame; never hidden (underwater, behind a prop).
 - **Keep big lettering out of fast move paths:** a lettered board sweeping through an orbit or dolly flickers. Move

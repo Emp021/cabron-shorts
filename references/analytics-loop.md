@@ -6,7 +6,8 @@ comparison in front of the next format decision. Scripts live in the project's `
 ## Files
 - `shorts.json` (hand-written, one entry per Short): the YouTube `video` id once it is public, `kind` (POV comedy,
   science what-if, true story, explainer...), `music` (library / original / reference), `silent` (yes if it has picture-only
-  stretches), and anything else being tested (hook type, length bucket, cover style).
+  stretches), `hook` (which of the six kinds in script-voice.md), and anything else being tested (length bucket,
+  cover style).
 - `features.py`: reads each `src/<short>/plan.gen.json` (length, beats/min, shots, sound-off tags, SFX per 20 s), merges
   `shorts.json`, writes `features.json`.
 - `snapshot_<date>.json`: one vidIQ pull of the channel's videos (`vidiq_user_videos`, 5 credits): published time, views,
@@ -20,7 +21,7 @@ comparison in front of the next format decision. Scripts live in the project's `
 ## When
 1. On publishing: add the Short's entry and video id to `shorts.json`.
 2. At about 48 hours and 7 days: pull a snapshot (and stayed-to-watch when the extension is connected), run
-   `features.py` then `report.py`.
+   `features.py` then `report.py`, and add the Short's first sentence and stayed % to the hook table in script-voice.md.
 3. Before planning the next Short: read `REPORT.md` and say which finding the new Short follows or tests. Change one
    thing at a time against the best performer, so the next report can tell what helped.
 

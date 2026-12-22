@@ -1,0 +1,455 @@
+{
+ "fps": 30,
+ "duration_s": 25.12,
+ "acts": [
+  {
+   "id": "A1",
+   "t": 0.0,
+   "mood": "day",
+   "place": "sunny suburban street: blue sky, green lawns, a bus stop"
+  },
+  {
+   "id": "A2",
+   "t": 14.52,
+   "mood": "dusk",
+   "place": "dusk at his house: orange sky, his windows glowing warm"
+  },
+  {
+   "id": "A3",
+   "t": 17.56,
+   "mood": "rain",
+   "place": "a cold grey rainy morning: wet asphalt, rain streaks"
+  }
+ ],
+ "shots": [
+  {
+   "id": "S01",
+   "t": 0.0,
+   "act": "A1",
+   "in": "open",
+   "lens": "low by the curb: the brown puddle in the foreground, you waiting under the BUS STOP sign; a car speeds in and slams through the puddle, a brown wave rising toward you",
+   "end": 2.88
+  },
+  {
+   "id": "S03",
+   "t": 2.88,
+   "act": "A1",
+   "in": "push",
+   "lens": "medium on you: drenched mud-brown, frozen, dripping",
+   "end": 4.54
+  },
+  {
+   "id": "S04",
+   "t": 4.54,
+   "act": "A1",
+   "in": "whip",
+   "lens": "behind you: you shake a fist after the car driving away; on 'Big' the camera orbits round to your calm face, a finger raised",
+   "end": 7.18
+  },
+  {
+   "id": "S06",
+   "t": 7.18,
+   "act": "A1",
+   "in": "whip",
+   "lens": "at his open driver window: sunglasses, bobbing head, music notes pouring out",
+   "end": 9.46
+  },
+  {
+   "id": "S07",
+   "t": 9.46,
+   "act": "A1",
+   "in": "whip",
+   "lens": "medium-close: you hold up three fingers to us, still dripping",
+   "end": 10.92
+  },
+  {
+   "id": "S08",
+   "t": 10.92,
+   "act": "A1",
+   "in": "whip",
+   "lens": "low on the sidewalk: you crawl on all fours after his car down the street, up to his house (mailbox 42)",
+   "end": 14.52
+  },
+  {
+   "id": "S10",
+   "t": 14.52,
+   "act": "A2",
+   "in": "whip",
+   "lens": "dusk: your eyes peek out of the bush in his front yard, his windows lit",
+   "end": 16.44
+  },
+  {
+   "id": "S11",
+   "t": 16.44,
+   "act": "A2",
+   "in": "push",
+   "lens": "close insert: your notepad in the bush, DAY 7, '7:00 OUT' written",
+   "end": 17.56
+  },
+  {
+   "id": "S12",
+   "t": 17.56,
+   "act": "A3",
+   "in": "whip",
+   "lens": "rainy morning: his house, the big puddle at his curb, your little yellow car waiting down the street",
+   "end": 19.26
+  },
+  {
+   "id": "S13",
+   "t": 19.26,
+   "act": "A3",
+   "in": "whip",
+   "lens": "his front door opens: he steps out in a brand-new white suit, price tag on the sleeve, admiring himself",
+   "end": 21.76
+  },
+  {
+   "id": "S14",
+   "t": 21.76,
+   "act": "A3",
+   "in": "whip",
+   "lens": "through your windshield, wipers going: your grin, hands on the wheel",
+   "end": 22.7
+  },
+  {
+   "id": "S15",
+   "t": 22.7,
+   "act": "A3",
+   "in": "whip",
+   "lens": "low at the puddle: your car blasts through, a brown wave buries him; he freezes, mud-brown and dripping, in exactly your bus-stop pose",
+   "end": 25.12
+  }
+ ],
+ "beats": [
+  {
+   "t": 0.7,
+   "move": "PUSH",
+   "note": "slow push past the puddle toward you and the BUS STOP sign",
+   "word": "bus",
+   "start": 0.5,
+   "shot": "S01"
+  },
+  {
+   "t": 1.6,
+   "move": "PUSH",
+   "note": "the car rushes in; the wave hits with a small comic shake",
+   "word": "car",
+   "start": 1.4,
+   "shot": "S01"
+  },
+  {
+   "t": 2.88,
+   "move": "push",
+   "note": "enter S03",
+   "word": "and soaks",
+   "start": 2.68,
+   "shot": "S03"
+  },
+  {
+   "t": 3.72,
+   "move": "TILT",
+   "note": "down you, from your dripping hair to your soaked shoes",
+   "word": "head",
+   "start": 3.52,
+   "shot": "S03"
+  },
+  {
+   "t": 4.54,
+   "move": "whip",
+   "note": "enter S04",
+   "word": "Most",
+   "start": 4.34,
+   "shot": "S04"
+  },
+  {
+   "t": 5.3,
+   "move": "PUSH",
+   "note": "on your raised fist, the car shrinking away",
+   "word": "yell",
+   "start": 5.1,
+   "shot": "S04"
+  },
+  {
+   "t": 6.28,
+   "move": "ORBIT",
+   "note": "round from behind you to your calm face",
+   "word": "Big",
+   "start": 6.08,
+   "shot": "S04"
+  },
+  {
+   "t": 7.18,
+   "move": "whip",
+   "note": "enter S06",
+   "word": "His music",
+   "start": 6.98,
+   "shot": "S06"
+  },
+  {
+   "t": 8.44,
+   "move": "ORBIT",
+   "note": "small, round the window: notes pour out",
+   "word": "loud",
+   "start": 8.24,
+   "shot": "S06"
+  },
+  {
+   "t": 9.46,
+   "move": "whip",
+   "note": "enter S07",
+   "word": "So,",
+   "start": 9.26,
+   "shot": "S07"
+  },
+  {
+   "t": 10.92,
+   "move": "whip",
+   "note": "enter S08",
+   "word": "First,",
+   "start": 10.72,
+   "shot": "S08"
+  },
+  {
+   "t": 12.5,
+   "move": "DOLLY",
+   "note": "along with you crawling",
+   "word": "crawl",
+   "start": 12.3,
+   "shot": "S08"
+  },
+  {
+   "t": 13.96,
+   "move": "CRANE",
+   "note": "up: his house, mailbox 42",
+   "word": "home.",
+   "start": 13.76,
+   "shot": "S08"
+  },
+  {
+   "t": 14.52,
+   "move": "whip",
+   "note": "enter S10",
+   "word": "Second,",
+   "start": 14.32,
+   "shot": "S10"
+  },
+  {
+   "t": 15.36,
+   "move": "PUSH",
+   "note": "on the eyes in the bush",
+   "word": "bushes",
+   "start": 15.16,
+   "shot": "S10"
+  },
+  {
+   "t": 16.44,
+   "move": "push",
+   "note": "enter S11",
+   "word": "learn",
+   "start": 16.24,
+   "shot": "S11"
+  },
+  {
+   "t": 17.56,
+   "move": "whip",
+   "note": "enter S12",
+   "word": "Third,",
+   "start": 17.36,
+   "shot": "S12"
+  },
+  {
+   "t": 18.54,
+   "move": "CRANE",
+   "note": "down from the rain clouds to the puddle",
+   "word": "rainy",
+   "start": 18.34,
+   "shot": "S12"
+  },
+  {
+   "t": 19.26,
+   "move": "whip",
+   "note": "enter S13",
+   "word": "And the",
+   "start": 19.06,
+   "shot": "S13"
+  },
+  {
+   "t": 21.08,
+   "move": "PUSH",
+   "note": "on the white suit and the price tag",
+   "word": "brand-new",
+   "start": 20.88,
+   "shot": "S13"
+  },
+  {
+   "t": 21.76,
+   "move": "whip",
+   "note": "enter S14",
+   "word": "suit,",
+   "start": 21.56,
+   "shot": "S14"
+  },
+  {
+   "t": 22.7,
+   "move": "whip",
+   "note": "enter S15",
+   "word": "through",
+   "start": 22.5,
+   "shot": "S15"
+  },
+  {
+   "t": 23.38,
+   "move": "PUSH",
+   "note": "on him dripping, frozen",
+   "word": "Now",
+   "start": 23.18,
+   "shot": "S15"
+  },
+  {
+   "t": 23.82,
+   "move": "PULL",
+   "note": "out: him dripping, your car driving off behind",
+   "word": "even.",
+   "start": 23.62,
+   "shot": "S15"
+  }
+ ],
+ "tags": [
+  {
+   "text": "BUS STOP",
+   "t": 0.0,
+   "on": "the bus stop sign",
+   "kind": "label"
+  },
+  {
+   "text": "42",
+   "t": 13.96,
+   "on": "his mailbox",
+   "kind": "label"
+  },
+  {
+   "text": "DAY 7",
+   "t": 14.52,
+   "on": "the notepad page",
+   "kind": "label"
+  },
+  {
+   "text": "7:00 OUT",
+   "t": 16.44,
+   "on": "written in the notepad",
+   "kind": "label"
+  },
+  {
+   "text": "NEW",
+   "t": 21.56,
+   "on": "the price tag on his sleeve",
+   "kind": "label"
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0.0,
+   "id": "birds",
+   "note": "birds chirping on a quiet suburban street"
+  },
+  {
+   "t": 1.3,
+   "id": "car",
+   "note": "a car speeding past"
+  },
+  {
+   "t": 2.64,
+   "id": "splash",
+   "note": "a car splashing through a big puddle"
+  },
+  {
+   "t": 2.69,
+   "id": "splash2",
+   "note": "a water splash layered on the car splash"
+  },
+  {
+   "t": 4.14,
+   "id": "drip",
+   "note": "water dripping off clothes"
+  },
+  {
+   "t": 4.54,
+   "id": "whoosh",
+   "note": "whoosh"
+  },
+  {
+   "t": 7.18,
+   "id": "whoosh",
+   "note": "whoosh"
+  },
+  {
+   "t": 7.28,
+   "id": "bass",
+   "note": "loud bass music thumping from a car"
+  },
+  {
+   "t": 9.46,
+   "id": "whoosh",
+   "note": "whoosh"
+  },
+  {
+   "t": 10.92,
+   "id": "whoosh",
+   "note": "whoosh"
+  },
+  {
+   "t": 14.52,
+   "id": "whoosh",
+   "note": "whoosh"
+  },
+  {
+   "t": 14.72,
+   "id": "crickets",
+   "note": "crickets at dusk"
+  },
+  {
+   "t": 15.36,
+   "id": "rustle",
+   "note": "leaves rustling in a bush"
+  },
+  {
+   "t": 16.44,
+   "id": "scribble",
+   "note": "a pencil scribbling on paper"
+  },
+  {
+   "t": 17.56,
+   "id": "whoosh",
+   "note": "whoosh"
+  },
+  {
+   "t": 17.66,
+   "id": "rain",
+   "note": "steady rain on a street"
+  },
+  {
+   "t": 19.4,
+   "id": "door",
+   "note": "a front door opening"
+  },
+  {
+   "t": 22.44,
+   "id": "rev",
+   "note": "a car engine revving hard"
+  },
+  {
+   "t": 22.88,
+   "id": "splash",
+   "note": "a car splashing through a big puddle"
+  },
+  {
+   "t": 22.93,
+   "id": "splash2",
+   "note": "a water splash layered on the car splash"
+  },
+  {
+   "t": 23.38,
+   "id": "drip",
+   "note": "water dripping off clothes"
+  }
+ ]
+}

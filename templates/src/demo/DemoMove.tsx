@@ -1,5 +1,5 @@
-// A moving shot with the beat rig and motion blur. DemoMove renders at 30 fps (sharp). DemoMoveSub renders SUB
-// sub-frames per output frame over a 180° shutter; average them with ffmpeg tmix (see core/frame.tsx) for real blur.
+// A moving shot with the beat rig and motion blur. DemoMove renders at 30 fps (sharp). DemoMoveSub is
+// the adaptive blur version: 2-16 exposures per output frame (core/blurPlan.ts), averaged by plan/blur_merge.py.
 // Captions are keyed to the OUTPUT frame, so text stays sharp.
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
@@ -8,7 +8,10 @@ import { Character3D, headOf } from "../inkbeat/char/Character3D";
 import { Captions, makeChunks } from "../inkbeat/core/captions";
 import type { Word } from "../inkbeat/core/captions";
 import { CastLight } from "../inkbeat/core/castLight";
-import { subFrame, useFonts } from "../inkbeat/core/frame";
+import { planBlur, subAt } from "../inkbeat/core/blurPlan";
+import { useFonts } from "../inkbeat/core/frame";
+import { faceAt } from "../inkbeat/char/emotions";
+import { act, MOVES } from "../inkbeat/char/moves";
 import { moodOf } from "../inkbeat/core/moods";
 import { aim, poseAt, withShake } from "../inkbeat/core/rig";
 import type { Beat } from "../inkbeat/core/rig";
@@ -28,15 +31,19 @@ const BEATS: Beat[] = [
 const CHUNKS = makeChunks(WORDS, 3);
 export const MOVE_FRAMES = 90;
 
-export const DemoMove: React.FC<{ sub?: boolean }> = ({ sub = false }) => {
+const camAt = (t: number) => {
+  const p = poseAt(aim([2.6, 1.7, 3.4], HEAD, 50, 0.38), BEATS, 0, t, [{ frac: 0.25 }, { frac: 0.12 }]);
+  return withShake(p, p.shake);
+};
+export const demoBlur = () => planBlur({ frames: MOVE_FRAMES, camAt: (t) => ({ cam: camAt(t), shot: 0 }) });
+
+export const DemoMove: React.FC<{ plan?: number[] }> = ({ plan }) => {
   const ready = useFonts();
   const g = useCurrentFrame();
   if (!ready) return <AbsoluteFill style={{ background: "#1a1220" }} />;
-  const { n, fp } = sub ? subFrame(g) : { n: g, fp: g };
+  const { n, fp } = plan ? subAt(plan, g) : { n: g, fp: g };
   const t = fp / 30;
-  const base = aim([2.6, 1.7, 3.4], HEAD, 50, 0.38);
-  const p = poseAt(base, BEATS, 0, t, [{ frac: 0.25 }, { frac: 0.12 }]);
-  const cam = withShake(p, p.shake);
+  const cam = camAt(t);
   const m = moodOf("dusk");
   return (
     <AbsoluteFill style={{ background: "#1a1220" }}>
@@ -47,8 +54,8 @@ export const DemoMove: React.FC<{ sub?: boolean }> = ({ sub = false }) => {
           position={HERO}
           yaw={0.45 + Math.sin(t * 1.3) * 0.08}
           t={t}
-          face={{ eyes: t > 1.95 ? "wide" : "open", mouth: t > 1.95 ? "o" : "smile", brows: "raised" }}
-          pose={{ armL: [10, 10], armR: [46 + Math.sin(t * 3) * 10, 64], armRFwd: 34, headTilt: -4, bob: Math.sin(t * 4) * 3 }}
+          face={faceAt(t, [[0, "happy"], [1.95, "shocked"]])}
+          pose={{ rig: act(t, [[0, MOVES.stand()], [0.85, MOVES.point()], [1.95, MOVES.startled()]]) }}
           faceCamera={cam.pos}
         />
         <CastLight at={HEAD} cam={cam.pos} mood={m} />

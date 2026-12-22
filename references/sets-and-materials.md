@@ -12,7 +12,11 @@ separate a premium frame from a cheap one.
 
 ### Per-material recipes
 - planks: boards 0.15–0.25 m, seams, staggered joints, ±6% per board;
-- siding: 0.15–0.2 m boards, a dark seam plus a 1 px light bevel;
+- siding (`tex="siding"`): long 0.17 m lap boards, a hard shadow under each lap, rain streaks; no butt joints and no nails
+  (planks on a house read as a crate);
+- road (`asphalt`): aggregate, tar-sealed cracks, a repair patch; pavement (`concrete`): broom lines, stains, pits, cracks;
+- lawn (`grass`): broad lush and dry patches, clumps with a dark root and lit tips, a little clover; foliage: three layers of
+  real leaves with midribs;
 - roof tiles and shingles: staggered rows 0.2–0.25 m with a row-shadow line, ±8%, a few darker or mossy;
 - stone 0.4 × 0.25 m and brick 0.22 × 0.07 m, mortar 1.5–2 px, chipped corners, moss at the base;
 - plaster: a ±3% mottle, grime toward the floor, a wallpaper motif every 60–80 px;
@@ -30,11 +34,14 @@ Texture lines (planks, shingles, joints) are painted into the textures at 1–2 
 A light bevel highlight line on the top edges of boxy props gives a toy sheen. Keep everything else matte-ish.
 
 ## The prop library: dress sets from it first (2026-12)
-`src/inkbeat/props/` holds 36 ready props, all real scale, standing on y = 0, a pure function of their props, and all
+`src/inkbeat/props/` holds 46 ready props, all real scale, standing on y = 0, a pure function of their props, and all
 on the painted maps with relief. Import from `./inkbeat/props`; each takes `{ p, yaw, s, seed }` plus its own options.
-- **nature:** Tree, Pine, Palm, Bush, Rock, Scrub (dry for desert), Flowers, GrassTuft.
+- **nature:** Tree, Pine, Palm, Bush, Rock, Scrub (dry for desert), Flowers, GrassTuft; living and heavy ones: Grass, BranchTree, Boulder, Cliff (next section).
 - **street:** StreetLamp (`on`, `light`), TrafficLight (`go`), ParkedCar, Bench, Mailbox (`text`), Planter, Bin,
   Bollard, Hydrant.
+- **facade and ground:** HouseWindow (a room behind the glass, curtains or a blind, a plant, sky glint, `shutters`, a flower
+  `box`, `lit`), Leaves, Pebbles, Crack, Manhole, Drain. It faces +z: turn it with `yaw` toward the street. A window that shows
+  its back is a blank cream rectangle (shipped twice).
 - **home:** Bookshelf, Table, Chair, Rug, PottedPlant, Globe (`spin`), DeskLamp (`on`), WallClock (`hour`),
   AlarmClock (`text`), BookStack (`n`), Mug (`fill`).
 - **farm:** Barn, Fence (`a`, `b`, `n`), HayBale, Barrel, Crate (`size`), Sack, Sandbag, Stool (`tip`), Pail (`fill`).
@@ -55,6 +62,26 @@ on the painted maps with relief. Import from `./inkbeat/props`; each takes `{ p,
 - Pass `width`/`height` from `useVideoConfig()` to `<View>` on any frame that is not 1080 x 1920: the view's canvas
   defaults to 1080 x 1920 and a square frame showed a cropped, zoomed middle.
 
+## Living nature: grass, trees, rock, water, mist (2026-12)
+`src/lab/Nature.tsx` (composition `Nature`) uses all of these in one set: copy from it, and re-check it after any change.
+
+| piece | use it for | notes |
+|---|---|---|
+| `<Grass w d t />` | any lawn or meadow within ~15 m of the lens | real blades in the wind. `keep(x, z)` 0..1 cuts out paths, floors and water and shortens trodden grass; `ground(x, z)` follows a hill. Lay it over a ground mesh of a darker green with `tex="grass"` |
+| `<BranchTree t h cols />` | trees near the action | real limbs and ~5000 leaves; pink blossom through `cols`. Far background: `Tree` is enough |
+| `<Boulder s />`, `<Cliff w h d />` | rock the camera gets near | the geometry is pushed out, so the silhouette breaks up too. `rockify(geometry, amount, size)` does the same to your own dense indexed mesh |
+| `<Waterfall>`, `<River>`, `<Pool>` (`core/water.tsx`) | running water | the pattern travels and never stretches; it takes the light of the mood. `p` of a waterfall is its lip |
+| `<View air={{ mist: [{ at, r }] }}>` | where water lands | soft puffs and droplets that fade at a surface. At night lower `k` or darken `color` |
+
+- Pass the shot's `t` to every one of them: wind and water are pure functions of time.
+- **Define `keep` and `ground` outside the component.** A new function on every render rebuilds the whole lawn each frame.
+- A waterfall needs a calm strip of rock behind it (`<Cliff calm={[x, halfWidth]} />`), or the rock pokes through the water.
+- Stand feet and posts straight into the grass: the blades cover the contact and no ink scribble appears there.
+- Cost at 1080 x 1920 on an old desktop GPU: 1.02 s per frame with all of it in a wide shot, against 1.01 s for the same shot
+  with the simple props; the denser `Nature` set takes 1.22 s. Measure yours with `plan/lab_clip.mjs`.
+- Tested and left out: soft-edged shadows by distance (PCSS, 3.4 times the render time), light from a sky probe (no visible
+  change in this look), marched light shafts (weak, and they grey the set out).
+
 ## Relief and hero-prop maps (from the light-kit port)
 
 - With `toon.bump: 1` every painted tile becomes a height map too: mortar, grain and seams sink, light paint rises, and the
@@ -72,6 +99,22 @@ on the painted maps with relief. Import from `./inkbeat/props`; each takes `{ p,
   (never Math.random). The loaf test: a crust with browned blotches, score cuts and flour specks read as bread; the
   generic "sand" tile read as an orange ball.
 
+## Hero props in Sculta (optional)
+Boxes and cylinders are fine for the set, but the one to three hard objects a Short is about (a car, a machine, an appliance)
+look like stacked blocks. [Sculta](https://github.com/wrong-nebula/sculta) turns a one-page text script into a clean `.glb` in
+about a second. It is a separate tool under GPL-3.0-or-later: install it yourself (SETUP.md), never copy its code into a
+project or this skill. The skill works without it.
+- **Not for** characters, animals, faces, foliage or cloth: use the kits above.
+- Worked example: `examples/sculta-car/` (script, `.glb`, the loader, paint, glass, turning wheels, a driver who holds the wheel).
+- One named part per material. In React give each part its own `M` with our textures: ink and relief work on it unchanged.
+- Script: x forward, y side, z up, metres. In three.js that becomes (x, z, -y), and each mesh needs its `matrixWorld` applied.
+- Version 0.4.7: the GitHub docs are ahead of the npm release (`fillet2d` is missing: use `bevel(vertical, r)`), `mirror(x)`
+  keeps the original too, and a script may make at most 2048 macro calls.
+- **Fit the prop to the character, not the other way round:** arms reach ~0.43 m at 1.8 m tall. Print the shoulder, hand and
+  foot positions, move the prop to them, then check with the body panels off (`cut`).
+- **Wheels:** more than half a spoke gap per frame looks like rolling backwards. Use `wheelSpin(metres, topSpeed)`.
+- Check it like any prop: full-size stills from front, back and close, then a short moving clip through `flicker.py`.
+
 ## Dense set dressing
 - **≥ 12 distinct props in view in every framing**, plus ground clutter on every walkable surface (references show
   12–25 props and hundreds of small repeated elements per frame; a sparse first pass had 3–8).
@@ -84,6 +127,17 @@ What to dress, for example:
   downspout, a flower box, a house number; vary roof color and pitch;
 - a market street: stalls with awnings, crates and barrels, a lantern, signs, a bench, a bulletin board;
 - every window shows something behind it (an interior or the outside view).
+
+## Buildings people walk out of
+A dark panel on a solid box looks like a doorway until someone walks out: then they come through the wall. Use `doorBox(w, h, d, doorW,
+doorH, deep)` from `props/shared.tsx` (a block with a real opening), line the hall with thin dark boxes, build the frame from three
+pieces and let the door swing past 90° so nobody brushes it. Example: `House` in `examples/splash/src/sets.tsx`. The same goes for
+anything that is entered or poured into: a tank, a barrel, a box or a car needs a real hole.
+
+## The floor is half of a vertical frame
+In 9:16 the ground fills the lower 40%. Never leave it one flat colour: cracks, leaves, grit in the gutter, tufts along an edge, a
+manhole or a drain, a cast shadow crossing it. Thin small detail (blades, grit) takes `ink={false}`, or the outline turns it into
+black scribble.
 
 ## Real scale and toy feel
 With a character ≈ 1.6–2.0 m tall:

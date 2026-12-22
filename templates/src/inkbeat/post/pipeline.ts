@@ -6,6 +6,7 @@
 //                      (transparent / sprite / point / line objects are hidden; custom
 //                      ShaderMaterials keep their vertex shader and write a flat normal)
 //   3. edge pass     : depth 2nd-derivative + normal creases -> 1px edge mask + distance fade
+//   3b. contact shading (ambient obscurance) at half size from the same buffers
 //   4. ink pass      : dilate edges into AA lines, darken color; write signed CoC into alpha
 //   5. DOF pass      : golden-angle scatter-as-gather blur
 //   6. bloom         : prefilter + 13-tap downsample chain + tent upsample
@@ -13,6 +14,8 @@
 //                      vignette, paper grain, dither -> canvas (alpha = 1)
 import * as THREE from "three";
 import {
+  AO_BLUR_FRAG,
+  AO_FRAG,
   BLOOM_PREFILTER_FRAG,
   DOF_FRAG,
   dofTaps,
@@ -66,6 +69,15 @@ const halfRT = (w: number, h: number, opts: Partial<THREE.RenderTargetOptions> =
     ...opts,
   });
 
+/** instanced meshes multiply their per-instance colour into every material, also into this data pass: leave it out */
+const plainInk = (m: THREE.Material) => {
+  m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", ""); };
+  m.customProgramCacheKey = () => "plainInk";
+};
+
+export type AirCtx = { gl: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; color: THREE.Texture; depth: THREE.DepthTexture; edge: THREE.WebGLRenderTarget; ao: THREE.WebGLRenderTarget | null; w: number; h: number };
+export type AirHook = (c: AirCtx) => THREE.Texture;
+
 export class PostPipeline {
   w = 0;
   h = 0;
@@ -74,6 +86,8 @@ export class PostPipeline {
   edgeRT!: THREE.WebGLRenderTarget;
   inkRT!: THREE.WebGLRenderTarget;
   dofRT!: THREE.WebGLRenderTarget;
+  aoRT!: THREE.WebGLRenderTarget;
+  aoBlurRT!: THREE.WebGLRenderTarget;
   down: THREE.WebGLRenderTarget[] = [];
   up: THREE.WebGLRenderTarget[] = [];
 
@@ -83,6 +97,8 @@ export class PostPipeline {
 
   edgeMat: Mat;
   inkMat: Mat;
+  aoMat: Mat;
+  aoBlurMat: Mat;
   dofMat: Mat;
   preMat: Mat;
   downMat: Mat;
@@ -111,11 +127,17 @@ export class PostPipeline {
       uNormalThr: { value: 0.3 },
       uJump: { value: 1 },
       uIdEdge: { value: 0 },
+      uSoft: { value: 0 },
       uFadeNear: { value: 20 },
       uFadeFar: { value: 150 },
       ...depthU(),
     });
+    this.aoMat = mkMat(AO_FRAG, { tNormal: { value: null }, tDepth: { value: null }, uRes: { value: new THREE.Vector2() }, uProj: { value: new THREE.Vector2(1, 1) }, uRadius: { value: 0.3 }, ...depthU() });
+    this.aoBlurMat = mkMat(AO_BLUR_FRAG, { tAo: { value: null }, uTexel: { value: new THREE.Vector2() } });
     this.inkMat = mkMat(INK_FRAG, {
+      tAo: { value: this.black },
+      uAo: { value: 0 },
+      uAoTint: { value: new THREE.Vector3(0.3, 0.24, 0.42) },
       tScene: { value: null },
       tEdge: { value: null },
       tDepth: { value: null },
@@ -207,6 +229,9 @@ export class PostPipeline {
     });
     this.inkRT = halfRT(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     this.dofRT = halfRT(w, h);
+    const small = { type: THREE.UnsignedByteType, format: THREE.RGBAFormat } as const;
+    this.aoRT = halfRT(Math.ceil(w / 2), Math.ceil(h / 2), { ...small, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+    this.aoBlurRT = halfRT(Math.ceil(w / 2), Math.ceil(h / 2), small);
     this.down = [];
     this.up = [];
     let lw = w,
@@ -220,7 +245,7 @@ export class PostPipeline {
   }
 
   private disposeTargets() {
-    [this.sceneRT, this.normalRT, this.edgeRT, this.inkRT, this.dofRT, ...this.down, ...this.up].forEach((t) => {
+    [this.sceneRT, this.normalRT, this.edgeRT, this.inkRT, this.dofRT, this.aoRT, this.aoBlurRT, ...this.down, ...this.up].forEach((t) => {
       if (!t) return;
       t.depthTexture?.dispose();
       t.dispose();
@@ -229,7 +254,7 @@ export class PostPipeline {
 
   dispose() {
     this.disposeTargets();
-    [this.edgeMat, this.inkMat, this.dofMat, this.preMat, this.downMat, this.upMat, this.finalMat].forEach((m) => m.dispose());
+    [this.edgeMat, this.aoMat, this.aoBlurMat, this.inkMat, this.dofMat, this.preMat, this.downMat, this.upMat, this.finalMat].forEach((m) => m.dispose());
     this.normalMats.forEach((m) => m.dispose());
     this.quad.geometry.dispose();
     this.black.dispose();
@@ -282,7 +307,23 @@ export class PostPipeline {
       m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, blending: THREE.NoBlending, toneMapped: false });
       m.color.setRGB(0.5, 0.5, 1.0, THREE.LinearSRGBColorSpace);
       m.opacity = step ? 0.52 + step / 255 : 1;
+      plainInk(m);
       this.clothMats.set(step, m);
+    }
+    return m;
+  }
+
+  /** leaves and grass: ink "outer" = one line round the whole crown, "none" = no ink of its own (it still hides ink behind it) */
+  private softMatFor(objId: number, ink: "outer" | "none"): THREE.MeshBasicMaterial {
+    const step = Math.round(((objId * 0.6180339887) % 1) * 119) + 1;
+    const key = 1000 + step * 2 + (ink === "none" ? 1 : 0);
+    let m = this.clothMats.get(key);
+    if (!m) {
+      m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, blending: THREE.NoBlending, toneMapped: false });
+      m.color.setRGB(0.5, 0.5, ink === "none" ? 0.8 : 0.9, THREE.LinearSRGBColorSpace); // normal length 0.6 / 0.8: the mark
+      m.opacity = 0.52 + step / 255;
+      plainInk(m);
+      this.clothMats.set(key, m);
     }
     return m;
   }
@@ -338,6 +379,7 @@ export class PostPipeline {
     const prevShadowAuto = gl.shadowMap.autoUpdate;
     gl.autoClear = true;
 
+    let softInk = false; // leaves or grass in view (userData.inkSoft)
     // 1. color pass
     gl.setRenderTarget(this.sceneRT);
     gl.clear(true, true, true);
@@ -348,7 +390,8 @@ export class PostPipeline {
     const far = cam.far ?? 1000;
     const persp = (camera as THREE.PerspectiveCamera).isPerspectiveCamera ? 1 : 0;
 
-    const needDepth = s.outline.enabled || s.dof.enabled;
+    const ao = persp && s.ao && s.ao.strength > 0 ? s.ao : null;
+    const needDepth = s.outline.enabled || s.dof.enabled || !!ao || !!s.air;
     if (needDepth) {
       // 2. normal + depth pass
       const swapped: { o: THREE.Mesh; m: THREE.Material | THREE.Material[] }[] = [];
@@ -367,8 +410,10 @@ export class PostPipeline {
         o.getWorldScale(tmpS);
         const sc = Math.max(Math.abs(tmpS.x), Math.abs(tmpS.y), Math.abs(tmpS.z));
         const pr = g.parameters;
+        const own = (g.userData as { inkThick?: number }).inkThick; // a mesh that knows its finest part (fingers)
         let thick: number;
-        if (pr && (pr.radius !== undefined || pr.radiusTop !== undefined) && pr.tubularSegments !== undefined) thick = 2 * pr.radius * sc; // tube
+        if (own !== undefined) thick = own * sc;
+        else if (pr && (pr.radius !== undefined || pr.radiusTop !== undefined) && pr.tubularSegments !== undefined) thick = 2 * pr.radius * sc; // tube
         else if (pr && pr.radiusTop !== undefined) thick = 2 * Math.max(pr.radiusTop, pr.radiusBottom ?? 0) * sc; // cylinder
         else {
           // a stick has TWO small extents (a sheet only one): the middle extent of the local box
@@ -390,6 +435,13 @@ export class PostPipeline {
           anyO.material = this.clothMatFor(1000 + o.userData.inkCloud);
           return;
         }
+        const soft = o.userData?.inkSoft as { ink: "outer" | "none"; id: number } | undefined;
+        if (anyO.isMesh && soft) {
+          softInk = true;
+          swapped.push({ o: anyO, m: anyO.material });
+          anyO.material = this.softMatFor(2000 + soft.id, soft.ink);
+          return;
+        }
         if (o.userData && o.userData.outline === false) {
           hidden.push(o);
           return;
@@ -402,6 +454,12 @@ export class PostPipeline {
         // sub-pixel-thin objects (a 3 cm stem 6 m away) rasterize as broken dashes in the depth/normal buffers and
         // their ink twinkles as soon as anything moves: no ink below outline.minPx of projected thickness
         if (minPx > 0 && thinPx(anyO) < minPx) {
+          if (anyO.geometry.userData.inkThick !== undefined) {
+            // small hands far away: keep the outer outline, drop the finger creases (they rasterized as scratches)
+            swapped.push({ o: anyO, m: anyO.material });
+            anyO.material = this.clothMatFor(1500 + (swapped.length % 100));
+            return;
+          }
           hidden.push(o);
           return;
         }
@@ -464,17 +522,37 @@ export class PostPipeline {
       u.uNormalThr.value = s.outline.normalThreshold;
       u.uJump.value = s.outline.jumpEdges ?? 1;
       u.uIdEdge.value = s.outline.idEdges ?? 0;
+      u.uSoft.value = softInk ? 1 : 0;
       u.uFadeNear.value = s.outline.fadeNear ?? 25;
       u.uFadeFar.value = s.outline.fadeFar ?? 160;
       setDepthU(this.edgeMat);
       this.blit(gl, this.edgeMat, this.edgeRT);
     }
 
+    // 3b. contact shading
+    if (ao) {
+      const u = this.aoMat.uniforms;
+      u.tNormal.value = this.normalRT.texture;
+      u.tDepth.value = this.normalRT.depthTexture;
+      u.uRes.value.set(this.aoRT.width, this.aoRT.height);
+      const th = Math.tan((cam.fov * Math.PI) / 360);
+      u.uProj.value.set((th * w) / h, th);
+      u.uRadius.value = ao.radius ?? 0.3;
+      setDepthU(this.aoMat);
+      this.blit(gl, this.aoMat, this.aoRT);
+      this.aoBlurMat.uniforms.tAo.value = this.aoRT.texture;
+      this.aoBlurMat.uniforms.uTexel.value.set(1 / this.aoRT.width, 1 / this.aoRT.height);
+      this.blit(gl, this.aoBlurMat, this.aoBlurRT);
+    }
+
+    // 3c. optional air (haze, mist)
+    const sceneTex = s.air ? s.air({ gl, scene, camera: cam, color: this.sceneRT.texture, depth: this.normalRT.depthTexture!, edge: this.edgeRT, ao: ao ? this.aoBlurRT : null, w, h }) : this.sceneRT.texture;
+
     // 4. bloom from the HDR color pass
     let bloomTex: THREE.Texture = this.black;
     if (s.bloom.enabled && s.bloom.strength > 0) {
       const pu = this.preMat.uniforms;
-      pu.tSrc.value = this.sceneRT.texture;
+      pu.tSrc.value = sceneTex;
       pu.uTexel.value.copy(texel);
       pu.uThreshold.value = s.bloom.threshold;
       pu.uKnee.value = Math.max(0.05, s.bloom.threshold * 0.5);
@@ -505,7 +583,10 @@ export class PostPipeline {
     {
       const u = this.inkMat.uniforms;
       const g = s.grade;
-      u.tScene.value = this.sceneRT.texture;
+      u.tScene.value = sceneTex;
+      u.uAo.value = ao ? ao.strength : 0;
+      u.tAo.value = ao ? this.aoBlurRT.texture : this.black;
+      if (ao) u.uAoTint.value.set(...(hexToRgb(ao.tint ?? "#947fae").map((x) => Math.pow(x, 2.2)) as [number, number, number]));
       u.tEdge.value = this.edgeRT.texture;
       u.tDepth.value = this.normalRT.depthTexture;
       u.tBloom.value = bloomTex;

@@ -39,6 +39,7 @@ uniform float uDepthThr;
 uniform float uNormalThr;
 uniform float uJump;
 uniform float uIdEdge;
+uniform float uSoft;
 uniform float uFadeNear;
 uniform float uFadeFar;
 ${DEPTH_HELPERS}
@@ -52,11 +53,25 @@ vec4 nrm(vec2 uv) {
   vec4 n = texture2D(tNormal, uv);
   return vec4(n.xyz * 2.0 - 1.0, n.a);
 }
+// leaves and grass (userData.inkSoft) carry a flat normal with a marked length: 0.8 = ink only round the outside, 0.6 = no
+// ink. Read unfiltered, all four sub-pixels: a blade is thinner than a pixel and filtering would blur the mark away.
+float kindAt(vec2 uv) {
+  if (uSoft < 0.5) return 1.0;
+  ivec2 s = textureSize(tNormal, 0), c = ivec2(uv * vec2(s));
+  float k = 1.0;
+  for (int i = 0; i < 4; i++) {
+    vec3 n = texelFetch(tNormal, clamp(c - ivec2(i % 2, i / 2), ivec2(0), s - 1), 0).xyz * 2.0 - 1.0;
+    if (max(abs(n.x), abs(n.y)) < 0.012 && n.z < 0.9 && n.z > 0.5) k = min(k, n.z);
+  }
+  return k;
+}
 
 void main() {
   float wc = invZ(vUv);
   vec4 nc = nrm(vUv);
   float edge = 0.0;
+  float kind = kindAt(vUv);
+  float sky = 0.0;
   if (nc.a > 0.5 && wc > 0.0) {
     // --- depth: near side of silhouettes
     vec2 dirs[4];
@@ -66,6 +81,7 @@ void main() {
       vec2 o = dirs[i] * uTexel;
       float wa = invZ(vUv + o);
       float wb = invZ(vUv - o);
+      if (min(wa, wb) <= 0.0) sky = 1.0;
       // center nearer than the average of its neighbors -> negative second derivative
       float lap = (2.0 * wc - wa - wb) / wc;
       // also a hard one-sided jump (thin objects in front of far background)
@@ -83,13 +99,14 @@ void main() {
     for (int i = 0; i < 2; i++) {
       vec2 uv2 = vUv + offs[i] * uTexel;
       vec4 nb = nrm(uv2);
-      if (nb.a < 0.5) continue;
+      if (nb.a < 0.5 || kindAt(uv2) < 0.7) continue;
       float wb = invZ(uv2);
       float diff = 1.0 - dot(normalize(nc.xyz), normalize(nb.xyz));
       float sameDepth = 1.0 - smoothstep(0.03, 0.12, abs(wb - wc) / wc);
       nEdge = max(nEdge, diff * sameDepth);
     }
     float normalEdge = smoothstep(uNormalThr, uNormalThr * 1.6 + 0.02, nEdge);
+    if (kind < 0.9) { depthEdge *= sky; normalEdge = 0.0; }
     edge = max(depthEdge, normalEdge);
     // --- object boundaries: the neighbor belongs to another object (id in the normal pass alpha) and is not
     // nearer -> ink on this side. Solid along the whole boundary, no threshold to hover around.
@@ -101,14 +118,82 @@ void main() {
         vec2 uv2 = vUv + io[i] * uTexel;
         vec4 nb = nrm(uv2);
         if (nb.a < 0.5 || abs(nb.a - nc.a) < 0.002) continue;
-        if (invZ(uv2) <= wc * 1.0005) idE = 1.0;
+        // grass: only where it is clearly behind, never where an object stands in it
+        if (invZ(uv2) <= wc * (kindAt(uv2) < 0.7 ? 0.92 : 1.0005)) idE = 1.0;
       }
       edge = max(edge, idE * uIdEdge);
     }
+    if (kind < 0.9) edge *= kind < 0.7 ? 0.0 : 0.6;
   }
   float dist = wc > 0.0 ? 1.0 / wc : uFar;
   float fade = smoothstep(uFadeNear, uFadeFar, dist);
   gl_FragColor = vec4(edge, fade, 0.0, 1.0);
+}`;
+
+// ---------------------------------------------------------------------------
+// 1b. Contact shading (ambient obscurance) from the same normal + depth buffer, at half resolution: where surfaces
+//     meet or face each other (feet on a floor, an arm on a chest, under a porch, a chin over a collar) less sky light
+//     arrives. Taps on a golden-angle spiral in the plane of the screen, scaled to a WORLD radius; each tap darkens by
+//     how far it rises over the surface. The spiral turns in a fixed 4x4 pixel pattern that the 4x4 blur cancels out
+//     exactly, so there is no noise to crawl.
+export const AO_FRAG = /* glsl */ `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D tNormal;
+uniform sampler2D tDepth;
+uniform vec2 uRes;        // px of this pass
+uniform vec2 uProj;       // tan(half fov) x aspect, tan(half fov)
+uniform float uRadius;    // world units
+${DEPTH_HELPERS}
+vec3 posAt(vec2 uv, float z) { return vec3((uv * 2.0 - 1.0) * uProj * z, -z); }
+void main() {
+  float d = texture2D(tDepth, vUv).x;
+  vec4 n0 = texture2D(tNormal, vUv);
+  if (d >= 0.999999 || n0.a < 0.5) { gl_FragColor = vec4(1.0, 1.0, 0.0, 1.0); return; }
+  float z = viewDist(d);
+  vec3 P = posAt(vUv, z);
+  vec3 N = normalize(n0.xyz * 2.0 - 1.0);
+  float rPx = uRadius / (uProj.y * z) * 0.5 * uRes.y;
+  float rMax = min(rPx, uRes.x * 0.13);
+  float shown = smoothstep(1.5, 5.0, rPx);
+  vec2 cell = mod(floor(gl_FragCoord.xy), 4.0);
+  float turn = (cell.x + cell.y * 4.0) * 0.3926990817;   // sixteen evenly spread turns
+  float jit = mod(cell.x * 5.0 + cell.y * 11.0, 16.0) / 16.0;
+  float sum = 0.0;
+  const int TAPS = 14;
+  for (int i = 0; i < TAPS; i++) {
+    float u = (float(i) + 0.3 + 0.7 * jit) / float(TAPS);
+    float a = float(i) * 2.399963 + turn;
+    float r = rMax * u * u + 1.2;                         // denser near the contact
+    vec2 uv = vUv + vec2(cos(a), sin(a)) * r / uRes;
+    if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) continue;
+    float ds = texture2D(tDepth, uv).x;
+    if (ds >= 0.999999) continue;
+    vec3 v = posAt(uv, viewDist(ds)) - P;
+    float len = length(v);
+    float rise = dot(v / max(len, 1e-4), N) - 0.12;
+    float near = 1.0 - smoothstep(uRadius * 0.35, uRadius, len);
+    sum += max(rise, 0.0) * near;
+  }
+  float ao = clamp(1.0 - 2.1 * sum / float(TAPS), 0.0, 1.0);
+  gl_FragColor = vec4(mix(1.0, ao, shown), 1.0, clamp(z / 40.0, 0.0, 1.0), 1.0);
+}`;
+/** the 4x4 blur that cancels the turn pattern; it stops at depth steps */
+export const AO_BLUR_FRAG = /* glsl */ `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D tAo;
+uniform vec2 uTexel;
+void main() {
+  vec4 c = texture2D(tAo, vUv);
+  float s = 0.0, w = 0.0;
+  for (int y = -2; y < 2; y++) for (int x = -2; x < 2; x++) {
+    vec4 q = texture2D(tAo, vUv + (vec2(float(x), float(y)) + 0.5) * uTexel);
+    float k = 1.0 - smoothstep(0.02, 0.08, abs(q.b - c.b) / max(c.b, 1e-3));
+    s += q.r * (k + 1e-3);
+    w += k + 1e-3;
+  }
+  gl_FragColor = vec4(s / w, 1.0, c.b, 1.0);
 }`;
 
 // ---------------------------------------------------------------------------
@@ -152,6 +237,9 @@ uniform float uViolet;
 uniform vec3 uFloor;
 uniform float uKnee;
 uniform vec2 uRes;
+uniform sampler2D tAo;
+uniform float uAo;       // contact shading strength (0 = off)
+uniform vec3 uAoTint;    // linear: what full occlusion multiplies by (never gray)
 ${DEPTH_HELPERS}
 
 const int MAXI = 9;
@@ -260,6 +348,12 @@ void main() {
     float l0 = luma(col), lb = luma(b);
     float k = clamp(1.0 + uSharpen * (l0 - lb) / max(lb + 0.05, 1e-3), 0.6, 1.6);
     col *= k;
+  }
+  if (uAo > 0.0) {
+    // lights and glowing cores take no contact shade
+    float lit = 1.0 - smoothstep(1.1, 1.9, max(col.r, max(col.g, col.b)));
+    float occ = clamp((1.0 - texture2D(tAo, vUv).r) * uAo, 0.0, 1.0) * lit;
+    col *= mix(vec3(1.0), uAoTint, occ);
   }
   if (uBloom > 0.0) col += texture2D(tBloom, vUv).rgb * uBloom * uBloomTint;
   col = grade(col);

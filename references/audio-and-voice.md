@@ -20,7 +20,7 @@
   browser.
 
 ## Music
-- One continuous bed per piece, starting at a sensible offset, about **14 dB under the speech** for Shorts (long-form
+- One continuous bed per piece, starting at a sensible offset, about **10 dB under the speech** for Shorts (14 dB was too quiet to hear) (long-form
   edits ~20+ dB), a −3 dB duck while the voice speaks (fast attack, slow release), a 0.6 s fade at the end.
 - Pick by measurement if you can't listen (length, steady level, no silent intro) and say so. Check the license of
   every track; even a licensed library track can draw an automated content claim.
@@ -28,11 +28,8 @@
   does, drop that library.
 - Blind picks are a gamble: start from beds the user has already accepted and offer alternatives as short previews.
   Match the bed's mood to the story (a serious story wants a serious bed, not generic chill).
-- **An original bed composed in code is the safest choice for an autonomous build** (no licence, no Content ID):
-  `examples/outlet/plan/outlet_music.py` (marimba, pizzicato, pluck bass, shaker, kick, pad from `cave_music.py` +
-  `sfx_mix.py`). It follows the acts (sparse → hush → groove → full groove one step up at the climax → stop for the
-  payoff) and ends on a deflating muted-brass "wah-wah" sting (4 notes, 0.26/0.26/0.26/0.8 s, falling a semitone each,
-  the last one gliding down) that starts 0.02 s after the last word. Give the picture 1.6 s of tail for it.
+- **Real recorded tracks only.** Beds composed in code were rejected every time, and so were room tone and noise beds. With no
+  Shazam match, pick a real library track in the reference's mood; never fall back to a synth bed.
 - **Given a reference video, find its music first** (`pip install shazamio`):
   1. `python -I scripts/pipeline/find_music.py <ref.mp4> <scratch>` runs Shazam over overlapping windows of the full mix, a
      voice-reduced side channel and a low-voice EQ; add `pitch` as a third argument for sped-up or re-pitched copies.
@@ -96,12 +93,10 @@ Keep it out of the Remotion project folder.
 
 **Re-search, then merge:** put the weak or wrong cues in a second cue file with new search words, run `sfx_find.py`
 into a second folder, and merge only the winners into `picks_final.json` + `credits.txt`
-(`examples/outlet/plan/outlet_picks.py`). Keep the first pick when the retry scores lower. Check the *action* too: a
+(`examples/splash/plan/splash_picks.py`). Keep the first pick when the retry scores lower. Check the *action* too: a
 "plug in" search returned a plug being pulled out.
 
-Worked examples: the outlet Short (`examples/outlet/plan/outlet_cues.json`, `outlet_cues2.json`, `outlet_picks.py`,
-`outlet_mix.py`) and the cave Short (`plan/cave_fetch_real.py`, `cave_pick_sfx.py`, `cave_mix_real.py`, results and
-scores in `out/sound_test/NOTES.md`).
+Worked example: the splash Short (`examples/splash/plan/splash_cues.json`, `splash_picks.py`, `splash_mix.py`).
 
 ## Master
 Two-pass `loudnorm` to **−14 LUFS integrated, −1 dBTP**, LRA ≤ 7. The picture ends ~0.7 s after the last word.

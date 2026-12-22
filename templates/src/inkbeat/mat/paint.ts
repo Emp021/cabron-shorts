@@ -559,26 +559,53 @@ const sand: Painter = (g, S, r) => {
 };
 
 const grass: Painter = (g, S, r) => {
-  fillBase(g, S, 0.78, -0.3);
-  mottle(g, S, r, 60, S * 0.06, S * 0.22, 0.22);
+  fillBase(g, S, 0.66, -0.5);
+  // broad patches: lush, dry and worn ones, so a lawn is never one green
+  for (let i = 0; i < 16; i++) blob(g, S, r() * S, r() * S, S * (0.1 + r() * 0.16), S * (0.06 + r() * 0.1), tone(0.42, -2.2, 0.38), tone(0.42, -2.2, 0));
+  for (let i = 0; i < 12; i++) blob(g, S, r() * S, r() * S, S * (0.08 + r() * 0.12), S * (0.05 + r() * 0.08), rgb(1, 0.96, 0.62, 0.34), rgb(1, 0.96, 0.62, 0));
   g.lineCap = "round";
-  for (let i = 0; i < 2400; i++) {
-    const x = r() * S;
-    const y = r() * S;
-    const l = 18 + r() * 40;
-    const lean = (r() - 0.5) * 10;
-    const v = 0.62 + r() * 0.45;
-    const h = v > 0.9 ? 1.2 : -0.8;
-    g.strokeStyle = tone(v, h, 0.75);
-    g.lineWidth = 2 + r() * 2.5;
+  const blade = (x: number, y: number, l: number, lean: number, w: number, col: string) =>
     wrap(S, (dx, dy) => {
       const bx = x + dx;
       const by = y + dy;
-      if (bx < -30 || bx > S + 30 || by < -30 || by > S + 30) return;
+      if (bx < -60 || bx > S + 60 || by < -10 || by > S + 80) return;
+      g.fillStyle = col;
       g.beginPath();
-      g.moveTo(bx, by);
-      g.quadraticCurveTo(bx + lean * 0.3, by - l * 0.6, bx + lean, by - l);
-      g.stroke();
+      g.moveTo(bx - w, by);
+      g.quadraticCurveTo(bx - w * 0.6 + lean * 0.3, by - l * 0.6, bx + lean, by - l);
+      g.quadraticCurveTo(bx + w * 0.8 + lean * 0.3, by - l * 0.5, bx + w, by);
+      g.fill();
+    });
+  for (let i = 0; i < 1500; i++) blade(r() * S, r() * S, 14 + r() * 26, (r() - 0.5) * 18, 1.6 + r() * 1.6, tone(0.5 + r() * 0.32, -0.9, 0.8));
+  // clumps: a dark root shadow, then a fan of blades, back to front
+  const cl: [number, number, number][] = [];
+  for (let i = 0; i < 210; i++) cl.push([r() * S, r() * S, 0.7 + r() * 0.7]);
+  cl.sort((a, b) => a[1] - b[1]);
+  for (const [x, y, k] of cl) {
+    blob(g, S, x, y, 24 * k, 9 * k, rgb(0.2, 0.2, 0.3, 0.5), rgb(0.2, 0.2, 0.3, 0));
+    const n = 6 + Math.floor(r() * 5);
+    for (let j = 0; j < n; j++) {
+      const u = (j / (n - 1)) * 2 - 1;
+      blade(x + u * 11 * k, y + 2, (30 + 16 * r()) * k * (1 - 0.35 * u * u), u * 22 * k, 2.7 * k, j % 3 === 0 ? tone(1.02, 1.4, 0.95) : tone(0.7 + 0.22 * r(), -0.2, 0.95));
+    }
+  }
+  // clover and tiny daisies, sparse
+  for (let i = 0; i < 26; i++) {
+    const x = r() * S;
+    const y = r() * S;
+    const daisy = i % 3 === 0;
+    wrap(S, (dx, dy) => {
+      for (let k = 0; k < (daisy ? 5 : 3); k++) {
+        const a = (k / (daisy ? 5 : 3)) * Math.PI * 2 + i;
+        g.fillStyle = daisy ? rgb(1, 1, 1, 1) : tone(0.95, 0.5, 0.95);
+        g.beginPath();
+        g.arc(x + dx + Math.cos(a) * 5, y + dy + Math.sin(a) * 4, daisy ? 3.6 : 5, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.fillStyle = daisy ? rgb(1, 0.78, 0.2, 1) : tone(0.55, -1, 0.7);
+      g.beginPath();
+      g.arc(x + dx, y + dy, 2.6, 0, Math.PI * 2);
+      g.fill();
     });
   }
 };
@@ -680,27 +707,36 @@ const bark: Painter = (g, S, r) => {
 
 /** foliage: overlapping leaf clumps, each lit on its upper edge and shaded below, with leaf-tip flecks */
 const foliage: Painter = (g, S, r) => {
-  fillBase(g, S, 0.78, 0.2);
-  for (let i = 0; i < 140; i++) {
-    const x = r() * S;
-    const y = r() * S;
-    const rad = S * (0.025 + r() * 0.045);
-    blob(g, S, x, y + rad * 0.25, rad, rad * 0.8, tone(0.55, -1, 0.45), tone(0.55, -1, 0));
-    blob(g, S, x, y - rad * 0.2, rad * 0.8, rad * 0.6, tone(1, 1, 0.55), tone(1, 1, 0));
-  }
-  for (let i = 0; i < 900; i++) {
-    const x = r() * S;
-    const y = r() * S;
-    const a = r() * Math.PI;
-    const l = 3 + r() * 6;
-    g.strokeStyle = r() < 0.6 ? tone(1, 1, 0.5) : tone(0.5, -1, 0.4);
-    g.lineWidth = 2 + r() * 2;
-    g.lineCap = "round";
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
-    g.stroke();
-  }
+  fillBase(g, S, 0.62, -1.4);
+  // leaves in three passes, dark and deep to light and near, each with a midrib and a lit edge
+  const leaf = (x: number, y: number, a: number, l: number, v: number, h: number) =>
+    wrap(S, (dx, dy) => {
+      const cx = x + dx;
+      const cy = y + dy;
+      if (cx < -l || cx > S + l || cy < -l || cy > S + l) return;
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(a);
+      g.beginPath();
+      g.moveTo(-l * 0.5, 0);
+      g.quadraticCurveTo(-l * 0.05, -l * 0.42, l * 0.5, 0);
+      g.quadraticCurveTo(-l * 0.05, l * 0.42, -l * 0.5, 0);
+      g.fillStyle = tone(v, h);
+      g.fill();
+      g.strokeStyle = tone(v * 0.55, -1, 0.6);
+      g.lineWidth = 1.6;
+      g.stroke();
+      g.strokeStyle = tone(Math.min(1.1, v * 1.25), 1.2, 0.7);
+      g.lineWidth = 1.8;
+      g.beginPath();
+      g.moveTo(-l * 0.4, 0);
+      g.lineTo(l * 0.36, 0);
+      g.stroke();
+      g.restore();
+    });
+  for (let i = 0; i < 34; i++) blob(g, S, r() * S, r() * S, S * (0.06 + r() * 0.08), S * (0.05 + r() * 0.07), tone(0.44, -2, 0.5), tone(0.44, -2, 0));
+  for (const [n, v0, l0] of [[520, 0.68, 46], [620, 0.84, 44], [380, 1.0, 40]] as [number, number, number][])
+    for (let i = 0; i < n; i++) leaf(r() * S, r() * S, r() * Math.PI * 2, l0 * (0.75 + 0.5 * r()), v0 + 0.1 * r(), v0 > 0.9 ? 1.3 : -0.4);
 };
 
 /** painted metal / painted wood: a smooth coat with worn, chipped spots (darker primer ring, light bare centre) */
@@ -772,17 +808,118 @@ const clay: Painter = (g, S, r) => {
 };
 
 /** concrete / cast stone: fine aggregate, pores and soft stains */
+// a hand-drawn crack: a jagged wrapped polyline with a lit lower lip, forking once or twice
+const crack = (g: C2, S: number, r: Rng, x: number, y: number, a: number, len: number, w: number, depth = 0) => {
+  const pts: [number, number][] = [[x, y]];
+  const n = Math.max(4, Math.round(len / (S * 0.018)));
+  for (let i = 0; i < n; i++) {
+    a += (r() - 0.5) * 0.95;
+    x += (Math.cos(a) * len) / n;
+    y += (Math.sin(a) * len) / n;
+    pts.push([x, y]);
+    if (depth < 2 && r() < 0.1) crack(g, S, r, x, y, a + (r() < 0.5 ? -1 : 1) * (0.5 + r() * 0.6), len * 0.35, w * 0.6, depth + 1);
+  }
+  g.lineJoin = "round";
+  g.lineCap = "round";
+  wrap(S, (dx, dy) => {
+    for (const [col, off, k] of [[tone(1, 1, 0.4), 1, 1.1], [INK_LINE(0.72), 0, 1]] as [string, number, number][]) {
+      g.strokeStyle = col;
+      for (let i = 1; i < pts.length; i++) {
+        g.lineWidth = w * k * (1 - (0.8 * i) / pts.length);
+        g.beginPath();
+        g.moveTo(pts[i - 1][0] + dx + off * w * 0.6, pts[i - 1][1] + dy + off * w);
+        g.lineTo(pts[i][0] + dx + off * w * 0.6, pts[i][1] + dy + off * w);
+        g.stroke();
+      }
+    }
+  });
+};
 const concrete: Painter = (g, S, r) => {
-  fillBase(g, S, 0.88, -0.2);
-  mottle(g, S, r, 120, S * 0.04, S * 0.2, 0.16);
-  speckle(g, S, r, 2600, 1.2, 0.3);
-  for (let i = 0; i < 160; i++) {
-    g.fillStyle = INK_LINE(0.3);
+  fillBase(g, S, 0.86, -0.2);
+  mottle(g, S, r, 120, S * 0.04, S * 0.2, 0.2);
+  strokes(g, S, r, 260, S * 0.16, 1.6, 0.2, 0.03); // broom finish
+  speckle(g, S, r, 3000, 1.3, 0.34);
+  // water stains: a pale middle and a dark tide line
+  for (let i = 0; i < 6; i++) {
+    const x = r() * S;
+    const y = r() * S;
+    const R = S * (0.05 + r() * 0.08);
+    blob(g, S, x, y, R * 1.5, R, tone(0.5, -0.8, 0.26), tone(0.5, -0.8, 0));
+    blob(g, S, x + R * 0.1, y, R, R * 0.66, tone(1, 0.6, 0.22), tone(1, 0.6, 0));
+  }
+  for (let i = 0; i < 170; i++) {
+    const x = r() * S;
+    const y = r() * S;
+    const q = 1 + r() * 2.6;
+    g.fillStyle = INK_LINE(0.42);
     g.beginPath();
-    g.arc(r() * S, r() * S, 1 + r() * 2.2, 0, Math.PI * 2);
+    g.arc(x, y, q, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = tone(1, 1, 0.3);
+    g.beginPath();
+    g.arc(x + q * 0.7, y + q * 0.9, q * 0.6, 0, Math.PI * 2);
     g.fill();
   }
-  for (let i = 0; i < 8; i++) blob(g, S, r() * S, r() * S, S * 0.08, S * 0.12, tone(0.62, -0.5, 0.18), tone(0.62, -0.5, 0));
+  crack(g, S, r, r() * S, r() * S, r() * 6.28, S * 0.42, 3.4);
+  crack(g, S, r, r() * S, r() * S, r() * 6.28, S * 0.24, 2.6);
+};
+/** a road: aggregate, tyre-polished bands, tar-sealed cracks and a repair patch */
+const asphalt: Painter = (g, S, r) => {
+  fillBase(g, S, 0.8, -0.4);
+  mottle(g, S, r, 90, S * 0.05, S * 0.22, 0.2);
+  for (let i = 0; i < 7000; i++) {
+    const v = r();
+    g.fillStyle = v < 0.55 ? tone(0.45, -1, 0.5) : v < 0.9 ? tone(1, 0.4, 0.45) : tone(1.1, 1.6, 0.7);
+    g.beginPath();
+    g.arc(r() * S, r() * S, 0.8 + r() * 1.7, 0, Math.PI * 2);
+    g.fill();
+  }
+  const px = S * (0.2 + 0.4 * r());
+  const py = S * (0.2 + 0.4 * r());
+  g.fillStyle = tone(0.5, -0.8, 0.3);
+  g.fillRect(px, py, S * 0.26, S * 0.17);
+  g.strokeStyle = INK_LINE(0.5);
+  g.lineWidth = 5;
+  g.strokeRect(px, py, S * 0.26, S * 0.17);
+  for (let i = 0; i < 3; i++) crack(g, S, r, r() * S, r() * S, r() * 6.28, S * (0.3 + 0.3 * r()), 4.2);
+  for (let i = 0; i < 3; i++) blob(g, S, r() * S, r() * S, S * 0.05, S * 0.035, tone(0.35, -1, 0.42), tone(0.35, -1, 0));
+};
+/** painted lap siding: long clean boards, a hard shadow under each lap, soft weathering. No joints, no nails */
+const siding: Painter = (g, S, r) => {
+  const rows = 10;
+  const H = S / rows;
+  fillBase(g, S, 0.93);
+  for (let i = 0; i < rows; i++) {
+    const y = i * H;
+    g.fillStyle = tone(0.9 + 0.06 * r(), (r() - 0.5) * 0.8);
+    g.fillRect(0, y, S, H);
+    const gr = g.createLinearGradient(0, y, 0, y + H);
+    gr.addColorStop(0, rgb(0.24, 0.2, 0.36, 0.62));
+    gr.addColorStop(0.1, rgb(0.24, 0.2, 0.36, 0.3));
+    gr.addColorStop(0.3, rgb(0.24, 0.2, 0.36, 0));
+    gr.addColorStop(0.8, tone(1.05, 1, 0));
+    gr.addColorStop(0.95, tone(1.05, 1, 0.55));
+    gr.addColorStop(1, tone(1.05, 1, 0.2));
+    g.fillStyle = gr;
+    g.fillRect(0, y, S, H);
+    g.fillStyle = INK_LINE(0.75);
+    g.fillRect(0, y, S, 3.5);
+  }
+  for (let i = 0; i < 46; i++) {
+    const x = r() * S;
+    const y = Math.floor(r() * rows) * H + 4;
+    const l = H * (0.4 + r() * 1.6);
+    const w = 2 + r() * 7;
+    wrap(S, (dx, dy) => {
+      const q = g.createLinearGradient(0, y + dy, 0, y + dy + l);
+      q.addColorStop(0, tone(0.5, -0.6, 0.2));
+      q.addColorStop(1, tone(0.5, -0.6, 0));
+      g.fillStyle = q;
+      g.fillRect(x + dx, y + dy, w, l);
+    });
+  }
+  strokes(g, S, r, 180, S * 0.12, 2, 0.16, 0);
+  mottle(g, S, r, 40, S * 0.06, S * 0.2, 0.07);
 };
 
 /** burlap / coarse weave: big over-under threads with fuzz */
@@ -805,4 +942,4 @@ const weave: Painter = (g, S, r) => {
   mottle(g, S, r, 40, S * 0.06, S * 0.2, 0.14);
 };
 
-export const PAINTERS: Record<string, Painter> = { plaster, planks, wood, stone, brick, roofTiles, shingles, rock, sand, grass, fabric, metal, paper, bark, foliage, paint, hay, clay, concrete, weave };
+export const PAINTERS: Record<string, Painter> = { plaster, planks, wood, stone, brick, roofTiles, shingles, rock, sand, grass, fabric, metal, paper, bark, foliage, paint, hay, clay, concrete, asphalt, siding, weave };

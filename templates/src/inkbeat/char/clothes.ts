@@ -649,3 +649,119 @@ export const hatTexture = (kind: "panels" | "rib" | "weave" | "tweed") => {
   hatTexCache.set(kind, tex);
   return tex;
 };
+
+// ------------------------------------------------------------------ sleeves and pant legs
+export type LimbKind = "shirt" | "knit" | "suit" | "denim" | "pants" | "slacks";
+export const sleeveKind = (o: Outfit): LimbKind => (o === "sweater" ? "knit" : o === "jacket" ? "suit" : "shirt");
+export const legKind = (o: Outfit): LimbKind => (o === "jacket" || o === "vest" ? "slacks" : o === "overalls" || o === "sweater" ? "denim" : "pants");
+const limbTexCache = new Map<LimbKind, THREE.CanvasTexture>();
+/** painted cloth for a limb (multiplies its color). Canvas x = around (the edges = the OUTSIDE of the elbow or knee, the
+ *  middle = the inside of the bend), y = shoulder / hip at the top, the joint halfway, wrist / ankle at the bottom:
+ *  soft crease folds inside the joint, a worn light knee, seams with thread, the weave */
+export const limbTexture = (kind: LimbKind) => {
+  const hit = limbTexCache.get(kind);
+  if (hit) return hit;
+  const W = 512;
+  const H = 1024;
+  const cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = H;
+  const ctx = cv.getContext("2d")!;
+  ctx.fillStyle = "#ececf0";
+  ctx.fillRect(0, 0, W, H);
+  // a painterly drift, wrapped around the seam
+  for (let i = 0; i < 26; i++) {
+    const a = (Math.sin(i * 5.3 + 1.2) * 0.5 + 0.5) * W;
+    const b = (Math.sin(i * 9.1 + 0.4) * 0.5 + 0.5) * H;
+    const r = 60 + 120 * (Math.sin(i * 4.3) * 0.5 + 0.5);
+    for (const o of [-W, 0, W]) {
+      const g = ctx.createRadialGradient(a + o, b, 0, a + o, b, r);
+      g.addColorStop(0, i % 2 ? "rgba(28,26,52,0.10)" : "rgba(255,255,255,0.35)");
+      g.addColorStop(1, i % 2 ? "rgba(28,26,52,0)" : "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+  const mid = H * 0.5;
+  /** a tapered fold: a dark crease with a light ridge under it */
+  const fold = (x: number, y: number, len: number, tilt: number, w: number, k: number) => {
+    for (const [dy, c] of [[w * 0.75, `rgba(255,255,255,${0.55 * k})`], [0, `rgba(26,22,48,${0.42 * k})`]] as [number, string][]) {
+      ctx.beginPath();
+      ctx.moveTo(x - len / 2, y + dy - tilt);
+      ctx.quadraticCurveTo(x, y + dy + w * 1.3, x + len / 2, y + dy + tilt);
+      ctx.quadraticCurveTo(x, y + dy + w * 0.1, x - len / 2, y + dy - tilt);
+      ctx.fillStyle = c;
+      ctx.fill();
+    }
+  };
+  const seamAt = (x: number, dash: string | null) => {
+    ctx.fillStyle = "rgba(26,22,48,0.4)";
+    ctx.fillRect(x - 3, 0, 6, H);
+    if (dash) for (const d of [-13, 13]) stitch(ctx, [[x + d, 0], [x + d, H]], dash, 3.5);
+  };
+  if (kind === "knit") {
+    for (let x = 0; x < W; x += 32) {
+      ctx.fillStyle = "rgba(26,22,48,0.17)";
+      ctx.fillRect(x, 0, 9, H);
+      ctx.fillStyle = "rgba(255,255,255,0.5)";
+      ctx.fillRect(x + 17, 0, 6, H);
+    }
+    ctx.strokeStyle = "rgba(26,22,48,0.13)";
+    ctx.lineWidth = 3;
+    for (let y = 0; y < H; y += 20)
+      for (let x = 0; x < W; x += 32) {
+        ctx.beginPath();
+        ctx.moveTo(x + 9, y);
+        ctx.lineTo(x + 20, y + 10);
+        ctx.lineTo(x + 32, y);
+        ctx.stroke();
+      }
+  } else {
+    // twill
+    ctx.strokeStyle = kind === "denim" ? "rgba(26,22,48,0.13)" : "rgba(26,22,48,0.06)";
+    ctx.lineWidth = 2;
+    for (let k = -H; k < W; k += kind === "denim" ? 9 : 12) {
+      ctx.beginPath();
+      ctx.moveTo(k, 0);
+      ctx.lineTo(k + H, H);
+      ctx.stroke();
+    }
+  }
+  if (kind === "denim" || kind === "pants") {
+    // worn light over the thigh and the knee cap (the outside of the bend = the canvas edges)
+    for (const [y, r, a] of [[mid * 0.98, 130, 0.75], [mid * 0.45, 170, 0.45]])
+      for (const x of [0, W]) {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, `rgba(255,255,255,${a})`);
+        g.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+    seamAt(W * 0.27, kind === "denim" ? "rgba(255,255,255,0.95)" : null);
+    seamAt(W * 0.73, kind === "denim" ? "rgba(255,255,255,0.95)" : null);
+  } else if (kind === "slacks") {
+    // a pressed crease down the front
+    for (const x of [0, W]) {
+      ctx.fillStyle = "rgba(255,255,255,0.8)";
+      ctx.fillRect(x - 5, 0, 10, H);
+      ctx.fillStyle = "rgba(26,22,48,0.2)";
+      ctx.fillRect(x + (x ? -18 : 6), 0, 12, H);
+    }
+  } else if (kind !== "knit") seamAt(W * 0.5, kind === "suit" ? null : "rgba(255,255,255,0.7)");
+  // creases fan out of the inside of the joint; a few drag folds near the ends
+  const m = kind === "knit" ? 0.7 : 1;
+  for (const [dy, len, tilt, w, k] of [[-74, 190, -20, 15, 0.7], [-40, 260, -9, 19, 0.95], [0, 300, 3, 22, 1], [40, 250, 14, 18, 0.9], [78, 180, 26, 14, 0.6]] as const) fold(W * 0.5, mid + dy, len, tilt, w, k * m);
+  for (const [x, y, len, tilt, w, k] of [[W * 0.3, H * 0.13, 170, 34, 13, 0.7], [W * 0.68, H * 0.2, 150, -30, 12, 0.6], [W * 0.4, H * 0.9, 190, 12, 13, 0.75], [W * 0.62, H * 0.945, 200, -9, 13, 0.7], [W * 0.5, H * 0.82, 130, 18, 10, 0.5]] as const) fold(x, y, len, tilt, w, k * m);
+  // a soft shade at the top, inside the armhole or the crotch
+  const g = ctx.createLinearGradient(0, 0, 0, H * 0.12);
+  g.addColorStop(0, "rgba(26,22,48,0.3)");
+  g.addColorStop(1, "rgba(26,22,48,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H * 0.12);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.anisotropy = 8;
+  limbTexCache.set(kind, tex);
+  return tex;
+};

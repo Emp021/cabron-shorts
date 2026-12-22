@@ -84,20 +84,20 @@ export const FOREARM = 0.112;
 /** the arm plane is turned this far toward the front so arms read in 3/4 views (degrees) */
 export const ARM_PLANE_DEG = 9;
 /** sleeve radius at the shoulder and at the wrist */
-export const ARM_R: [number, number] = [0.026, 0.021];
+export const ARM_R: [number, number] = [0.028, 0.0215];
 /** pant-leg radius at the hip and at the ankle */
-export const LEG_R: [number, number] = [0.034, 0.027];
+export const LEG_R: [number, number] = [0.0345, 0.0297];
 /** hand size (radius scale) and the mitten's shape in those units: half-width across the knuckles, half-length from
  *  the wrist to the fingertips, half-thickness (palm to back). A mitten, not a ball: about 0.35 head widths long,
  *  a bit wider than the wrist, flat. The thumb is a short capsule on the thumb side, angled off the palm. */
-export const HAND_R = 0.033;
+export const HAND_R = 0.036;
 export const HAND_SHAPE = { w: 0.9, l: 1.32, t: 0.68 };
 export const THUMB = { r: 0.3, l: 0.62, out: 0.78, down: 0.12, front: 0.22, splay: 32 };
 /** ankle height (the shoe sits below it) and the leg spread at the ankle (fraction of TORSO_R) */
 export const ANKLE_Y = 0.05;
 export const FOOT_X = 0.44;
 /** shoe: half-width, height, half-length, toe offset forward; sole thickness */
-export const SHOE = { w: 0.03, h: 0.042, l: 0.058, fwd: 0.022, sole: 0.011 };
+export const SHOE = { w: 0.034, h: 0.044, l: 0.064, fwd: 0.024, sole: 0.012 };
 /** walk: stride (forward swing at the ankle), foot lift, arm swing at the hand */
 export const WALK = { stride: 0.085, lift: 0.035, arm: 0.05 };
 

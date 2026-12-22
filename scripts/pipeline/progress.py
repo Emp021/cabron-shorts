@@ -26,6 +26,7 @@ STAGES = [
     ("plan", "Plan generated", "3", ["src/{s}/plan.gen.json"], ["vo"], ["plan/{s}_plan_src.py"], "auto"),
     ("build", "Remotion build (Short.tsx + Root)", "4", ["src/{s}/Short.tsx"], [], [], "auto"),  # hand-written: a new plan does not make it stale
     ("lookdev", "Look-dev sheet approved", "4", [], ["build"], [], "manual"),
+    ("solid", "Nothing passes through anything (solid_check.mjs)", "4", ["out/{s}_solid/ok.json"], ["build"], ["src/{s}/*.ts*"], "auto"),
     ("sfx", "SFX found and picked", "5", ["vo/sfx_{s}/credits.txt", "vo/sfx_{s}2/credits.txt"], ["vo"], ["vo/{s}_cues*.json"], "auto"),
     ("music", "Music bed", "5", ["vo/{s}/{s}_music.wav", "vo/{s}_music*.wav"], ["plan"], [], "optional"),
     ("mix", "Final mix (-14 LUFS)", "5", ["vo/{s}/{s}_mix_final.wav", "vo/{s}_mix_final.wav"], ["vo", "sfx", "music"], [], "auto"),

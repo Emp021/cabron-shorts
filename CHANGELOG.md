@@ -1,0 +1,64 @@
+# Changelog
+
+## Version 2.0 (22 December 2026)
+
+The biggest update so far: people and objects no longer pass through each other unnoticed, characters move and act with their
+whole body, and the picture is checked at full size before anything is rendered.
+
+### New: nothing passes through anything
+- **Solidity check** (`templates/plan/solid_check.mjs`): measures the real shapes through a whole Short in about a minute and lists
+  every arm, leg, car or prop that goes through something else: what, how deep, when, with a ringed picture. It is now a required step
+  before every render, and `progress.py` tracks it.
+- **Tools that prevent it** (`core/keepApart.ts`): `walkPath` walks around furniture, `stopAt` stops a hand at a surface, `keepOut` finds
+  a free place to stand.
+- **`doorBox`**: buildings with a real door opening instead of a dark panel on a solid wall.
+- **Its own test** (`SolidLab`, `plan/solid_test.py`): 20 scenes with planted mistakes and correct contact.
+
+### New: movement and acting
+- **45+ whole-body moves** (`char/moves.ts`): walk, run, sneak, crawl, climb, jump, fall, kneel, sit, push, carry, think, wave and more, on a real
+  skeleton with elbows and knees. Feet, hands and knees stay planted at any speed.
+- **37 facial expressions** that blend into each other (`char/emotions.ts`), with tears, sweat and blinks.
+- **Hands with three fingers and a thumb**, in eight shapes, instead of mittens. Arms go around the body by themselves.
+- **Overlapping action** (optional): hips lead, then chest, head and arms follow, so gestures flow.
+
+### New: worlds
+- **Living nature**: real grass and trees in the wind, displaced rocks and cliffs, waterfalls, rivers, pools, mist and optional low haze.
+- **46 ready props** (was 36), including house windows with a room behind the glass, leaves, cracks, manholes and drains.
+- **Better surfaces**: new siding, asphalt, concrete, grass and foliage textures.
+- **Hero props in Sculta** (optional): how to model a car or machine properly, with a finished car and driver in `examples/sculta-car/`.
+
+### New: scripts and hooks
+- **`references/script-voice.md`**: how the narrator talks, six kinds of hooks, writing five and keeping one, and an ending that loops back to
+  the start.
+- **Opening-tag rule**: the sign in the first shot adds something the voice does not say.
+
+### Better picture and faster checks
+- **Adaptive motion blur**: 2 exposures on a still frame, up to 16 on a fast move, instead of a fixed 4 that showed ghost outlines.
+- **Deeper light**: rim and fill lights no longer wash out the sun's shadows, and contact shading was added.
+- **Cleaner ink** on grass and leaves.
+- **`plan/stills.mjs`**: all check stills from one browser, about 10 s each instead of about 26 s.
+- **`plan/closeups.py`**: every head, hand and foot at full size, plus a list of cut-off heads, covered faces and floating or buried bodies.
+- **`plan/lab_clip.mjs`** and **`plan/ab.py`**: short test clips, and old against new side by side.
+
+### Changed
+- **Music:** real recorded tracks only, about 10 dB under the voice. Beds composed in code are gone, and so are room tone and noise beds.
+- **Narration:** every Short is narrated from the first second to the last. Picture-first openings are retired.
+- **Worked example:** `examples/splash/` (a complete narrated Short) replaces `examples/outlet/`. The hamster from the old one is in
+  `examples/animal/`, and the full old example is still in
+  [version 1](https://github.com/Emp021/cabron-shorts/tree/98b25cec88aca278eb484cfda19444ae33400803/examples/outlet).
+
+### Updating from version 1
+1. In the skill folder: `git pull`.
+2. New projects: nothing else to do, start from `templates/`.
+3. A project you already started: finish it on the version it was built with. To move it over, copy `templates/src/inkbeat/`, `templates/src/lab/` and
+   the new files in `templates/plan/` into it, then run the typecheck and look at every shot again. Old arm poses (`armL: [..]`) still work,
+   but light, hands and textures look different.
+
+### Known limits
+- The solidity check finds the problem; you or the agent still fix the scene. It skips contact under about 3 cm, leaves and grass, and
+  whatever a character is holding.
+- Each new part was tested on its own scenes and on the example Shorts. No Short has been made from start to finish on 2.0 yet.
+
+## Version 1.0 (December 2026)
+The first public version of cabron-shorts: the toon look with ink outlines, the beat camera, one character family, the animal kit, 36 props, the voice, sound
+and render pipeline, QA tools and the analytics loop. Works in Claude Code, Codex, OpenCode and Antigravity.

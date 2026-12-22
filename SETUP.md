@@ -60,6 +60,14 @@ python -m venv $HOME\tools\earshot\venv
 
 The last line downloads its models (a few GB) into `~/.cache/earshot`. After that it can run offline.
 
+**Sculta** (optional; a 3D modeller for hero props such as cars and machines, GPL-3.0-or-later, github.com/wrong-nebula/sculta).
+Skip it unless you want to model new props: the car example already includes its finished model. Install it in its own folder:
+
+```powershell
+npm install --prefix $HOME\tools\sculta sculta-3d@0.4.7
+node $HOME\tools\sculta\node_modules\sculta-3d\bin\sculta.mjs eval --strict --scene --out car.glb car.sculta
+```
+
 **Check everything:** from this skill's folder, run
 
 ```powershell
@@ -172,7 +180,7 @@ stays usable.
 1. **Reference:** `scripts/pipeline/rank_channel.py` (pick), `yt_dlp` (download), `ref_transcribe.py` (Whisper
    transcript), a 2 fps sheet for the look and pacing.
 2. **Music:** `find_music.py` / `music_offsets.py` / `music_switch.py` (Shazam: which track, where, when). No match
-   means an original synthesized bed (`examples/outlet/plan/outlet_music.py`).
+   means a real library track in the same mood (never a synthesized bed).
 3. **Script:** rewritten in Claude's words, same length, style and twist; no real brands or real people.
 4. **Voice:** ElevenLabs, then `vo_prep.py` (silence cut: 100 ms min silence, −45 dBFS, 50 ms kept, no crossfade),
    then word timings (`align_vo.py` if needed).
@@ -181,11 +189,11 @@ stays usable.
 6. **Build:** Remotion + React Three Fiber with the `src/inkbeat` toolkit: ink outlines, toon materials with relief,
    moods, the glow grade (glow keeps its colour) and a violet shadow floor, the 3D character system, IK for held props,
    the **animal kit** (`plan/animal/animal_build.py <species> public/animals` sculpts a cow, dog or wolf into one
-   seamless body; check it with the `AnimalTurn-`/`AnimalWalk-` compositions) and the **prop library** (36 dressed
+   seamless body; check it with the `AnimalTurn-`/`AnimalWalk-` compositions) and the **prop library** (46 dressed
    props in `src/inkbeat/props`, checked with the `PropSheet-`/`PropClose-` compositions).
 7. **Sound:** `sfx_find.py` (Openverse CC0 + Earshot, ranked by CLAP), `sfx_files.py` (into the mix), music
-   bed −14 dB under the voice, two-pass loudnorm to −14 LUFS.
-8. **Render:** 4 sub-frames per frame averaged with ffmpeg `tmix` (motion blur), chunked with a watchdog
+   bed ~10 dB under the voice, two-pass loudnorm to −14 LUFS.
+8. **Render:** 2–16 exposures per frame, merged by `plan/blur_merge.py` (motion blur), chunked with a watchdog
    (`render_chunks.ps1`), one GPU render at a time.
 9. **QA:** `flicker.py`, `analyze_pacing.py`, a 2 fps sheet checked frame by frame, zoom checks on hands, faces and
    animals, a muted read.
@@ -208,7 +216,7 @@ without it.
 | A render stops with a timeout | Keep `--timeout=240000`; for long Shorts use `render_chunks.ps1` (it restarts stuck chunks). |
 | Earshot tries to download every run | Set `$env:EARSHOT_OFFLINE='1'` after `earshot doctor --fetch` has finished once. |
 | Openverse returns errors | Anonymous limit ~20 requests/min; `sfx_find.py` waits and resumes. Re-runs reuse downloads. |
-| Shazam finds no music | Common for re-pitched tracks: try the `pitch` argument, give Claude the track name, or use an original bed. |
+| Shazam finds no music | Common for re-pitched tracks: try the `pitch` argument, give Claude the track name, or pick a real library track in the same mood. |
 | ElevenLabs credits run out | Claude previews ~60 characters per voice before a full build; the Free plan is 10k credits/month. |
 | vidIQ upload says the limit is reached | The free plan allows 3 YouTube uploads a day. |
 

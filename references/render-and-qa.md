@@ -1,4 +1,4 @@
-﻿# Render and QA
+# Render and QA
 
 ## Render recipe
 - `remotion bundle <entry> --out-dir=<bundle>` once per code change; remove a bundle dir you created that has no
@@ -33,17 +33,56 @@ node and esbuild process ran BelowNormal and the frames were identical to a norm
 proportion to the lost tabs. `render_chunks.ps1 -Gentle` passes it through. Leave it off only for an overnight or
 unattended final where speed matters and nobody is using the machine.
 
-## Motion blur (every Short)
-1. A second composition at **4× fps and 4× frames**. Sub-frame k of output frame n renders at time `(n + ((k + 0.5) /
-   4) · 0.5 − 0.25) / fps`: four samples across a **180° shutter** centered on the frame.
-2. Captions are keyed to `n`, not the sub-time, so text stays sharp.
-3. Average with ffmpeg: `tmix=frames=4:weights='1 1 1 1',select='eq(mod(n\,4)\,3)',setpts=N/30/TB` and `-r 30`.
-4. Very fast moves separate into 4 ghost copies: lengthen them rather than adding samples.
+## Motion blur (every Short): adaptive
+A fixed 4 exposures shows four stepped ink outlines on every whip and wastes time on held frames.
+1. `const plan = planBlur({ frames, camAt, movers })` (`core/blurPlan.ts`): exposures per output frame, 2 (still) to 16 (whip),
+   so neighbouring exposures land ≤ ~5 px apart (9 px tripled the thin pavement seams on a slow pan). `camAt(t)` returns `{ cam, shot }` (exposures never cross a cut); `movers(t)` lists
+   world points that move by themselves (a car, a runner, a thrown thing).
+2. Register `<XxxShortSub>` with `calculateMetadata` returning `durationInFrames: planTotal(plan)` and `props.plan`; draw sub-frame g at
+   `subAt(plan, g).fp`, captions at `subAt(plan, g).n`.
+3. `node plan/blur_plan.mjs --serve out/bundle --comp XxxShortSub --out out/xxx_blur.json` prints the total: that is `-Total` for
+   render_chunks.ps1. Join, then `python plan/blur_merge.py out/xxx_sub.mp4 out/xxx_blur.json out/xxx_silent.mp4`, then mux the mix. The
+   merge stops with an error if the plan belongs to another build.
+4. **Never round a position or a turn** (`qn(x, 100)` on a flying drop): the exposures snap to the same few spots and ghost even
+   at 16. Round only what keys a material cache (opacity, colour, geometry size).
+5. A move that needs 16 on many frames is too fast to read anyway: lengthen it.
+
+## Check stills: one browser, full size
+- `node plan/stills.mjs --jobs jobs.json --out out/xxx_check --scale 1 --tabs 1` (behind gpu_lock.py): bundles once and keeps one
+  browser, ~10 s per full-size still instead of ~26 s. `--no-bundle` when only the jobs changed. Never edit source during the
+  bundling. Run the typecheck first: a type error costs a whole round.
+- `node plan/lab_clip.mjs --jobs jobs.json --out out/lab`: a short full-size clip from the same bundle, with the seconds per frame.
+  Use it for `flicker.py` on anything that moves (grass, water) and to see what a new effect costs.
+- `python plan/closeups.py out/xxx_check`: every head, hand and foot cropped 1:1 on sheets, plus a list of problems: a head cut by
+  the frame edge, a face in the caption band, hands or feet under the ground, bodies touching nothing (fine in a jump, a
+  chair, a bush), the camera inside a head. Clear every line or say why it is right. Then look at the sheets for what geometry
+  cannot tell: a hand through a door, a twisted wrist, scratchy ink.
+- `python plan/ab.py old_dir new_dir out.jpg`: old and new side by side with mean L\* and the darkest 5%.
+
+## The solidity check (required before every render)
+`node plan/solid_check.mjs --entry src/index.ts --comp <Short> --out out/<short>_solid [--allow plan/<short>_touch.json]`
+(use the plain 30 fps composition, not the `Sub` one; `--no-bundle --bundle <dir>` reuses a bundle).
+- It measures every 3rd frame without drawing it (`core/solid.ts`): each character's bones, body and head against every triangle
+  that is not theirs; people against each other; an arm through its own body; everything that moves, and library props, against the
+  set. The report gives who, what, depth in cm, seconds and place, and `hit_<frame>.png` has a pink ring on it. Exit code 1 = not clean.
+- Fix the scene: move the prop, change the pose, route the walk (`walkPath`), stop the hand (`stopAt`), open the wall (`doorBox`).
+- **Meant to touch?** Add it to `plan/<short>_touch.json` with a `why`. Match the exact shape, never only its colour: in the splash
+  example `#d8342a` was the car AND the door, so a colour-only rule hid an arm in the door. A name helps:
+  `<group userData={{ solid: "front door" }}>`. Usual entries: a driver inside a one-piece car shell, mud or water hitting someone, a
+  machine part sliding on its own guide.
+- "Hidden" lines (`--all`) cannot be seen from the camera. Fix them only if they are cheap.
+- **It does not see:** contact under ~3 cm, soft things (foliage, grass, instanced meshes, `ink={false}` bits), whatever a character
+  holds or wears, and custom animals (only their meshes as moving objects). Those stay on the eye check of the closeups.
+- After changing `core/solid.ts`, score it on planted mistakes (all 20 must be right): `node plan/solid_check.mjs --entry
+  src/lab/index.ts --comp SolidLab --every 2 --out out/lab/solid --pictures 0`, then `python plan/solid_test.py out/lab/solid/report.json`.
+
+What it found in two shipped Shorts nobody had noticed: a man walking out through a closed wall, liquid leaving through the side of
+its barrel, a splash poking out of a tank, legs inside a ledge.
 
 ## QA after every render
 - `python scripts/flicker.py picture.mp4` → spikes + stride verdict (exit 3 = broken tab).
 - `python scripts/analyze_pacing.py final.mp4` → beats/min, beats per 10 s, % still, % fast, hard cuts (ffmpeg scene >
-  0.3), mean L\*. Targets for a Short: 56 ± 4 beats/min, still low (~5–20%), fast ≤ 35%, cuts ≈ 0, L\* ≥ 50.
+  0.3), mean L\*. Targets for a Short: 56 ± 4 beats/min, still low (~5–20%), fast ≤ 35%, cuts ≈ 0, day L\* 50–60.
 - A 2 fps contact sheet: `ffmpeg -i v.mp4 -vf "fps=2,scale=120:-1,tile=16x8:padding=2" -frames:v 1 sheet.jpg`.
   Eye-check every framing for interpenetration, empty frames, set edges, unreadable tags. Then read it **muted**.
 - Loudness: `ffmpeg -i v.mp4 -af ebur128=peak=true -f null -` → −14 LUFS integrated, ≤ −1 dBTP.
@@ -55,6 +94,9 @@ unattended final where speed matters and nobody is using the machine.
   holds still, so rank one-frame blips instead.
 
 ## Working budget
+- **One session per Short.** Every call re-reads the whole conversation; a session that built three Shorts averaged ~280K tokens
+  a call. Start fresh, run progress.py, continue. Wait for a render with a background task, never with sleep loops.
+- Render cheap first: stills at 0.5, then full size only for the frames you will crop.
 Agents and images cost a lot: look at contact sheets rather than single frames, cap image reads per step, test at 0.4
 scale, render full resolution only for the pilot and the final, and keep sub-agents few with narrow briefs (their own
 files, their own bundle dir, concurrency ≤ 3, a schema result: changed / proof / remaining). Review their work

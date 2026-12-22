@@ -1,6 +1,0 @@
-{
-  "plug":   {"desc": "an electrical plug inserted into a power socket, a solid click", "search": "plug in", "make": "an electric plug inserted into a wall power socket with a solid click", "kind": "event", "min": 0.2, "max": 0.45},
-  "hum":    {"desc": "an electric motor spinning up with a rising whine and hum", "search": "electric motor", "make": "an electric motor spinning up, a rising whine and steady hum", "kind": "event", "min": 1.5, "max": 2.4},
-  "scurry": {"desc": "small mouse feet running quickly on a wooden floor", "search": "mouse running", "make": "small mouse feet pattering quickly across wooden floorboards", "kind": "event", "min": 0.8, "max": 1.4},
-  "clunk":  {"desc": "a heavy metal latch slamming shut, a loud metallic clunk", "search": "metal slam", "make": "a heavy steel latch slamming with a loud metallic clunk", "kind": "event", "min": 0.4, "max": 0.8}
-}

@@ -23,7 +23,7 @@ tags the skill wrote for each (the `seo.md` step of `references/autonomous-short
 
 **Pinned comment:** Peanut is fine, he's having a well-earned nap now 🐹💤 (Real outlets are fed by power stations, not hamsters... probably.)
 
-_Original music bed generated in code (examples/outlet/plan/outlet_music.py)._
+_Original music bed generated in code ([version 1](https://github.com/Emp021/cabron-shorts/tree/98b25cec88aca278eb484cfda19444ae33400803/examples/outlet/plan/outlet_music.py) of this skill)._
 
 ---
 

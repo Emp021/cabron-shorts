@@ -38,7 +38,12 @@ Options that each fixed a real artifact:
 | skip ink below **2.5 px** projected thickness (cylinders by radius, boxes by middle extent) | sub-pixel sticks raster as dashes | dotted wires, stems, cage bars far away |
 | flat normal for double-sided meshes in the normal pass | a wavy curtain flips facing row by row | a dotted crawling line along folds |
 | no ink on very dense thin geometry (blind slats every 5 cm) | each slat was inked | crawling venetian blinds |
+| `userData.inkSoft = { ink: "none" \| "outer", id }` on leaves and blades (Grass and BranchTree set it) | every blade in front of a farther blade was inked | black specks all over a lawn, scribble at feet and wall bases |
 | custom shader materials get a camera-facing normal in the normal pass | only their depth silhouette is inked | noise on displaced surfaces (sea) |
+
+`inkSoft` "none" never inks (but still hides the ink behind it), "outer" draws one lighter line round the whole crown. Gotcha:
+an instanced mesh multiplies its per-instance colour into every material, also in the ink data pass, so the ink materials must
+leave `color_fragment` out.
 
 Width: about 3 px at 1080 wide (scale with the render width); distance fade from ~8 m to ~30 m down to ~45% opacity
 and ~60% width; ink color a very dark warm brown, never pure gray. **Wobble 0** (animated hand-inked wobble crawls).
@@ -145,6 +150,9 @@ largest-difference spot) after any change to `grade()`.
 - Contact shadows under every prop and character.
 - **Aerial perspective:** far objects get lighter and bluer at night and nearly sky-colored at dawn. Fog color = the
   horizon color, reaching ~50% at 60 m (FogExp2 density ≈ 0.0139).
+- **Low haze, some shots only:** `<View air={{ fog: { y0, y1, density } }}>` is full below `y0` and gone above `y1`, and
+  swallows the ink with the set. Good under a cliff, a swamp, a foggy night. Not on a normal daytime street (it washed the
+  whole frame out), and keep faces above `y1`. It is off unless a shot asks for it.
 - **The sun** is a gold disc (kept ≤ 0.8) with a small white-hot HDR core (only the core blooms) and thin rays; it
   keeps the sky hue (no cream wash) and stays a sensible size in frame (a huge sun washed the whole sky cream).
 - **Lightning** lights only the sky and the rims, for 2–3 frames, never a full-frame white flash.
@@ -166,6 +174,9 @@ largest-difference spot) after any change to `grade()`.
   plane, so static shadows are pixel-identical frame to frame. Patch three's PCF soft shadows: recent three.js
   versions rotate the taps by a screen-locked interleaved gradient noise, a stipple that crawls under any camera move;
   replacing that noise term with 0 at load (before any material compiles) keeps soft, stable edges.
+- **Rim and fill lights must not shine down.** They cast no shadow, so any downward part of them lands inside the sun's
+  shadows and washes them out (ours stopped at L\* 27–38; good references reach 9–23). `mk()` levels both, cuts the ambient and
+  exposure slightly, and adds contact shading (`ao`: half-resolution, 0.32 m radius, tinted, never on glowing cores).
 - Set the shadow camera's projection **every render** and call `updateProjectionMatrix()` (R3F props don't).
 - No ugly shadow bands: key shadow maps **4096²**, `shadow.normalBias` ≈ 0.02–0.03, `shadow.bias` ≈ −0.0005 (otherwise
   brims and ledges streak the surface under them).

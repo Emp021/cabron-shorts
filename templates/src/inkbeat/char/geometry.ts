@@ -1,4 +1,4 @@
-﻿// Character geometry. Everything is built for a character of height h = 1 (soles to the top of the skull) from the
+// Character geometry. Everything is built for a character of height h = 1 (soles to the top of the skull) from the
 // numbers in family.ts; Character3D scales the root group by `height`. Head parts (head, ears, hair, hats, glasses)
 // are head-local: origin at the head's widest row, before the per-character head scale. All builders are cached.
 import * as THREE from "three";
@@ -71,6 +71,15 @@ export const hullGeo = (g: THREE.BufferGeometry) => {
   m.computeVertexNormals();
   hullCache.set(g, m);
   return m;
+};
+
+/** give a geometry its own ready-made hull (limbs, bent torsos: rebuilt with the pose, so never merged again) */
+export const setHull = (g: THREE.BufferGeometry, hull: THREE.BufferGeometry) => hullCache.set(g, hull);
+/** free a per-pose geometry AND its hull on the GPU (the hull used to leak: one per limb per pose) */
+export const disposeInked = (g: THREE.BufferGeometry) => {
+  hullCache.get(g)?.dispose();
+  hullCache.delete(g);
+  g.dispose();
 };
 
 // ------------------------------------------------------------------ head shape

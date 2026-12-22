@@ -8,9 +8,10 @@ import { useThree } from "@react-three/fiber";
 import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import type { Eyes, Hat, Mouth, V3 } from "../types";
-import { clothTexture, hairTexture, hatTexture, outfitColors, shade } from "./clothes";
+import { clothTexture, hairTexture, hatTexture, legKind, limbTexture, outfitColors, shade, sleeveKind } from "./clothes";
 import type { Outfit, OutfitColors } from "./clothes";
 import { faceTexture } from "./face";
+import type { Brows } from "./face";
 import {
   ANKLE_Y,
   ARM_R,
@@ -21,26 +22,19 @@ import {
   EYE_X,
   EYE_Y,
   FACE_SPAN,
-  FOOT_X,
   HAIR,
   HAND_R,
-  HAND_SHAPE,
   HAT_COLORS,
   HEAD_BOT,
   HEAD_HW,
   HEAD_ROLL,
-  HIP_X,
   INK_K,
   INK_PARTS,
   LEG_R,
   LIGHT,
   NECK_R,
-  SHOULDER_CAP,
   SKIN,
-  THUMB,
-  TORSO_DEPTH,
   TORSO_R,
-  WALK,
 } from "./family";
 import type { Build, FaceStyle } from "./family";
 import {
@@ -50,15 +44,11 @@ import {
   glassesGeo,
   hairGeo,
   hairHemGeo,
-  handGeo,
   hatParts,
   hattedHairGeo,
+  disposeInked,
   headGeo,
   shoeGeo,
-  sphere,
-  sstep,
-  taperTube,
-  thumbGeo,
   torsoGeo,
 } from "./geometry";
 import type { HairKind } from "./geometry";
@@ -67,8 +57,12 @@ import type { HandPropKind } from "./handProps";
 import { Inked } from "./Inked";
 import { charMat, faceMat, hullUniforms, inkMat, skinMat } from "./material";
 import type { FaceUniforms } from "./material";
-import { armChain, layoutOf, toCharacter, torsoRadiusAt } from "./skeleton";
-import type { ArmPose, Layout } from "./skeleton";
+import { layoutOf, toCharacter } from "./skeleton";
+import type { ArmPose } from "./skeleton";
+import { headCenter, leaned, skeletonOf } from "./body";
+import type { HandShape, Limb, Rig, RigBlend, Skeleton } from "./body";
+import { bentTorso, fingerHand, laceGeo, limbGeo, spineIsRigid, sweep } from "./bodyGeo";
+import { probeCharacter, probeOn } from "../core/probe";
 
 export type { V3 };
 
@@ -90,6 +84,8 @@ export type Look = {
   /** a cartoon robber's domino mask across the eyes: its color */
   mask?: string;
   beard?: boolean | string;
+  /** laces and a light sole, or a plain dark-soled shoe (default by outfit) */
+  shoe?: "sneaker" | "dress";
   ears?: boolean;
   /** face style overrides (eye color, brows, nose, blush, lash, lines) */
   face?: Partial<FaceStyle>;
@@ -100,9 +96,23 @@ export type Look = {
 export type FaceState = {
   eyes?: Eyes;
   mouth?: Mouth;
-  brows?: "none" | "neutral" | "angry" | "worried" | "raised";
+  brows?: Brows;
   /** -1..1: the eyes look sideways */
   look?: number;
+  /** -1 down .. 1 up, lids 0..1, pupil 0.4..1.4, browUp -1..1, mouthS [w, h], mouthX, tears, vein, bags, gloom, splat:
+   *  see FaceSpec in face.ts; EMOTIONS, faceAt and talkMouth in emotions.ts combine and animate them */
+  lookY?: number;
+  lids?: number;
+  pupil?: number;
+  browUp?: number;
+  mouthS?: [number, number];
+  mouthX?: number;
+  tears?: number;
+  vein?: boolean;
+  bags?: number;
+  gloom?: number;
+  splat?: number;
+  splatColor?: string;
   /** force a blink (otherwise blinks come from `t`) */
   blink?: boolean;
   /** 0..1 red face, cheeks first */
@@ -124,6 +134,11 @@ export type Pose = ArmPose & {
   recline?: number;
   /** seated only: each shin's swing forward from hanging, degrees [left, right] (90 = kicked straight out) */
   shin?: [number, number];
+  /** a full-body pose or gait from moves.ts (pelvis, spine, planted feet, hands that touch things). Wins over sit / walk;
+   *  armL / armR angles still work on top of a rig that leaves that arm out */
+  rig?: Rig | RigBlend;
+  /** hand shapes [L, R]: open, fist, point, flat, grip, thumb, pinch, relaxed (null = the pose's own) */
+  hands?: [HandShape | null, HandShape | null];
 };
 
 /** the soles' y that seats a `sit` character with its hips on a seat top at seatTop */
@@ -154,6 +169,8 @@ export type CharacterProps = {
   hold?: HandPropKind | null;
   holdSide?: "L" | "R";
   castShadow?: boolean;
+  /** a label for the probe report (core/probe.ts) */
+  name?: string;
 };
 
 const D2R = Math.PI / 180;
@@ -187,6 +204,18 @@ export const blinkAt = (t: number, seed: number) => {
   return on(ph - 1.2) || (dbl && on(ph - 1.42));
 };
 
+/** the same blinks as a moving lid, 0 open .. 1 shut: down in 0.05 s, up in 0.1 s */
+export const lidAt = (t: number, seed: number) => {
+  if (t < 0.6) return 0;
+  const P = 3.9;
+  const x = t + seed * 1.37;
+  const k = Math.floor(x / P);
+  const ph = x - k * P;
+  const dbl = (k * 7919 + seed * 31) % 100 < 18;
+  const on = (u: number) => (u <= -0.04 || u >= 0.17 ? 0 : u < 0.01 ? (u + 0.04) / 0.05 : u < 0.06 ? 1 : 1 - (u - 0.06) / 0.11);
+  return Math.max(on(ph - 1.2), dbl ? on(ph - 1.45) : 0);
+};
+
 /** the body yaw a character ends up with (pass it to core/ik.ts when the character uses faceCamera) */
 export const bodyYawOf = (position: V3, yaw: number, faceCamera?: V3, amount = 0.5) => {
   if (!faceCamera) return yaw;
@@ -195,47 +224,11 @@ export const bodyYawOf = (position: V3, yaw: number, faceCamera?: V3, amount = 0
 };
 
 /** the head center in world space (for CastLight, focus and framing) */
-export const headOf = (position: V3, height = 1.7, build?: Partial<Build>, pose: ArmPose = {}): V3 => {
+export const headOf = (position: V3, height = 1.7, build?: Partial<Build>, pose: Pose = {}, yaw = 0): V3 => {
   const l = layoutOf(build);
-  const p = toCharacter(new THREE.Vector3(0, l.headY, 0), l, pose);
-  return [position[0], position[1] + p.y * height, position[2] + p.z * height];
-};
-
-// push a point out of the torso so sleeves never sink into it
-const clearTorso = (p: THREE.Vector3, l: Layout, margin: number) => {
-  const rx = torsoRadiusAt(p.y, l);
-  if (rx > 0) {
-    const rz = rx * TORSO_DEPTH * l.b.torsoDepth;
-    const e = Math.hypot(p.x / (rx * 1.08 + margin), p.z / (rz * 1.08 + margin));
-    if (e < 1 && e > 1e-4) {
-      p.x /= e;
-      p.z /= e;
-    }
-  }
-  return p;
-};
-
-const curvePts = (ctrl: THREE.Vector3[], n: number) => new THREE.CatmullRomCurve3(ctrl, false, "centripetal").getPoints(n);
-
-/** how the hand turns for a pose: the palm faces the thigh when the arm hangs and turns to face forward as the hand
- *  rises above the elbow (a wave, a raised hand); the thumb sits forward on a hanging arm and toward the body on a
- *  raised one. The basis is always right-handed (x = y × z), so the mesh is never mirrored. */
-const handFrame = (E: THREE.Vector3, H: THREE.Vector3, fore: THREE.Vector3, s: number) => {
-  const rise = sstep(0.15, 0.75, (H.y - E.y) / Math.max(1e-6, H.distanceTo(E)));
-  const inward = new THREE.Vector3(-s, 0, 0);
-  const forward = new THREE.Vector3(0, 0, 1);
-  // a relaxed hanging hand turns its palm inward AND back (~40°), so the back of the hand faces out-front: the camera
-  // sees a broad lit hand, not its thin thumb edge (edge-on, a hand reads as a dark sliver of ink)
-  const relaxed = new THREE.Vector3(-s * 0.75, 0, -0.65).normalize();
-  const n = relaxed.multiplyScalar(1 - rise).addScaledVector(forward, rise);
-  n.addScaledVector(fore, -n.dot(fore));
-  if (n.lengthSq() < 1e-6) n.copy(forward).addScaledVector(fore, -fore.z);
-  n.normalize();
-  const x = new THREE.Vector3().crossVectors(fore, n).normalize();
-  const thumbWant = forward.clone().multiplyScalar(1 - rise).addScaledVector(inward, rise);
-  const thumbSign = Math.sign(x.dot(thumbWant)) || 1;
-  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, fore, n));
-  return { q, thumbSign };
+  const p = pose.rig || pose.lean || pose.recline ? leaned(headCenter(skeletonOf(pose, l), l), pose) : toCharacter(new THREE.Vector3(0, l.headY, 0), l, pose);
+  p.applyAxisAngle(UP, yaw);
+  return [position[0] + p.x * height, position[1] + p.y * height, position[2] + p.z * height];
 };
 
 export const Character3D: React.FC<CharacterProps> = (props) => {
@@ -267,36 +260,28 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
   // ---------------------------------------------------------------- orientation: body, then a 3/4 head
   const yaw0 = props.yaw ?? 0;
   const yaw = bodyYawOf(position, yaw0, props.faceCamera, props.faceCameraAmount);
-  let headYaw = (pose.headYaw ?? 0) * D2R;
+  let camYaw = 0;
   if (props.faceCamera) {
     const target = Math.atan2(props.faceCamera[0] - position[0], props.faceCamera[2] - position[2]);
     const rest = wrap(target - yaw);
     const tq = (props.threeQuarter ?? 22) * D2R;
     const sgn = rest >= 0 ? 1 : -1;
-    headYaw += Math.max(-50 * D2R, Math.min(50 * D2R, rest - sgn * tq));
+    camYaw = Math.max(-50 * D2R, Math.min(50 * D2R, rest - sgn * tq));
   }
   const t = props.t;
   const breath = t === undefined ? 0 : Math.sin(t * 1.7 + seed);
-  const blink = face.blink ?? (t !== undefined && blinkAt(t, seed));
-  const walking = pose.walk !== undefined;
-  const ph = pose.walk ?? 0;
-  const walkBob = walking ? Math.abs(Math.cos(ph)) * 0.011 - 0.0055 : 0;
+  const lid = t !== undefined ? lidAt(t, seed) : 0;
   const rollSeed = strHash(String(seed) + "roll") * 2 - 1;
   const seedRoll = Math.sign(rollSeed || 1) * (HEAD_ROLL[0] + (HEAD_ROLL[1] - HEAD_ROLL[0]) * Math.abs(rollSeed));
-  const headTilt = (pose.headTilt ?? 0) + seedRoll;
-  const headNod = (pose.headNod ?? 0) - b.stoop * 0.75;
 
   // ---------------------------------------------------------------- materials
   const headMat = useMemo(() => faceMat(skin, 1 / (2 * FACE_SPAN * HEAD_HW), FACE_SPAN), [skin]);
   useEffect(() => () => headMat.dispose(), [headMat]);
   const facial = (v: boolean | string | undefined) => (v ? (typeof v === "string" ? v : hairColor) : false);
   const ftex = faceTexture({
-    eyes: face.eyes,
-    mouth: face.mouth,
-    brows: face.brows,
-    look: face.look,
-    blink,
-    sweat: face.sweat,
+    ...face,
+    blink: face.blink === true,
+    lids: face.blink === false ? face.lids : Math.max(face.lids ?? 0, lid),
     style,
     skin,
     browColor: style.browColor ?? (hair === "none" ? shade(skin, 0.45) : shade(hairColor, 0.72)),
@@ -311,87 +296,40 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
   }
   const skinM = skinMat(skin);
   const torsoMat = charMat("#ffffff", { spec: LIGHT.clothSpec, map: clothTexture(outfit, colors, seed + 1) });
-  const sleeveMat = charMat(oc.sleeve, { spec: LIGHT.clothSpec * 0.8 });
   const cuffMat = charMat(oc.cuff, { spec: LIGHT.clothSpec * 0.6 });
-  const legMat = charMat(oc.leg, { spec: LIGHT.clothSpec * 0.7 });
   const hemMat = charMat(oc.hem, { spec: LIGHT.clothSpec * 0.5 });
   const shoeMat = charMat(colors.shoes, { spec: 0.55, gloss: 0.3 });
-  const soleMat = charMat(shade(colors.shoes, 0.5), { spec: 0.1 });
   const hairMat = charMat(hairColor, { spec: 0.12, rim: 0.4, map: hairTexture() });
 
-  // ---------------------------------------------------------------- limbs (rebuilt when the pose changes)
-  const armL = pose.armL;
-  const armR = pose.armR;
-  const sit = !!pose.sit;
-  const limbKey = [JSON.stringify(b), armL, armR, pose.armLFwd ?? 0, pose.armRFwd ?? 0, walking ? ph.toFixed(3) : "-", sit ? "sit" : "", pose.shin ? pose.shin.map((x) => x.toFixed(1)).join(",") : ""].join("|");
-  const limbs = useMemo(() => {
-    const arm = (side: "L" | "R") => {
-      const s = side === "L" ? -1 : 1;
-      const { S, E, H } = armChain(pose, side, l);
-      if (walking) {
-        const sw = -s * Math.sin(ph) * WALK.arm;
-        E.z += sw * 0.45;
-        H.z += sw;
-      }
-      const fore = H.clone().sub(E).normalize();
-      // the mitten is longer than a ball: the wrist sits most of a half-length back from the hand center
-      const wrist = H.clone().addScaledVector(fore, -HAND_R * b.hand * HAND_SHAPE.l * 0.8);
-      // the sleeve starts a little back up the upper arm, INSIDE the round shoulder cap: never inside the chest, so
-      // it can't run along the top of the torso as a horizontal ledge (the old "T" shoulder)
-      const up = E.clone().sub(S).normalize();
-      const S0 = S.clone().addScaledVector(up, -ARM_R[0] * b.limb * 0.9);
-      const raw = curvePts([S0, S, E, wrist], 28);
-      // push the arm out of the torso, easing the push in below the shoulder so the arm leaves the body smoothly
-      const cleared = raw.map((p, i) => (i > raw.length - 3 ? p : p.clone().lerp(clearTorso(p.clone(), l, ARM_R[0] * b.limb * 0.6), sstep(3, 11, i))));
-      // refit a smooth curve through every fourth cleared point, so pushing out of the torso never leaves a kink
-      const pts = curvePts(cleared.filter((_, i) => i % 4 === 0 || i === cleared.length - 1), 28);
-      const geo = taperTube(pts, ARM_R[0] * b.limb, ARM_R[1] * b.limb, 34, 14);
-      const hf = handFrame(E, H, fore, s);
-      return { geo, shoulder: S, hand: H, wrist, fore, side: s, handQ: hf.q, thumbSign: hf.thumbSign };
+  // ---------------------------------------------------------------- the skeleton and the parts it bends (rebuilt with the pose)
+  const sk = skeletonOf(pose, l);
+  const torsoBase = torsoGeo(b.torso, b.torsoWidth, b.torsoDepth, b.torsoHeight);
+  const neckR = NECK_R * Math.sqrt(b.headScale) * (0.85 + 0.15 * b.torsoWidth);
+  const parts3 = useMemo(() => {
+    const rigid = spineIsRigid(sk);
+    return {
+      rigid,
+      torso: rigid ? null : bentTorso(torsoBase, sk, b.torsoHeight),
+      arms: sk.arms.map((m) => limbGeo(m, "arm", b.limb)),
+      legs: sk.legs.map((m) => limbGeo(m, "leg", b.limb)),
+      neck: neckGeo(sk.neck, neckR),
     };
-    const leg = (side: 1 | -1) => {
-      const sw = walking ? side * Math.sin(ph) * WALK.stride : 0;
-      const lift = walking ? Math.max(0, side * Math.cos(ph)) * WALK.lift : 0;
-      const hx = side * TORSO_R * b.torsoWidth * HIP_X;
-      const fx = side * TORSO_R * b.torsoWidth * FOOT_X;
-      const hip = new THREE.Vector3(hx, l.hipY, 0);
-      let ankle = new THREE.Vector3(fx, ANKLE_Y + lift, sw);
-      let knee = new THREE.Vector3((hx + fx) / 2, (l.hipY + ankle.y) / 2 + lift * 0.3, sw * 0.45 + 0.008 + lift * 0.6);
-      let pts = curvePts([hip, knee, ankle], 30);
-      let tilt = 0;
-      if (sit) {
-        // seated: the thigh runs forward, the shin hangs down; the knee is a soft corner, not a sharp bend
-        const leg = l.hipY - ANKLE_Y;
-        const kneeP = new THREE.Vector3(hx * 1.05, l.hipY + 0.005, leg * 0.5);
-        // shin swing (degrees forward from hanging): 0 = the default hanging shin, 90 = straight out (a kick)
-        const sh = ((side === -1 ? pose.shin?.[0] : pose.shin?.[1]) ?? 0) * D2R;
-        const shinL = Math.hypot(leg * 0.505, leg * 0.06);
-        const a0 = Math.atan2(leg * 0.06, leg * 0.505) + sh;
-        ankle = new THREE.Vector3(hx * 1.0, kneeP.y - shinL * Math.cos(a0), kneeP.z + shinL * Math.sin(a0));
-        tilt = sh;
-        knee = kneeP;
-        const a = hip.clone().lerp(kneeP, 0.8);
-        const c = kneeP.clone().lerp(ankle, 0.2);
-        pts = curvePts([hip, a, c, ankle], 30);
-      }
-      const r = LEG_R.map((x) => x * b.limb) as [number, number];
-      return { geo: taperTube(pts, r[0], r[1], 34, 16), ankle, lift, tilt, r1: r[1], dir: ankle.clone().sub(knee).normalize() };
-    };
-    return { aL: arm("L"), aR: arm("R"), lL: leg(-1), lR: leg(1) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [limbKey]);
+  }, [sk]);
   useEffect(
     () => () => {
-      limbs.aL.geo.dispose();
-      limbs.aR.geo.dispose();
-      limbs.lL.geo.dispose();
-      limbs.lR.geo.dispose();
+      for (const g of [parts3.torso, ...parts3.arms, ...parts3.legs, parts3.neck]) if (g) disposeInked(g);
     },
-    [limbs],
+    [parts3],
   );
-
-  const holdArm = (props.holdSide ?? "R") === "L" ? limbs.aL : limbs.aR;
+  const holdI = (props.holdSide ?? "R") === "L" ? 0 : 1;
   const quatAlong = (d: THREE.Vector3) => new THREE.Quaternion().setFromUnitVectors(UP, d.clone().normalize());
+  const endDir = (m: Limb) => m.c.clone().sub(m.b).normalize();
+  const handShape = (i: number): HandShape => pose.hands?.[i] ?? (props.hold && i === holdI && sk.hands[i].shape === "relaxed" ? "grip" : sk.hands[i].shape);
+  const sneaker = (look.shoe ?? (outfit === "jacket" || outfit === "vest" ? "dress" : "sneaker")) === "sneaker";
+  const soleMat = charMat(sneaker ? "#ece6d8" : shade(colors.shoes, 0.5), { spec: 0.1 });
+  const laceMat = charMat("#f2ede2", { spec: 0.1 });
+  if (probeOn()) probeCharacter({ sk, l, position, yaw, height, lean: (pose.lean ?? 0) * D2R, name: props.name });
 
   // ---------------------------------------------------------------- head parts
   const head = headGeo(seed);
@@ -406,68 +344,76 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
   const glassesMat = charMat(typeof look.glasses === "string" ? look.glasses : "#4a3426", { spec: 0.8, gloss: 0.5 });
 
   const lean = (pose.lean ?? 0) * D2R;
-  const bob = (pose.bob ?? 0) / 430 + walkBob;
+  const headTilt = sk.head.tilt + seedRoll;
+  const headNod = sk.head.nod;
+  const headYaw = sk.head.yaw * D2R + camYaw;
+  const sq = sk.squash;
+  const fat = 1 / Math.sqrt(sq);
+  const legTex = limbTexture(legKind(outfit));
+  const legM = charMat(oc.leg, { spec: LIGHT.clothSpec * 0.7, map: legTex });
+  const armM = charMat(oc.sleeve, { spec: LIGHT.clothSpec * 0.8, map: limbTexture(sleeveKind(outfit)) });
   const shoes = shoeGeo();
   const handScale = HAND_R * b.hand;
 
   return (
-    <group position={position} rotation={[0, yaw, 0]} scale={height}>
-      <ContactShadow w={TORSO_R * 2 * b.torsoWidth * CONTACT.size} />
+    <group position={position} rotation={[0, yaw, 0]} scale={[height * fat, height * sq, height * fat]} userData={{ person: { name: props.name, sk, l, lean } }}>
+      <ContactShadows sk={sk} w={TORSO_R * 2 * b.torsoWidth * CONTACT.size} />
       <group rotation={[lean, 0, 0]}>
         {/* legs, pant hems and shoes */}
-        {[limbs.lL, limbs.lR].map((g, i) => (
-          <group key={i}>
-            <Inked geo={g.geo} mat={legMat} ink={ink("limb")} under={under("limb")} cast={cast} />
-            <Inked geo={cuffGeo()} mat={hemMat} ink={ink("limb", 0.6)} under={0.2} cast={cast} position={g.ankle.clone().addScaledVector(g.dir, -g.r1 * 0.6)} quaternion={quatAlong(g.dir)} scale={[g.r1 * 1.12, g.r1 * 0.9, g.r1 * 1.12]} />
-            <group position={[g.ankle.x, g.ankle.y - ANKLE_Y, g.ankle.z]} rotation={[-g.lift * 3 - g.tilt, 0, 0]}>
-              <Inked geo={shoes.upper} mat={shoeMat} ink={ink("shoe")} under={under("shoe")} cast={cast} />
-              <Inked geo={shoes.sole} mat={soleMat} ink={ink("shoe", 0.7)} under={0.1} cast={cast} />
-            </group>
-          </group>
-        ))}
-        <group position={[0, bob, 0]}>
-          {/* upper body: stoops about the hips */}
-          <group position={[0, l.hipY, 0]} rotation={[(b.stoop - (pose.recline ?? 0)) * D2R, 0, 0]}>
-            <group position={[0, -l.hipY, 0]}>
-              <group position={[0, l.torsoY0, 0]} scale={[1 + breath * 0.004, 1 + breath * 0.007, 1 + breath * 0.006]}>
-                <Inked geo={torsoGeo(b.torso, b.torsoWidth, b.torsoDepth, b.torsoHeight)} mat={torsoMat} ink={ink("torso")} under={under("torso")} cast={cast} />
+        {parts3.legs.map((g, i) => {
+          const m = sk.legs[i];
+          const d = endDir(m);
+          const r1 = LEG_R[1] * b.limb;
+          return (
+            <group key={i}>
+              <Inked geo={g} mat={legM} ink={ink("limb")} under={under("limb")} cast={cast} />
+              <Inked geo={cuffGeo()} mat={hemMat} ink={ink("limb", 0.6)} under={0.2} cast={cast} position={m.c.clone().addScaledVector(d, -r1 * 0.55)} quaternion={quatAlong(d)} scale={[r1 * 1.13, r1 * 0.9, r1 * 1.13]} />
+              <group position={sk.feet[i].ankle} quaternion={sk.feet[i].q}>
+                <group position={[0, -ANKLE_Y, 0]}>
+                  <Inked geo={shoes.upper} mat={shoeMat} ink={ink("shoe")} under={under("shoe")} cast={cast} />
+                  <Inked geo={shoes.sole} mat={soleMat} ink={ink("shoe", 0.7)} under={0.1} cast={cast} />
+                  {sneaker ? <Inked geo={laceGeo()} mat={laceMat} ink={0} cast={false} /> : null}
+                </group>
               </group>
-              <Neck l={l} mat={skinM} ink={ink("ear")} cast={cast} />
-              {/* arms: a round shoulder cap, the sleeve, the cuff, the mitten hand and its thumb */}
-              {[limbs.aL, limbs.aR].map((a, i) => (
-                <group key={i}>
-                  {/* no hull on the cap: where it meets the torso its hull poked through the cloth as ragged ink
-                      scraps (the post ink still outlines the round shoulder) */}
-                  <Inked geo={sphere()} mat={sleeveMat} ink={0} cast={cast} position={a.shoulder} scale={[ARM_R[0] * b.limb * SHOULDER_CAP, ARM_R[0] * b.limb * SHOULDER_CAP * 0.94, ARM_R[0] * b.limb * SHOULDER_CAP * 0.96]} />
-                  <Inked geo={a.geo} mat={sleeveMat} ink={ink("limb")} under={under("limb")} cast={cast} />
-                  <Inked geo={cuffGeo()} mat={cuffMat} ink={ink("limb", 0.6)} under={0.2} cast={cast} position={a.wrist} quaternion={quatAlong(a.fore)} scale={[ARM_R[1] * b.limb * 1.18, ARM_R[1] * b.limb * 0.75, ARM_R[1] * b.limb * 1.18]} />
-                  <group position={a.hand} quaternion={a.handQ} scale={handScale}>
-                    {/* hand ink is light: a hand is small and often seen edge-on, where a limb-weight hull turns it
-                        into a black blob */}
-                    <Inked geo={handGeo()} mat={skinM} ink={ink("hand", 0.45) / handScale} under={0.15} cast={cast} />
-                    <Inked
-                      geo={thumbGeo()}
-                      mat={skinM}
-                      ink={ink("hand", 0.35) / handScale}
-                      under={0.1}
-                      cast={cast}
-                      position={[a.thumbSign * THUMB.out * HAND_SHAPE.w, -THUMB.down * HAND_SHAPE.l, THUMB.front * HAND_SHAPE.t]}
-                      rotation={[0.35, 0, -a.thumbSign * THUMB.splay * D2R]}
-                    />
-                  </group>
-                </group>
-              ))}
-              {props.hold ? (
-                // props stay upright in the world (a mug never tips with the forearm; a book shows its cover, not its
-                // edge): only the hand position is shared, the stoop is undone
-                <group position={holdArm.hand} rotation={[(-b.stoop + (pose.recline ?? 0)) * D2R, 0, 0]}>
-                  <HandProp kind={props.hold} side={holdArm.side} />
-                </group>
-              ) : null}
-              {/* head: pivots at the chin */}
-              <group position={[0, l.chinY + breath * 0.0012, 0]} rotation={[0, headYaw, 0]}>
-                <group rotation={[headNod * D2R, 0, -headTilt * D2R]}>
-                  <group position={[0, HEAD_BOT * HEAD_HW * hs, 0]} scale={hs}>
+            </group>
+          );
+        })}
+        {parts3.torso ? (
+          <Inked geo={parts3.torso} mat={torsoMat} ink={ink("torso")} under={under("torso")} cast={cast} />
+        ) : (
+          <group position={sk.spine[0].p} quaternion={sk.spine[0].q} scale={[1 + breath * 0.004, 1 + breath * 0.007, 1 + breath * 0.006]}>
+            <Inked geo={torsoBase} mat={torsoMat} ink={ink("torso")} under={under("torso")} cast={cast} />
+          </group>
+        )}
+        <Inked geo={parts3.neck} mat={skinM} ink={ink("ear")} under={0.2} cast={cast} />
+        {/* arms: one shell from the round shoulder to the wrist, the cuff, the hand */}
+        {parts3.arms.map((g, i) => {
+          const m = sk.arms[i];
+          const d = endDir(m);
+          const h = sk.hands[i];
+          const r1 = ARM_R[1] * b.limb;
+          return (
+            <group key={i}>
+              <Inked geo={g} mat={armM} ink={ink("limb")} under={under("limb")} cast={cast} />
+              <Inked geo={cuffGeo()} mat={cuffMat} ink={ink("limb", 0.6)} under={0.2} cast={cast} position={m.c.clone().addScaledVector(d, -r1 * 0.2)} quaternion={quatAlong(d)} scale={[r1 * 1.2, r1 * 0.8, r1 * 1.2]} />
+              <group position={h.p} quaternion={h.q} scale={handScale}>
+                {/* the thumb side is anatomy, never the pose; hand ink is light (a hand is small on screen) */}
+                <Inked geo={fingerHand(handShape(i), i === 0 ? 1 : -1)} mat={skinM} ink={ink("hand", 0.42) / handScale} under={0.15} back={0.035} cast={cast} />
+              </group>
+            </group>
+          );
+        })}
+        {props.hold ? (
+          // props stay upright in the world (a mug never tips with the forearm; a book shows its cover, not its edge)
+          <group position={sk.hands[holdI].p}>
+            <HandProp kind={props.hold} side={holdI ? 1 : -1} />
+          </group>
+        ) : null}
+        {/* head: pivots at the chin */}
+        <group position={sk.headP} quaternion={sk.headQ}>
+          <group position={[0, breath * 0.0012, 0]} rotation={[0, headYaw, 0]}>
+            <group rotation={[headNod * D2R, 0, -headTilt * D2R]}>
+              <group position={[0, HEAD_BOT * HEAD_HW * hs, 0]} scale={hs}>
                     <Inked geo={head} mat={headMat} ink={ink("head") / hs} under={under("head")} cast={cast} />
                     {ears
                       ? ([1, -1] as const).map((s) => <Inked key={s} geo={earGeo(s, seed)} mat={skinM} ink={ink("ear") / hs} under={under("ear")} cast={cast} />)
@@ -487,8 +433,6 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
                         cast={cast && (p.cast ?? false)}
                       />
                     ))}
-                  </group>
-                </group>
               </group>
             </group>
           </group>
@@ -499,18 +443,12 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
 };
 
 // ------------------------------------------------------------------ neck
-const neckCache = new Map<string, THREE.BufferGeometry>();
-const Neck: React.FC<{ l: Layout; mat: THREE.Material; ink: number; cast: boolean }> = ({ l, mat, ink, cast }) => {
-  const r = NECK_R * Math.sqrt(l.b.headScale) * (0.85 + 0.15 * l.b.torsoWidth);
-  const key = [r.toFixed(4), l.neckY0.toFixed(4), l.neckY1.toFixed(4)].join("|");
-  let g = neckCache.get(key);
-  if (!g) {
-    g = new THREE.CylinderGeometry(r * 0.94, r, l.neckY1 - l.neckY0, 24, 1, true);
-    g.translate(0, (l.neckY0 + l.neckY1) / 2, -r * 0.15);
-    if (neckCache.size > 64) neckCache.clear();
-    neckCache.set(key, g);
-  }
-  return <Inked geo={g} mat={mat} ink={ink} under={0.2} cast={cast} />;
+/** a tube from inside the collar to inside the skull, bent with the head: never an open stump */
+const neckGeo = (p: THREE.Vector3[], r: number) => {
+  const c = new THREE.CatmullRomCurve3(p, false, "centripetal").getPoints(16);
+  const axis = new THREE.Vector3().crossVectors(p[1].clone().sub(p[0]), p[3].clone().sub(p[2]));
+  if (axis.lengthSq() < 1e-7) axis.set(1, 0, 0);
+  return sweep(c, c.map((_, i) => r * (1.04 - 0.1 * (i / 16))), axis.normalize(), 20, 3, 3);
 };
 
 // ------------------------------------------------------------------ soft contact shadow
@@ -531,12 +469,36 @@ const contactTex = () => {
   shadowTex.colorSpace = THREE.SRGBColorSpace;
   return shadowTex;
 };
-let shadowMat: THREE.MeshBasicMaterial | null = null;
+const shadowMats = new Map<number, THREE.MeshBasicMaterial>();
+const blobMat = (op: number) => {
+  const k = Math.max(1, Math.round(op * 20));
+  let m = shadowMats.get(k);
+  if (!m) {
+    m = new THREE.MeshBasicMaterial({ map: contactTex(), transparent: true, opacity: k / 20, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    shadowMats.set(k, m);
+  }
+  return m;
+};
 let shadowGeo: THREE.PlaneGeometry | null = null;
-const ContactShadow: React.FC<{ w: number }> = ({ w }) => {
-  shadowMat ??= new THREE.MeshBasicMaterial({ map: contactTex(), transparent: true, opacity: CONTACT.opacity, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 });
+/** soft darkening on the ground under whatever is near it: each foot, planted hands, knees, and the body, fading with
+ *  height (a jump leaves the ground, a crawl is grounded at the hands and knees) */
+const ContactShadows: React.FC<{ sk: Skeleton; w: number }> = ({ sk, w }) => {
   shadowGeo ??= new THREE.PlaneGeometry(1, 1);
-  return <mesh geometry={shadowGeo} material={shadowMat} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0.012]} scale={[w, w * 0.72, 1]} renderOrder={1} />;
+  const near = (y: number, h: number) => Math.max(0, 1 - Math.max(0, y) / h);
+  const blobs: [number, number, number, number, number][] = [];
+  const low = Math.max(near(sk.feet[0].ankle.y - ANKLE_Y, 0.16), near(sk.feet[1].ankle.y - ANKLE_Y, 0.16));
+  const hipK = near(sk.hips.y - 0.1, 0.62);
+  blobs.push([sk.hips.x, sk.hips.z + 0.012, w, w * 0.72, CONTACT.opacity * (0.45 + 0.55 * hipK) * Math.max(0.25, low)]);
+  for (const f of sk.feet) blobs.push([f.ankle.x, f.ankle.z + 0.02, 0.12, 0.2, 0.55 * near(f.ankle.y - ANKLE_Y, 0.1)]);
+  for (const h of sk.hands) blobs.push([h.p.x, h.p.z, 0.13, 0.15, 0.55 * near(h.p.y - 0.03, 0.09)]);
+  for (const m of sk.legs) blobs.push([m.b.x, m.b.z, 0.14, 0.15, 0.5 * near(m.b.y - 0.045, 0.1)]);
+  const top = sk.spine[sk.spine.length - 1].p;
+  blobs.push([(top.x + sk.hips.x) / 2, (top.z + sk.hips.z) / 2, 0.3, 0.3, 0.45 * near(Math.min(top.y, sk.hips.y) - 0.08, 0.2)]);
+  return (
+    <>
+      {blobs.map(([x, z, sx, sz, op], i) => (op > 0.03 ? <mesh key={i} geometry={shadowGeo!} material={blobMat(op)} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.004 + i * 0.0002, z]} scale={[sx, sz, 1]} renderOrder={1} /> : null))}
+    </>
+  );
 };
 
 export { charLook, setCharInk } from "./material";

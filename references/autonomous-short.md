@@ -1,7 +1,7 @@
 # Autonomous Short: from a channel link to an upload-ready Short
 
 The exact runbook used on "How Outlets Really Work" (Dec 2026: 26.9 s, made overnight with no questions). Every
-script named here is in `scripts/pipeline/` (generic) or `examples/outlet/` (the outlet Short's own files: copy them
+script named here is in `scripts/pipeline/` (generic) or `examples/splash/` (the splash Short's own files: copy them
 into the project's `plan/` and `src/<short>/`, rename, then edit). Tool paths come from the machine's
 `inkbeat.config.json` (project root; create it once with `python <skill>/scripts/inkcfg.py init`):
 start every PowerShell session with `. <skill>/scripts/pipeline/inkcfg.ps1`, which sets `$py`,
@@ -42,9 +42,17 @@ still run every check below. End with the deliverables list, the QA numbers and 
 - Keep the reference's **idea and length**, invent everything else: characters, set, jokes, lines. Outlet: the
   reference's "how outlets work" premise became a sleepy hard-hat worker inside the wall who wakes Peanut the hamster,
   whose wheel turns a generator; the phone goes 1% → 2%; punchline "We're gonna need a bigger hamster."
-- **Picture-first Shorts are retired (2026-12):** references must be fully narrated (section 0), so every script is a
-  narration from the first second to the end with a spoken hook. Kept for the record: on outlet the reference had almost no speech, so ours has ~30 words in 4 short lines
-  and long voiceless stretches carried by action, music and SFX. See "Voiceless stretches" below.
+- Every script is a narration from the first second to the end, with a spoken hook, ≤ ~30 s when the idea allows (the top half of
+  our Shorts averages 29 s, the bottom half 41 s). What works best on this channel's numbers: a relatable POV comedy, then a
+  "what if" science story; dense SFX (17 per 20 s on top, 11 below).
+- **Voice, shape and hook: follow [script-voice.md](script-voice.md).** Write five first sentences, keep one, and end on a
+  line that closes the loop with it.
+- With the script, record all of this (it goes to the user together with the script; when working alone, log it with
+  `progress.py <short> decide "<text>"`):
+  - **Hook:** the one kept, and which of the six kinds it is
+  - **Other hooks:** the four not used
+  - **Loop:** the last sentence, and what it returns to in the first
+  - **Opening tag:** the 1–3 words painted in the first shot that the voice does not say there (shorts.md, "Tag discipline")
 - `vo/<short>/script.txt` = exactly the spoken words.
 
 ## 2. Voice-over (ElevenLabs MCP)
@@ -61,14 +69,10 @@ still run every check below. End with the deliverables list, the QA numbers and 
   better one). Never repeat a generation call to "retry": each call spends credits.
 - Silence cut exactly like the HF Space: `& $py -I scripts/pipeline/vo_prep.py <take.mp3> vo/<short>/script.txt
   vo/<short>/<short>_vo` → cut wav, `_timings.json`, `.txt`, `_cuts.json`.
-- **Picture-first Shorts:** export the kept chunks (c0..cN.wav, untouched) and place each line where the picture needs
-  it with `examples/outlet/plan/outlet_vo_place.py` (no stretch, no crossfade; it asserts the words equal the
-  script and refuses overlaps) → `<short>_vo_placed.wav` + `<short>_timings.json`. This is the timings file the
-  planner, captions and mix use. Deliver it together with `script.txt`.
 
 ## 3. Plan
-- Copy `examples/outlet/plan/plan_src.py` (the project planner, newer than the template's: it supports
-  `(phrase, nth, seconds)` offset anchors) and `outlet_plan_src.py`; set ACTS (the light follows the story), SHOTS,
+- Use the template's `plan/plan_src.py` (it supports
+  `(phrase, nth, seconds)` offset anchors) and copy `examples/splash/plan/splash_plan_src.py`; set ACTS (the light follows the story), SHOTS,
   BEATS, TAGS, SFX, `P.TAIL` (1.6 s when a music sting follows the last word, else ~0.7).
 - Run: `& $py plan/<short>_plan_src.py vo/<short>/<short>_timings.json src/<short>/plan.gen.ts` (two arguments: the
   timings FILE and the output .ts; a folder raises PermissionError, no args IndexError).
@@ -76,39 +80,39 @@ still run every check below. End with the deliverables list, the QA numbers and 
 
 ## 4. Build (Remotion)
 - `src/<short>/`: `Short.tsx` (camera keys, captions, actors), `sets.tsx`, `moods.ts`, character files, `plan.gen.ts`.
-  Register three compositions in `src/Root.tsx`: `<Short>` (30 fps), `<Short>Sub` (4× fps/frames, motion blur) and
+  Register three compositions in `src/Root.tsx`: `<Short>` (30 fps), `<Short>Sub` (adaptive motion blur, render-and-qa.md) and
   `<Short>Check` (one still: `{id, u}` = setup + fraction, or `at` = seconds).
 - **Camera keys are named `"word#n"`**: a key whose word or occurrence doesn't exist never fires and the shot silently
   keeps its base (outlet S05: `"do!#2"` with one "do!" → the hamster filled the frame). Check every key name against
   the timings; better, make the rig throw on unknown keys.
 - A character appears only in the setups where it acts: outlet's kid rendered in every set clipped at a frame edge in
   S08; rendering it only in S01 fixed it.
-- Look-dev: `powershell -ExecutionPolicy Bypass -File plan/<short>_check.ps1 -Shots "S01:0.5,S03:0.3,..."` (tsc gate +
-  bundle + stills under the GPU lock), tile them into one sheet, look, fix, repeat. Outlet took 5 rounds (framing,
-  captions over faces, alarm lamp readability, hamster visibility, cable glow blowout, phone orientation).
+- **Cast every beat:** write a move (`MOVES`) and an expression (`EMOTIONS`) next to each beat in the plan before building.
+- Look-dev: typecheck, then `plan/stills.mjs` with 2 stills per setup at `--scale 1`, `plan/closeups.py`, look, fix, repeat
+  (render-and-qa.md, "Check stills"). Budget 3–5 rounds.
+- **Solidity check (required):** `node plan/solid_check.mjs --entry src/index.ts --comp <Short> --out out/<short>_solid`, fix, repeat until
+  0 visible collisions (render-and-qa.md, "The solidity check"). Do not start the render before it is clean; run it again after any
+  change to a set, a pose or a path.
 
 ## 5. Sound
 - SFX: write `vo/<short>_cues.json`, run `sfx_find.py` (audio-and-voice.md). Re-search weak or wrong picks in a second
-  cue file (`<short>_cues2.json` → `vo/sfx_<short>2`) and merge the winners with `outlet_picks.py` →
+  cue file (`<short>_cues2.json` → `vo/sfx_<short>2`) and merge the winners with `splash_picks.py` →
   `picks_final.json` + `credits.txt`. Outlet: the first "plug" pick was someone *pulling* a plug and "hum" scored z
   1.42: both re-searched; the "scurry" retry was weaker than the first pick, so the first was kept.
-- Music: an **original** bed composed in code (`outlet_music.py`, uses `sfx_mix.py` + `cave_music.py`): no licence or
-  Content ID risk. Shape it to the acts: sparse tiptoe → hush until the wake-up word → groove → full groove, one step
-  up at the climax → stop for the payoff → a 4-note deflating muted-brass "wah-wah" sting starting 0.02 s after the
-  last word. Run: `& $py plan/<short>_music.py src/<short>/plan.gen.json vo/<short>/<short>_timings.json vo/<short>/<short>_music.wav`.
-- Mix: `outlet_mix.py` (per-cue SOFT dB and PAN tables, music 14 dB under the speech with a −3 dB duck, 6 master
-  passes to −14 LUFS / ≤ −1 dBTP). Outlet: speech RMS −15.6 dBFS, bed −29.6, master −14.1 LUFS, −1.6 dBTP.
+- Music: a **real track** (audio-and-voice.md, "Music"): the reference's own if Shazam finds it, else a library track in the same
+  mood. Never a bed composed in code.
+- Mix: `splash_mix.py` (per-cue SOFT dB and PAN tables, music ~10 dB under the speech with a −3 dB duck, 6 master
+  passes to −14 LUFS / ≤ −1 dBTP). Outlet: speech RMS −15.6 dBFS, master −14.1 LUFS, −1.6 dBTP.
 
 ## 6. Render (one GPU render at a time)
 1. `npx.cmd tsc --noEmit -p .` then `npx.cmd remotion bundle src/index.ts --out-dir out/bundle`.
 2. `powershell -ExecutionPolicy Bypass -File <skill>/scripts/pipeline/render_chunks.ps1 -Total
-   <frames×4> -Size 200 -Conc 4 -Comp <Short>Sub -Dir out/<short>_chunks -Out out/<short>_sub.mp4 -MaxMin 10`
+   <the total blur_plan.mjs prints> -Size 200 -Conc 4 -Comp <Short>Sub -Dir out/<short>_chunks -Out out/<short>_sub.mp4 -MaxMin 10`
    (run in the background). It renders 200-frame chunks in a fresh browser each, skips finished chunks, and kills and
    retries a chunk that hangs past `-MaxMin` (headless Chrome hung several times on outlet; all chunks finished).
    To re-render only part, delete those chunk files and run it again.
-3. Motion blur + mux: `ffmpeg -i out/<short>_sub.mp4 -i vo/<short>/<short>_mix_final.wav -vf
-   "tmix=frames=4:weights='1 1 1 1',select='eq(mod(n\,4)\,3)',setpts=N/30/TB" -r 30 -c:v libx264 -crf 16 -preset slow
-   -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart out/<short>.mp4`.
+3. Motion blur + mux: `& $py plan/blur_merge.py out/<short>_sub.mp4 out/<short>_blur.json out/<short>_silent.mp4`, then `ffmpeg -i
+   out/<short>_silent.mp4 -i vo/<short>/<short>_mix_final.wav -c:v copy -c:a aac -b:a 256k -movflags +faststart out/<short>.mp4`.
 
 ## 7. QA (every render; numbers from outlet)
 - `flicker.py`: every spike explained (alarm flashing, the hop, intentional arcs, a dissolve), no stride pattern.
@@ -120,11 +124,11 @@ still run every check below. End with the deliverables list, the QA numbers and 
 - Loudness on the final file: −13.9 LUFS, −1.6 dBTP. Frame count with ffprobe.
 
 ## 8. Cover and SEO
-- Cover: `outlet_cover.py` (PIL): pick the frame with the character looking into the lens, add a small inset of the
+- Cover: `splash_cover.py` (PIL): pick the frame with the character looking into the lens, add a small inset of the
   key object (the phone at 1%), two lines of Impact text (white then yellow) in the lower third, 1080×1920 →
   `out/<short>_cover/<short>_cover.jpg`. Render the source frames as clean stills with a props file
   `{"noCaptions":true}` (`--props=<file>`; inline JSON props break in PowerShell).
-- `seo.md` (see `examples/outlet/seo_example.md`): 3 title options (curiosity, ≤ 60 chars, one emoji at most), a
+- `seo.md` (see `examples/splash/seo_example.md`): 3 title options (curiosity, ≤ 60 chars, one emoji at most), a
   2–3 line description with 3–5 hashtags, ~15 tags, a pinned comment question; notes on music (original), SFX (CC0 /
   Earshot, credits file) and the voice licence. No real brands, nothing personal.
 
@@ -146,14 +150,6 @@ the QA numbers; caveats (voice licence, what the flicker spikes are, the referen
    `vidiq_social_post_publish`, then poll `vidiq_social_post_status` until it has a `postUrl`.
 5. vidIQ can't set "made for kids" or pin a comment: the user does both in YouTube Studio. The free vidIQ plan allows
    3 YouTube uploads a day.
-
-## Voiceless stretches (picture-first Shorts: retired 2026-12, kept for reference)
-- Captions: clamp each chunk to its last word's end + 0.45 s, so a caption never hangs over a silent stretch.
-- Silence is carried by: a readable action every ~1 s (the camera still moves on beats), a story SFX on each action,
-  the music shaped to the acts, and in-world signs. Anchor beats to word onsets plus offsets (`("Two", 1, -4.86)`).
-- Hold the payoff: stop the groove for the last lines, let the sting land after the last word, `P.TAIL` 1.6 s.
-- New format, performance unknown (uploaded Dec 2026): when the user reports analytics, compare swipe rate, average
-  view duration and retention with the voiced Shorts before making more of this type.
 
 ## PowerShell gotchas met on this PC
 - `python -c "..."` with braces or quotes breaks: write a small `.py` file instead.

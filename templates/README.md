@@ -49,24 +49,49 @@ npx remotion still src/index.ts Demo out/demo.jpg --scale=0.5 --gl=angle --timeo
 | `src/inkbeat/core/shots.ts` | shot presets: `heroLow` (a low lens, the hero ~40% of the frame, 3/4 view, foreground spots), `medium`, `closeUp`, `wide` |
 | `src/inkbeat/core/rig.ts` | the beat rig: `aim`, `poseAt` (PUSH / PULL / PUNCH / WHIP / MACRO on words), drift plus arc, shake |
 | `src/inkbeat/core/ik.ts` | `handWorld`, `solveArm` and `holdInFront`: props sit IN the hand, below the face |
+| `src/inkbeat/core/solid.ts` | the solidity check: finds people and things that pass through each other (run by `plan/solid_check.mjs`) |
+| `src/inkbeat/core/keepApart.ts` | `walkPath` (around furniture), `stopAt` (a hand stops at a surface), `keepOut` (a free place to stand) |
 | `src/inkbeat/core/liquid.tsx` | thick dark liquids: `thickLiquidMaterial` (a dark floor exempt from the mood lift, a banded gloss, a wet rim, flowing streaks), `LiquidWave`, `LiquidPour`, `LiquidPool` |
 | `src/inkbeat/core/kit.tsx` | mesh helpers (`M`, `boxG`, …), `Label` (painted tags), `Flame`, `Smoke` |
 | `src/inkbeat/core/captions.tsx` | 1–2 word chunks, 92 px Poppins 800, centered at 70%, all white (optional accent color) |
-| `src/inkbeat/core/frame.tsx` | font loading and motion-blur sub-frames |
+| `src/inkbeat/core/frame.tsx` | font loading |
+| `src/inkbeat/core/blurPlan.ts` | adaptive motion blur plan |
+| `src/inkbeat/char/moves.ts`, `emotions.ts` | the movement library and the 37 expressions |
 | `src/demo/` | `Street` (a dressed set: the density reference), `Demo` / `DemoHero`, `DemoCast` (the family sheet), `DemoMove` / `DemoMoveSub` |
 | `plan/plan_src.py` | a plan template: shots, accents and tags anchored to VO words; writes `src/plan.gen.ts` |
 
 ## Motion blur
 
-Render `DemoMoveSub` at 120 fps, then average every 4 sub-frames:
+2-16 exposures per output frame, planned from how far the picture moves (`src/inkbeat/core/blurPlan.ts`):
 
 ```bash
-npx remotion render src/index.ts DemoMoveSub out/sub.mp4 --gl=angle --timeout=240000 --concurrency=3
+npx remotion bundle src/index.ts --out-dir out/bundle
+node plan/blur_plan.mjs --serve out/bundle --comp DemoMoveSub --out out/blur.json
+npx remotion render out/bundle DemoMoveSub out/sub.mp4 --gl=angle --timeout=240000 --concurrency=3
+python plan/blur_merge.py out/sub.mp4 out/blur.json out/move.mp4
 ```
 
+## Check stills and look-dev sheets
+
+`src/lab/` holds a pose sheet (`Poses`: any move, any phase, any side) and an expression sheet (`Faces`).
+
 ```bash
-ffmpeg -i out/sub.mp4 -vf "tmix=frames=4:weights='1 1 1 1',select='eq(mod(n\,4)\,3)',setpts=N/30/TB" -r 30 -c:v libx264 -crf 16 -pix_fmt yuv420p out/move.mp4
+node plan/stills.mjs --entry src/lab/index.ts --jobs jobs.json --out out/lab --tabs 1
+python plan/closeups.py out/lab
 ```
+
+`jobs.json`: `[{ "id": "run", "comp": "Poses", "props": { "items": ["run:0.1@S", "run:0.6@Q"] } }]`. `plan/contact.ts` prints how far every move's
+palms, knees and soles are from the floor, without a render.
+
+## The solidity check
+
+Before every render: finds every arm, leg, car or prop that passes through something else, in about a minute.
+
+```bash
+node plan/solid_check.mjs --entry src/index.ts --comp MyShort --out out/my_solid
+```
+
+`SolidLab` holds planted mistakes that test the check itself, `SolidDemo` shows the keep-apart tools off and on (`solid: false / true`).
 
 ## Rules the code does not enforce for you
 

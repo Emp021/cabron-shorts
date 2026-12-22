@@ -35,11 +35,15 @@ export const sphG = (r: number, n = 24) => geo(`s${r}|${n}`, () => new THREE.Sph
 export const coneG = (r: number, h: number, n = 16) => geo(`k${r}|${h}|${n}`, () => new THREE.ConeGeometry(r, h, n));
 export const torG = (r: number, t: number, arc = Math.PI * 2) => geo(`t${r}|${t}|${arc}`, () => new THREE.TorusGeometry(r, t, 10, 28, arc));
 
-type MP = { p?: V3; r?: V3; s?: V3 | number; c: string; tex?: TexKind; ts?: number; e?: string; ei?: number; cast?: boolean; recv?: boolean; op?: number; side?: THREE.Side; bump?: number };
+type MP = { p?: V3; r?: V3; s?: V3 | number; c: string; tex?: TexKind; ts?: number; e?: string; ei?: number; cast?: boolean; recv?: boolean; op?: number; side?: THREE.Side; bump?: number; /** false = no ink lines (grass blades, grit, sprigs: ink would swallow them) */ ink?: boolean };
 const mat = (o: MP) => toonMaterial({ color: o.c, tex: o.tex, texScale: o.ts, emissive: o.e, emissiveIntensity: o.ei, transparent: o.op !== undefined && o.op < 1, opacity: o.op, side: o.side, bump: o.bump });
+const INKED = {};
+const NO_INK = { outline: false };
+/** leaves give way: core/solid.ts does not call a hand in a bush a collision */
+const LEAVES = { soft: true };
 /** a toon-shaded mesh */
-export const M: React.FC<MP & { g: THREE.BufferGeometry }> = ({ g, p, r, s, cast = true, recv = true, ...o }) => (
-  <mesh geometry={g} material={mat(o)} position={p} rotation={r} scale={s} castShadow={cast} receiveShadow={recv} />
+export const M: React.FC<MP & { g: THREE.BufferGeometry }> = ({ g, p, r, s, cast = true, recv = true, ink = true, ...o }) => (
+  <mesh geometry={g} userData={!ink ? NO_INK : o.tex === "foliage" ? LEAVES : INKED} material={mat(o)} position={p} rotation={r} scale={s} castShadow={cast} receiveShadow={recv} />
 );
 /** an unlit HDR core (lamp bulb, flame, glowing window): > 1.0 blooms */
 const coreCache = new Map<string, THREE.MeshBasicMaterial>();

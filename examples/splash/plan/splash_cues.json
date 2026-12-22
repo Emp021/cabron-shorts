@@ -1,0 +1,13 @@
+{
+  "splash":   {"desc": "a car driving fast through a big puddle, a heavy water splash", "search": "car puddle splash", "make": "a car tyre hitting a deep puddle at speed, a big heavy water splash spraying", "kind": "event", "min": 0.6, "max": 1.4},
+  "rain":     {"desc": "steady rain falling on a street", "search": "rain street", "make": "steady medium rain falling on asphalt and roofs, no thunder", "kind": "texture", "min": 6.0, "max": 8.0},
+  "car":      {"desc": "a car speeding past", "search": "car pass by", "make": "a small car speeding past close by, a quick engine whoosh by", "kind": "event", "min": 1.0, "max": 2.0},
+  "bass":     {"desc": "loud bass music thumping from inside a car", "search": "car bass music", "make": "loud muffled bass-heavy music thumping from inside a car, a steady beat", "kind": "texture", "min": 2.0, "max": 2.6},
+  "drip":     {"desc": "water dripping off soaked clothes", "search": "water dripping", "make": "water dripping off soaked clothes onto pavement, a few drips", "kind": "event", "min": 1.0, "max": 1.6},
+  "birds":    {"desc": "birds chirping on a quiet suburban street", "search": "birds chirping", "make": "a few birds chirping on a quiet sunny suburban street", "kind": "texture", "min": 3.0, "max": 4.0},
+  "door":     {"desc": "a front door opening", "search": "door open", "make": "a wooden front door unlatching and swinging open", "kind": "event", "min": 0.5, "max": 1.2},
+  "rustle":   {"desc": "leaves rustling in a bush", "search": "bush rustle", "make": "someone moving inside a leafy bush, leaves rustling", "kind": "event", "min": 0.5, "max": 1.2},
+  "scribble": {"desc": "a pencil scribbling on paper", "search": "pencil writing", "make": "a pencil scribbling quickly on a notepad", "kind": "event", "min": 0.6, "max": 1.2},
+  "shuffle":  {"desc": "shuffling on hands and knees on pavement", "search": "crawling", "make": "a person crawling fast on hands and knees on concrete, scuffing", "kind": "texture", "min": 1.5, "max": 2.5},
+  "rev":      {"desc": "a car engine revving hard", "search": "engine rev", "make": "a small car engine revving hard then accelerating away", "kind": "event", "min": 0.8, "max": 1.4}
+}

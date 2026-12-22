@@ -2,14 +2,14 @@ import React from "react";
 import { Composition } from "remotion";
 import { Demo, DEMO_MOODS } from "./demo/Demo";
 import { DemoCast } from "./demo/DemoCast";
-import { DemoMove, MOVE_FRAMES } from "./demo/DemoMove";
-import { SUB } from "./inkbeat/core/frame";
+import { demoBlur, DemoMove, MOVE_FRAMES } from "./demo/DemoMove";
+import { planTotal } from "./inkbeat/core/blurPlan";
 import { AnimalTurn, AnimalWalk, TURN_SHOTS } from "./inkbeat/animal/AnimalLookDev";
 import { PropSheet, propSheetCount } from "./inkbeat/props/PropSheet";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
 // DemoCast: the three example characters in a row (a landscape family sheet).
-// DemoMove: a 3 s beat-rig move (sharp). DemoMoveSub: the same at SUB × fps for motion blur (average with ffmpeg tmix).
+// DemoMove: a 3 s beat-rig move (sharp). DemoMoveSub: the same with adaptive motion blur (average with plan/blur_merge.py).
 // PropSheet-<cat> / PropClose-<cat>: the prop library's look-dev sheets (tile with plan/props/prop_sheet.py).
 // AnimalTurn-<species> / AnimalWalk-<species>: the animal kit's look-dev gate. Build the species first:
 //   python plan/animal/animal_build.py <species> public/animals
@@ -22,8 +22,8 @@ export const Root: React.FC = () => (
       <Composition key={m} id={`Demo-${m}`} component={Demo} durationInFrames={30} fps={30} width={1080} height={1920} defaultProps={{ mood: m, wide: false }} />
     ))}
     <Composition id="DemoCast" component={DemoCast} durationInFrames={30} fps={30} width={1920} height={1080} defaultProps={{ mood: "day" }} />
-    <Composition id="DemoMove" component={DemoMove} durationInFrames={MOVE_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ sub: false }} />
-    <Composition id="DemoMoveSub" component={DemoMove} durationInFrames={MOVE_FRAMES * SUB} fps={30 * SUB} width={1080} height={1920} defaultProps={{ sub: true }} />
+    <Composition id="DemoMove" component={DemoMove} durationInFrames={MOVE_FRAMES} fps={30} width={1080} height={1920} defaultProps={{} as React.ComponentProps<typeof DemoMove>} />
+    <Composition id="DemoMoveSub" calculateMetadata={() => { const plan = demoBlur(); return { durationInFrames: planTotal(plan), props: { plan } }; }} component={DemoMove} durationInFrames={1} fps={120} width={1080} height={1920} defaultProps={{} as React.ComponentProps<typeof DemoMove>} />
     {["nature", "street", "home", "farm"].map((cat) => (
       <React.Fragment key={cat}>
         <Composition id={`PropSheet-${cat}`} component={PropSheet} durationInFrames={propSheetCount(cat)} fps={30} width={1080} height={1080} defaultProps={{ cat, close: false }} />

@@ -7,6 +7,23 @@ energy, loudness), a crisp toon look with a post-process ink outline, a physical
 cause found with its fix, a deterministic render recipe with motion blur, a QA routine, and a Remotion 4 starter
 project. Every rule exists because a render was rejected without it.
 
+## 🆕 What's new in version 2.0 (22 December 2026)
+
+**This is a new, much bigger version of the cabron-shorts skill.** What changed:
+
+- **People and objects no longer pass through each other unnoticed.** A required check measures every Short before it is rendered and
+  shows each spot where something goes through something else. New tools walk characters around furniture and stop hands at walls.
+- **Characters really move:** 45+ whole-body moves, 37 expressions that blend, hands with fingers.
+- **Living nature:** grass and trees in the wind, rocks, cliffs, waterfalls, rivers and mist.
+- **46 props** (was 36), better street, wall and lawn textures, and a modelled hero car with a driver.
+- **A script guide:** six kinds of hooks, how the narrator talks, and an ending that loops.
+- **A better picture:** motion blur that adapts to each move, deeper shadows, cleaner ink on grass and leaves.
+- **Faster, stricter checks:** full-size close-ups of every head, hand and foot, with a list of problems.
+- **Real music only**, and narration from the first second to the last.
+- **A new complete example Short** in [`examples/splash/`](examples/splash/).
+
+Full list, how to update from version 1, and known limits: **[CHANGELOG.md](CHANGELOG.md)**.
+
 ## Made with this skill
 
 Every Short below was planned, animated, voiced, scored, rendered and QA'd with cabron-shorts, then published on the
@@ -15,7 +32,7 @@ tags for each are in [showcase/README.md](showcase/README.md).
 
 | | | |
 |:---:|:---:|:---:|
-| [![How Outlets Really Work](showcase/outlet.jpg)](https://www.youtube.com/watch?v=pt9f5tPk0b0)<br>**How Outlets Really Work** 🐹⚡<br><sub>picture-first comedy explainer · full source in [`examples/outlet/`](examples/outlet/)</sub> | [![He Spat Out His Gum… Then Bought It Back](showcase/gum.jpg)](https://www.youtube.com/watch?v=R793k9Mzq98)<br>**He Spat Out His Gum… Then Bought It Back** 😳<br><sub>"how it's made" explainer</sub> | [![POV: You Have Social Anxiety](showcase/anx.jpg)](https://www.youtube.com/watch?v=VjZDOAck1TU)<br>**POV: You Have Social Anxiety** 😰<br><sub>narrated POV comedy</sub> |
+| [![How Outlets Really Work](showcase/outlet.jpg)](https://www.youtube.com/watch?v=pt9f5tPk0b0)<br>**How Outlets Really Work** 🐹⚡<br><sub>picture-first comedy explainer · full source in [version 1](https://github.com/Emp021/cabron-shorts/tree/98b25cec88aca278eb484cfda19444ae33400803/examples/outlet)</sub> | [![He Spat Out His Gum… Then Bought It Back](showcase/gum.jpg)](https://www.youtube.com/watch?v=R793k9Mzq98)<br>**He Spat Out His Gum… Then Bought It Back** 😳<br><sub>"how it's made" explainer</sub> | [![POV: You Have Social Anxiety](showcase/anx.jpg)](https://www.youtube.com/watch?v=VjZDOAck1TU)<br>**POV: You Have Social Anxiety** 😰<br><sub>narrated POV comedy</sub> |
 | [![Why Do Dobermans Have Pointy Ears?](showcase/dober.jpg)](https://www.youtube.com/watch?v=WroTTS_KtRY)<br>**Why Do Dobermans Have Pointy Ears?** 🐕<br><sub>animal explainer (animal kit)</sub> | [![The Truck That Can Roll Over You](showcase/tires.jpg)](https://www.youtube.com/watch?v=c1WqQhEhJxo)<br>**The Truck That Can Roll Over You** 😳<br><sub>invention explainer</sub> | [![Can Cows Make Red Milk?](showcase/cow.jpg)](https://www.youtube.com/watch?v=JEVGisqivKs)<br>**Can Cows Make Red Milk?** 🍓🐄<br><sub>science what-if (animal kit)</sub> |
 
 **Start with [SETUP.md](SETUP.md):** the complete step-by-step setup (tools, Earshot, connectors, first Short,
@@ -69,14 +86,17 @@ folder; the install layout and script paths were checked for each, but no full S
   - `shorts.md`: Shorts from scratch and cut from a long form, captions, sound-off tags;
   - `audio-and-voice.md`: voice-over workflow, music, SFX levels, loudness;
   - `production.md`: plan-first workflow, gates, budget, privacy;
+  - `script-voice.md`: how the narrator talks, six kinds of hooks, the loop ending;
   - `analytics-loop.md`: log what each Short tried, pull its numbers, read the report before the next format.
 - `templates/`: a Remotion 4 starter with the post chain (ink, grade, bloom, DOF), toon and painted materials, moods,
   cast lights, the shadow PCF patch, the beat camera rig and shot presets, arm IK, captions, a thick-liquid material,
   motion blur, the word-anchored planner `plan/plan_src.py`, demo compositions, a character system with one family
   and three example characters (adult, kid, elder) to adapt, the animal kit (`plan/animal`, `src/inkbeat/animal`:
-  cow, dog, wolf), a prop library of 36 props (`src/inkbeat/props`), and the analytics scripts (`plan/analytics`).
+  cow, dog, wolf), a prop library of 46 props (`src/inkbeat/props`), the analytics scripts (`plan/analytics`),
+  the moves and expressions (`char/moves.ts`, `char/emotions.ts`), living nature, and the solidity check (`plan/solid_check.mjs`).
 - `references/autonomous-short.md`: the end-to-end runbook (reference pick → script → voice → plan → build → sound →
-  render → QA → cover/SEO → upload). `examples/outlet/`: a complete worked Short with every plan and source file.
+  render → QA → cover/SEO → upload). `examples/splash/`: a complete worked Short with every plan and source file. `examples/sculta-car/`:
+  a modelled hero car with a driver.
 - `scripts/pipeline/`: channel ranking, reference transcription, Shazam music matching, voice-over silence cut, word
   alignment, chunked rendering, `progress.py` (where to resume a Short). `scripts/sfx_find.py` + `sfx_files.py`: sound effects from Openverse + Earshot.
 - `scripts/` (Python 3 + numpy + ffmpeg):
@@ -89,7 +109,7 @@ folder; the install layout and script paths were checked for each, but no full S
 ## What you need
 - Node.js for the Remotion starter (`npm install` inside the copied `templates/`). WebGL renders need `--gl=angle`.
   The first render downloads Remotion's Chrome Headless Shell (~130 MB) into `node_modules/.remotion/`.
-- ffmpeg on PATH (motion blur averaging, muxing, loudness, contact sheets).
+- ffmpeg on PATH (motion blur merging, muxing, loudness, contact sheets).
 - Python 3 with numpy for `scripts/` and the planner.
 - A text-to-speech service with word timings if you want narrated videos (any provider; the workflow is generic).
 - Music you hold a license for.

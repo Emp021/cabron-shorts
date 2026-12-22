@@ -5,13 +5,16 @@ in `templates/`, each under its own license. Their notices must be kept in copie
 
 | Item | Author | License | Used in |
 |---|---|---|---|
-| Hash without Sine | David Hoskins | MIT | `templates/src/inkbeat/post/shaders.ts` (2 copies), `templates/src/inkbeat/mat/materials.ts`, `templates/src/inkbeat/mat/sky.tsx` |
+| Hash without Sine | David Hoskins | MIT | `templates/src/inkbeat/post/shaders.ts` (2 copies), `templates/src/inkbeat/mat/materials.ts`, `templates/src/inkbeat/mat/sky.tsx`, `templates/src/inkbeat/core/water.tsx` |
 | three.js shader chunks (modified copies of `gradientmap_pars_fragment`, `map_fragment`, `lights_toon_pars_fragment`, `emissivemap_fragment` in the source, plus runtime string patches) | three.js authors | MIT | `templates/src/inkbeat/mat/materials.ts`, `templates/src/inkbeat/char/material.ts`, `templates/src/inkbeat/core/liquid.tsx`, `templates/src/inkbeat/core/shadows.ts` |
 | Mulberry32 (JavaScript form as published by bryc) | Tommy Ettinger | CC0 1.0 (credited as a courtesy) | `templates/src/inkbeat/mat/paint.ts` |
 | FNV-1a string hash | Glenn Fowler, Landon Curt Noll, Kiem-Phong Vo | Public domain (credited as a courtesy) | `templates/src/inkbeat/mat/paint.ts`, `templates/src/inkbeat/char/Character3D.tsx` |
 | Poppins (fonts) | Indian Type Foundry | SIL Open Font License 1.1; see `templates/public/fonts/OFL-Poppins.txt`. Not covered by the MIT license. | `templates/public/fonts/` |
 
 `core/shadows.ts` replaces three.js's interleaved gradient noise with 0.0 at runtime; no noise code is included.
+
+`examples/sculta-car/` holds a model script written for this skill and the model made from it. Sculta itself
+(GPL-3.0-or-later, by wrong-nebula) is not included.
 
 Techniques that are implemented from a published description, with no code copied:
 - the 13-tap downsample and the tent upsample in the bloom chain (J. Jimenez, 2014 presentation);

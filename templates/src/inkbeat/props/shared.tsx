@@ -3,14 +3,16 @@
 import React from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { V3 } from "../types";
 
 /** what every prop takes: where it stands, which way it faces, a uniform scale, and a seed for its variation */
 export type PropBase = { p?: V3; yaw?: number; s?: number; seed?: number };
 
+const PROP = { solid: "prop" }; // core/solid.ts checks library props against each other
 /** places a prop: position, yaw, uniform scale */
 export const Place: React.FC<PropBase & { children: React.ReactNode }> = ({ p = [0, 0, 0], yaw = 0, s = 1, children }) => (
-  <group position={p} rotation={[0, yaw, 0]} scale={s}>
+  <group position={p} rotation={[0, yaw, 0]} scale={s} userData={PROP}>
     {children}
   </group>
 );
@@ -45,6 +47,20 @@ export const extrude = (key: string, pts: [number, number][], t: number) =>
     const e = new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false });
     e.translate(0, 0, -t / 2);
     return e;
+  });
+
+/** a building block with a REAL doorway: a w x h x d box centred like boxG, its -z face opened dw wide and dh high at x,
+ *  `deep` metres into the block. A dark panel on a solid box only looks like a doorway: whoever walks out of it walks
+ *  through the wall. Line the opening with thin boxes in the hall colour */
+export const doorBox = (w: number, h: number, d: number, dw: number, dh: number, deep = 1.5, x = 0) =>
+  geom(`db${w}|${h}|${d}|${dw}|${dh}|${deep}|${x}`, () => {
+    const [l, r, b] = [-w / 2, w / 2, -h / 2];
+    const s = new THREE.Shape([[l, b], [x - dw / 2, b], [x - dw / 2, b + dh], [x + dw / 2, b + dh], [x + dw / 2, b], [r, b], [r, -b], [l, -b]].map(([px, py]) => new THREE.Vector2(px, py)));
+    const front = new THREE.ExtrudeGeometry(s, { depth: deep, bevelEnabled: false }).translate(0, 0, -d / 2);
+    const back = new THREE.BoxGeometry(w, h, d - deep).translate(0, 0, deep / 2).toNonIndexed();
+    const g = mergeGeometries([front, back])!;
+    g.computeVertexNormals();
+    return g;
   });
 
 /** a lathe (a turned profile around y): pots, mugs, pails, vases. pts = [radius, y] from the bottom up */

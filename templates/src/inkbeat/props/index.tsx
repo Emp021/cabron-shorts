@@ -4,13 +4,19 @@ import React from "react";
 import { Barn, Barrel, Crate, Fence, HayBale, Pail, Sack, Sandbag, Stool } from "./farm";
 import { AlarmClock, BookStack, Bookshelf, Chair, DeskLamp, Globe, Mug, PottedPlant, Rug, Table, WallClock } from "./home";
 import { Bush, Flowers, GrassTuft, Palm, Pine, Rock, Scrub, Tree } from "./nature";
+import { BranchTree, Grass } from "./foliage";
+import { Boulder, Cliff } from "./rock";
+import { Crack, Drain, HouseWindow, Leaves, Manhole, Pebbles } from "./facade";
 import { Bench, Bin, Bollard, Hydrant, Mailbox, ParkedCar, Planter, StreetLamp, TrafficLight } from "./street";
 
+export * from "./facade";
 export * from "./farm";
+export * from "./foliage";
 export * from "./home";
 export * from "./nature";
+export * from "./rock";
 export * from "./street";
-export { Place, hash as propHash, rbox, lathe, extrude } from "./shared";
+export { Place, hash as propHash, rbox, lathe, extrude, doorBox } from "./shared";
 export type { PropBase } from "./shared";
 
 export type PropCat = "nature" | "street" | "home" | "farm";
@@ -26,6 +32,10 @@ export const CATALOGUE: PropEntry[] = [
   { name: "Scrub", cat: "nature", size: 0.6, el: () => <Scrub seed={2} /> },
   { name: "Flowers", cat: "nature", size: 0.6, el: () => <Flowers seed={4} /> },
   { name: "GrassTuft", cat: "nature", size: 0.35, el: () => <GrassTuft seed={3} /> },
+  { name: "BranchTree", cat: "nature", size: 4.8, el: () => <BranchTree seed={3} t={0} /> },
+  { name: "Grass", cat: "nature", size: 1.6, y: 0.2, el: () => <Grass w={2} d={2} t={0} /> },
+  { name: "Boulder", cat: "nature", size: 1.6, el: () => <Boulder seed={2} /> },
+  { name: "Cliff", cat: "nature", size: 4.4, el: () => <Cliff w={5} h={3} d={3} seed={2} /> },
   { name: "StreetLamp", cat: "street", size: 4.6, el: () => <StreetLamp on={1} /> },
   { name: "TrafficLight", cat: "street", size: 4.0, el: () => <TrafficLight go={0} /> },
   { name: "ParkedCar", cat: "street", size: 3.9, el: () => <ParkedCar yaw={0.5} /> },
@@ -35,6 +45,12 @@ export const CATALOGUE: PropEntry[] = [
   { name: "Bin", cat: "street", size: 0.9, el: () => <Bin /> },
   { name: "Bollard", cat: "street", size: 0.9, el: () => <Bollard /> },
   { name: "Hydrant", cat: "street", size: 0.75, el: () => <Hydrant /> },
+  { name: "HouseWindow", cat: "street", size: 1.9, y: 1, el: () => <HouseWindow p={[0, 1, 0]} seed={3} shutters="#3a6a8a" box /> },
+  { name: "Leaves", cat: "street", size: 1.6, y: 0.1, el: () => <Leaves w={1.4} d={1} /> },
+  { name: "Pebbles", cat: "street", size: 0.9, y: 0.1, el: () => <Pebbles w={0.8} /> },
+  { name: "Manhole", cat: "street", size: 0.9, y: 0.1, el: () => <Manhole /> },
+  { name: "Drain", cat: "street", size: 0.8, y: 0.1, el: () => <Drain /> },
+  { name: "Crack", cat: "street", size: 1.3, y: 0.1, el: () => <Crack seed={2} /> },
   { name: "Bookshelf", cat: "home", size: 1.9, el: () => <Bookshelf seed={2} /> },
   { name: "Table", cat: "home", size: 1.3, el: () => <Table /> },
   { name: "Chair", cat: "home", size: 0.95, el: () => <Chair /> },

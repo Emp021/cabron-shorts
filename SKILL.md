@@ -24,6 +24,8 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
 - [render-and-qa.md](references/render-and-qa.md): render recipe, motion blur, the GPU lock, QA tools and thresholds
 - [shorts.md](references/shorts.md): Shorts from scratch and Shorts cut from a long form, captions, sound-off
   readability
+- [script-voice.md](references/script-voice.md): how the narrator talks, five hooks per Short, what our hooks held, the
+  loop ending; read it before writing any script
 - [audio-and-voice.md](references/audio-and-voice.md): voice-over workflow, music, SFX levels, loudness
 - [production.md](references/production.md): plan-first workflow, gates, contracts, working with sub-agents and
   budgets, privacy
@@ -33,7 +35,7 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
 - [sets-and-materials.md](references/sets-and-materials.md): painted textures, per-material recipes, set dressing,
   real scale, sky, sea and weather
 - [autonomous-short.md](references/autonomous-short.md): **the end-to-end runbook** (channel link → pick the
-  reference → script → Liam VO → silence cut → timings → plan → build → SFX/music/mix → chunked render → QA → cover +
+  reference → script → voice-over → silence cut → timings → plan → build → SFX/music/mix → chunked render → QA → cover +
   SEO), with every command, only fully narrated references (a narration check in `ref_transcribe.py`; picture-first Shorts are retired), and PowerShell gotchas. Follow it when
   asked to make a Short "on your own".
 
@@ -45,7 +47,7 @@ views/day), `ref_transcribe.py`, `vo_prep.py` (the HF-Space silence cut + word t
 (resumable chunked render with a hang watchdog), `progress.py` (which runbook stages are done, stale or partial, and where
 to resume).
 
-`examples/outlet/`: the full source of a shipped Short (scene code, planner, VO placement, SFX cues, original music,
+`examples/splash/`: the full source of a shipped Short (narration, planner, scene code, SFX cues,
 mix, cover, SEO), to copy and adapt; see its README.
 
 ## 0. Start every new project from `templates/`
@@ -59,9 +61,15 @@ mix, cover, SEO), to copy and adapt; see its README.
    - the post chain (ink, grade, bloom, DOF), toon and painted materials, moods (day, dusk, night, cold, lamp,
      golden), per-character cast lights and the shadow PCF patch;
    - the beat camera rig (`aim`, `poseAt`, shot presets in `core/shots.ts`);
-   - IK (`solveArm`, `handWorld`, `holdInFront`) for props held in the hand;
+   - IK (`solveArm`, `handWorld`, `holdInFront`, `reachRig`) for props held in the hand;
    - all-white captions; a thick-liquid material (`core/liquid.tsx`);
-   - motion blur (`DemoMoveSub` + ffmpeg `tmix`, render-and-qa.md); the word-anchored planner `plan/plan_src.py`;
+   - **living nature:** real grass and trees in the wind, displaced rock and cliffs, running water, mist, optional low haze
+     (`lab/Nature.tsx`; sets-and-materials.md, "Living nature");
+   - adaptive motion blur (`core/blurPlan.ts`, `plan/blur_merge.py`; render-and-qa.md); the word-anchored planner
+     `plan/plan_src.py`; `plan/stills.mjs` (all check stills from one browser) and `plan/closeups.py` (every head, hand and
+     foot at full size); `plan/solid_check.mjs` (finds everything that passes through something else) and `core/keepApart.ts`;
+   - **movement and acting:** `char/moves.ts` (45+ moves: walk, run, crawl, jump, fall, climb, push, sit, think...) and
+     `char/emotions.ts` (37 expressions that blend); characters.md, "Movement";
    - a finished character system, `src/inkbeat/char/Character3D.tsx`, with one default family (`char/family.ts`: every
      proportion, palette and face-style number) and three example characters (`char/cast.ts`: an adult, a kid, an
      elder). Design your own cast by changing the overrides; keep every character of a film in one family
@@ -108,7 +116,8 @@ project and its git repo, and never ship or publish them.
 Haze, wide bloom, heavy depth of field, grain and lifted blacks read as cheap. Target:
 - a clear key light with definite shadows; heads with a lit and a shadow side (never flat white);
 - a saturated clean palette per act; bloom only on practical light cores; mild DOF; **no grain**;
-- bright day frames, **mean L\* ≈ 50–54**; slightly lifted, tinted blacks are fine for a Short, true black ink on top;
+- bright day frames, **mean L\* ≈ 50–60 with the darkest 5% at L\* 10–22** (shadows must have weight; `plan/ab.py` prints
+  both); slightly lifted, tinted blacks are fine for a Short, true black ink on top;
 - **premium pass**: stronger key and rim, less ambient, a fresnel rim term in the toon material, soft halation on
   highlights; outdoors, aerial haze and sun rays **in the distance only** (haze on the subject washed the opening
   out). Eye-check the first second after every light change.
@@ -127,13 +136,23 @@ Haze, wide bloom, heavy depth of field, grain and lifted blacks read as cheap. T
 - Painted textures (texture energy ≥ 0.45, but flat surfaces quiet so they don't read as dirt), ≥ 12 props in every
   framing, real scale, toy-like props (sets-and-materials.md).
 - Characters: one written-down character family, lit and shadow side, 3/4 heads, always acting, never a real person's
-  likeness (characters.md).
-- **Props: dress from the prop library first** (`src/inkbeat/props/`: 36 real-scale props on painted maps with relief,
+  likeness (characters.md). **Pick a move and an expression for every beat** from `MOVES` and `EMOTIONS`; a character that
+  only stands and turns its head reads as a doll.
+- **Props: dress from the prop library first** (`src/inkbeat/props/`: 46 real-scale props on painted maps with relief,
   seeded variation; new props join its catalogue and pass the prop sheet; sets-and-materials.md, "The prop library").
+- **Hero props (optional):** model a car, machine or appliance in Sculta instead of stacking boxes (sets-and-materials.md,
+  "Hero props in Sculta"; `examples/sculta-car/`).
 - **Animals: start from the animal kit** (`plan/animal/` + `src/inkbeat/animal/`: cow, dog, wolf; new species from a
   species file), and pass its turnaround + walk check before any shot (characters.md, "Animals").
 
 ## 4. Physical plausibility (check every framing)
+- **Nothing passes through anything: `plan/solid_check.mjs` is required on every Short before the render.** WebGL draws surfaces and
+  does not know they are solid, so a person can walk through a wall without an error. The check measures the real shapes through
+  the whole Short (~1 min) and lists what goes through what, how deep and when, with a ringed picture. Fix every line, or list it
+  with a reason if it is meant (render-and-qa.md, "The solidity check"). It has to end at 0 visible collisions.
+- **Prevent it while building** (`core/keepApart.ts`): `walkPath` walks around furniture, `stopAt` stops a hand at a surface,
+  `keepOut` finds a free place to stand. A house someone walks out of is a `doorBox` with a real opening, never a dark panel on a
+  solid wall.
 - Hands and arms vs blankets, tables, laptops, books, mugs; doors vs heads; bodies vs beds, walls, chairs; walks go
   through open doorways. If a pose can't avoid it, change the pose, blocking, prop size or framing.
 - Props at real scale (a book ≈ 0.6 × head width), held IN the hand with two-bone IK to a world target, never
@@ -142,7 +161,7 @@ Haze, wide bloom, heavy depth of field, grain and lifted blacks read as cheap. T
 - Signs and labels are mounted ON clear wall (a board 1 cm proud of the wall, the label 4 mm proud of the board),
   never over a window, never a bare plane floating in front of a facade.
 - Shoulders are round and sloped: arms grow out of a shoulder cap, never out of the corners of a flat-topped torso
-  (no horizontal "T" ledge). Hands are mittens with a thumb, not balls; a hanging hand shows its back, not its thin
+  (no horizontal "T" ledge). Hands have three fingers and a thumb (`HandShape`), never balls or mittens; a hanging hand shows its back, not its thin
   edge (edge-on it reads as a dark ink blob). Held props stay upright (a mug is never on its side, a book shows its
   cover) and the hand stays visible on the prop's edge. Zoom-check shoulders and hands at full resolution.
 - Named actions are shown and readable: if the voice says someone lifts, opens or climbs something, show the whole
@@ -178,8 +197,13 @@ Hunt the next one with `scripts/flicker.py`, then crop the region over 3 frames 
 ## 6. Render and QA (summary; recipe in render-and-qa.md)
 - WebGL in headless Chrome: `--gl=angle`, a long `--timeout` (240 s), one render process, one bundle per project
   (bundles copy `public/`: clean up old ones you created, watch the disk).
-- **Motion blur on every Short:** render 4 sub-frames per frame across a 180° shutter at 4× fps, average with ffmpeg
-  `tmix`, keep every 4th frame. Captions are keyed to the output frame, so they stay sharp.
+- **Motion blur on every Short, adaptive:** 2 exposures on a still frame up to 16 on a whip, planned from how far the
+  picture moves (`planBlur`), averaged back with `plan/blur_merge.py`. A fixed 4 showed four ghost outlines on fast
+  moves. Captions are keyed to the output frame, so they stay sharp.
+- **Look at full size, not only at sheets:** `plan/stills.mjs` + `plan/closeups.py` on 2 stills per setup. It crops every
+  head, hand and foot 1:1 and lists cut heads, faces under captions, buried or floating bodies. Small sheets hid all of
+  these in shipped Shorts.
+- **`plan/solid_check.mjs` before every render**, 0 visible collisions (section 4).
 - QA on every render: `flicker.py` (spikes from whips or lightning are fine; trace the rest), `analyze_pacing.py`
   (beats/min, % still, % fast, cuts, L\*), a 2 fps contact sheet eye-checked for interpenetration and empty frames,
   loudness, and a **muted** read of the sheet: does the story read without sound?
@@ -195,7 +219,8 @@ Hunt the next one with `scripts/flicker.py`, then crop the region over 3 frames 
 - The picture ends ~0.7 s after the last word.
 
 ## 8. Audio (more in audio-and-voice.md)
-- Music bed ~14 dB under the speech (long-form edits ~20+ dB), a −3 dB duck under the voice, faded at the end.
+- **Music: a real recorded track, clearly audible (~10 dB under the speech in a Short, ~20 dB in long form)**, a −3 dB duck
+  under the voice, faded at the end. Never a synth bed composed in code, never room tone or noise beds: both were rejected.
 - Story SFX on the exact word, 6–8 per 20 s, **each leveled against the voice** (peak ~8 dB under the voice peak, the
   loudest 100 ms ≥ 6 dB under the speech RMS); one global SFX gain lets transients and sustained tones jump out.
 - **Source every SFX with Openverse + Earshot; this is required on every video.** Hand-synthesized SFX (sines + noise)

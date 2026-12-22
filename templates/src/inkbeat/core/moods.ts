@@ -34,18 +34,26 @@ type MkOpts = {
   grade: { exposure: number; contrast: number; saturation: number; shadowTint: string; highlightTint: string; gain: string; lift?: string; glowKeep?: number; violet?: number; glowKnee?: number; floor?: string };
   bloomTint: string;
   ink: string;
+  /** contact shading strength (default 1) */
+  ao?: number;
   /** bloom threshold (default 1.15); with glowKeep, cores can sit at 2-4 and bloom in their own colour */
   bloomThreshold?: number;
   camFill: [string, number];
   cast: { rim: [string, number]; fill: [string, number] };
 };
+/** how much light reaches the shade: the ambient and the lens fill are cut so shadows have weight (measured against
+ *  popular 3D cartoon Shorts: their darkest 5% sits near L* 9-23, ours used to stop at 27-32) */
+const SHADE = { hemi: 0.78, camFill: 0.75, exposure: 0.9 };
+/** rim and fill cast no shadow, so any part of them that shines DOWN lands inside the sun's shadows and washes them
+ *  out. Level them: they shape standing surfaces and leave floors to the key light. */
+const level = (d: V3): V3 => [d[0], Math.min(d[1], -0.08), d[2]];
 export const mk = (o: MkOpts): MoodPreset => ({
   note: o.note,
   lights: {
-    hemi: { sky: o.hemi[0], ground: o.hemi[1], intensity: o.hemi[2] },
-    key: { color: o.key[0], intensity: o.key[1], dir: o.key[2], castShadow: true, shadowBias: -0.0004, shadowNormalBias: 0.025, mapSize: 2048 },
-    rim: { color: o.rim[0], intensity: o.rim[1], dir: o.rim[2] },
-    fill: { color: o.fill[0], intensity: o.fill[1], dir: o.fill[2] },
+    hemi: { sky: o.hemi[0], ground: o.hemi[1], intensity: o.hemi[2] * SHADE.hemi },
+    key: { color: o.key[0], intensity: o.key[1], dir: o.key[2], castShadow: true, shadowBias: -0.0004, shadowNormalBias: 0.025, mapSize: 4096 },
+    rim: { color: o.rim[0], intensity: o.rim[1], dir: level(o.rim[2]) },
+    fill: { color: o.fill[0], intensity: o.fill[1], dir: level(o.fill[2]) },
     practical: { color: o.prac[0], intensity: o.prac[1], distance: 6, decay: 2, core: o.prac[2], coreIntensity: 2.4, glow: 0.3, glowSize: 3.5 },
     window: { color: o.prac[0], intensity: 0, distance: 0, decay: 2, core: o.prac[2], coreIntensity: 1.6, glow: 0.2, glowSize: 2 },
   },
@@ -54,13 +62,14 @@ export const mk = (o: MkOpts): MoodPreset => ({
   toon: { shadowTint: o.toon.shadowTint, shadowAmt: 0.9, hiTint: o.toon.hiTint, hiAmt: 0.6, rimColor: o.toon.rimColor, rimAmt: 0.42, paint: 0.05, bump: o.toon.bump ?? 0 },
   post: {
     outline: { enabled: true, color: o.ink, widthPx: 3.2, depthThreshold: 0.07, normalThreshold: 0.34, strength: 0.95, fadeNear: 8, fadeFar: 30, farWidth: 0.6, farOpacity: 0.45, wobble: 0, jumpEdges: 0, idEdges: 1, minPx: 2.5, clothFlat: true },
+    ao: { strength: o.ao ?? 1, radius: 0.32 },
     dof: { enabled: true, focusDistance: 3, focusRange: 4, maxBlurPx: 1.4 },
     bloom: { enabled: true, threshold: o.bloomThreshold ?? 1.15, strength: 0.5, radiusPx: 42, scatter: 0.45, tint: o.bloomTint },
-    grade: { exposure: o.grade.exposure, contrast: o.grade.contrast, saturation: o.grade.saturation, lift: o.grade.lift ?? "#2f232e", gamma: "#808080", gain: o.grade.gain, shadowTint: o.grade.shadowTint, highlightTint: o.grade.highlightTint, splitAmount: 0.1, sharpen: 0.45, glowKeep: o.grade.glowKeep ?? 0, violet: o.grade.violet ?? 0, glowKnee: o.grade.glowKnee, floor: o.grade.floor },
+    grade: { exposure: o.grade.exposure * SHADE.exposure, contrast: o.grade.contrast, saturation: o.grade.saturation, lift: o.grade.lift ?? "#140e1c", gamma: "#808080", gain: o.grade.gain, shadowTint: o.grade.shadowTint, highlightTint: o.grade.highlightTint, splitAmount: 0.1, sharpen: 0.45, glowKeep: o.grade.glowKeep ?? 0, violet: o.grade.violet ?? 0, glowKnee: o.grade.glowKnee, floor: o.grade.floor },
     vignette: { amount: 0.22, softness: 0.8, color: "#1a1020" },
     grain: 0,
   },
-  camFill: { color: o.camFill[0], intensity: o.camFill[1] },
+  camFill: { color: o.camFill[0], intensity: o.camFill[1] * SHADE.camFill },
   castLight: { rim: { color: o.cast.rim[0], intensity: o.cast.rim[1] }, fill: { color: o.cast.fill[0], intensity: o.cast.fill[1] } },
 });
 

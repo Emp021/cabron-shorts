@@ -1,0 +1,5 @@
+[
+  { "who": "person", "what": "roundedbox #(d8342a|f2c230)", "part": "arm|leg|body|foot", "why": "drivers sit in a car whose body is one solid shell; the shell hides them from the chest down" },
+  { "what": "sphere #(80623f|a88a62)", "why": "mud from the puddle hits him and the car: that is the story" },
+  { "who": "#(24242a|d0d4dc)", "part": "moving", "what": "#(d8d0c4|c8c0b4)", "why": "the car mounts the driveway across the curb, out of frame" }
+]

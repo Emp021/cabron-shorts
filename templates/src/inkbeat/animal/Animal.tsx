@@ -249,6 +249,9 @@ export const animalPoints = (sp: string, pose: AnimalPose) => {
     eyes: [animalPoint(rig, "head", toW(e)), animalPoint(rig, "head", toW([-e[0], e[1], e[2]]))] as [V3, V3],
     headTop: animalPoint(rig, "head", [0, h.head.origin[1] + 0.06 * (h.bounds[1][1] / 1.6), h.head.origin[2]]),
     chest: animalPoint(rig, "chest", chest),
+    /** the ear roots [left, right] (additive, 2026-12; empty when the species has no ear landmark) */
+    ears: (h.headLocal.earL ? [animalPoint(rig, "head", toW(h.headLocal.earL)), animalPoint(rig, "head", toW([-h.headLocal.earL[0], h.headLocal.earL[1], h.headLocal.earL[2]]))] : []) as V3[],
+    tailhead: animalPoint(rig, "pelvis", h.world.tailhead as V3),
   };
 };
 
@@ -494,10 +497,24 @@ const Eye: React.FC<{ e: EyeSpec; blink: number }> = ({ e, blink }) => {
 
 // ------------------------------------------------------------------ the animal
 const NT = 22;
-export const Animal: React.FC<{ species: string; pose: AnimalPose; castShadow?: boolean }> = ({ species, pose, castShadow = true }) => {
+/** per-instance part overrides (additive, 2026-12): e.g. one body with cropped ears and a docked tail, or a pup's
+ * natural ears swapped for trimmed ones mid-shot. `tail: null` removes the tail. */
+export type PartsOverride = { eye?: Partial<EyeSpec>; ear?: Partial<EarSpec> | null; tail?: Partial<TailSpec> | null };
+export const Animal: React.FC<{ species: string; pose: AnimalPose; castShadow?: boolean; parts?: PartsOverride; head?: React.ReactNode }> = ({ species, pose, castShadow = true, parts: over, head: headKids }) => {
   const d = animalData(species);
   const h = d.hdr;
-  const parts = h.parts;
+  const overKey = over ? JSON.stringify(over) : "";
+  const parts = useMemo(() => {
+    const b = h.parts;
+    if (!over) return b;
+    return {
+      ...b,
+      eye: over.eye ? { ...b.eye, ...over.eye } : b.eye,
+      ear: over.ear === null ? undefined : over.ear ? { ...(b.ear as EarSpec), ...over.ear } : b.ear,
+      tail: over.tail === null ? undefined : over.tail ? { ...(b.tail as TailSpec), ...over.tail } : b.tail,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [h, overKey]);
   const geo = useMemo(() => bodyGeometry(d), [d]);
   const tail = parts.tail;
   const tailG = useMemo(
@@ -606,6 +623,8 @@ export const Animal: React.FC<{ species: string; pose: AnimalPose; castShadow?: 
             <mesh geometry={hornG[1]} material={mat(parts.horn.color)} castShadow={castShadow} />
           </>
         ) : null}
+        {/* anything carried by the head, in head-local space (+z down the face; the ear roots are at headLocal.earL) */}
+        {headKids}
       </group>
     </group>
   );

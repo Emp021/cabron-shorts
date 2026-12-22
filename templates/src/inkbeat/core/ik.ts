@@ -7,14 +7,19 @@
 //   <Character3D ... pose={{ armR: a.arm, armRFwd: a.fwd }} />
 import * as THREE from "three";
 import type { Build } from "../char/family";
-import { handLocal } from "../char/skeleton";
+import { leaned, skeletonOf } from "../char/body";
+import type { ArmRig, Rig, RigBlend, RigPose, Vec } from "../char/body";
+import { layer } from "../char/moves";
+import { handLocal, layoutOf } from "../char/skeleton";
 import type { ArmPose } from "../char/skeleton";
 import type { V3 } from "../types";
 
 /** world position of the hand center of an angle-posed arm. side "L"/"R" = the character's -x / +x arm. */
 export const handWorld = (o: { position: V3; yaw: number; height?: number; pose: ArmPose; side: "L" | "R"; build?: Partial<Build> }): V3 => {
   const h = o.height ?? 1.7;
-  const H = handLocal(o.pose, o.side, o.build);
+  // a rig pose reads its solved skeleton; angle poses keep the fast arm chain
+  const rig = (o.pose as RigPose).rig;
+  const H = rig ? leaned(skeletonOf(o.pose, layoutOf(o.build)).hands[o.side === "L" ? 0 : 1].p, o.pose) : handLocal(o.pose, o.side, o.build);
   H.multiplyScalar(h).applyAxisAngle(new THREE.Vector3(0, 1, 0), o.yaw);
   return [o.position[0] + H.x, o.position[1] + H.y, o.position[2] + H.z];
 };
@@ -64,4 +69,21 @@ export const holdInFront = (o: { position: V3; yaw: number; height?: number; sid
   const pose = side === "R" ? { armR: a.arm, armRFwd: a.fwd } : { armL: a.arm, armLFwd: a.fwd };
   const hand = handWorld({ position: o.position, yaw: o.yaw, pose, side, height: h, build: o.build });
   return { pose, hand, err: a.err };
+};
+
+/** Any rig with one hand taken to a WORLD point (a handle, a phone, a face): the body keeps doing what it does.
+ *   pose={{ rig: reachRig({ rig: MOVES.stand(), side: "R", target: doorKnob, position, yaw, height, build, shape: "grip" }) }} */
+export const reachRig = (o: { rig: Rig | RigBlend; side: "L" | "R"; target: V3; position: V3; yaw: number; height?: number; build?: Partial<Build> } & Pick<ArmRig, "shape" | "palm" | "fingers" | "pole" | "in">): Rig | RigBlend => {
+  const h = o.height ?? 1.7;
+  const p = new THREE.Vector3(o.target[0] - o.position[0], o.target[1] - o.position[1], o.target[2] - o.position[2]).applyAxisAngle(new THREE.Vector3(0, 1, 0), -o.yaw).divideScalar(h);
+  const arm: ArmRig = { at: [p.x, p.y, p.z] as Vec, shape: o.shape ?? "grip", palm: o.palm, fingers: o.fingers, pole: o.pole, in: o.in };
+  return layer(o.rig, o.side === "L" ? { armL: arm } : { armR: arm });
+};
+/** world position of a joint of a posed character */
+export const jointWorld = (joint: "hips" | "kneeL" | "kneeR" | "footL" | "footR" | "elbowL" | "elbowR", o: { position: V3; yaw: number; height?: number; pose: ArmPose; build?: Partial<Build> }): V3 => {
+  const sk = skeletonOf(o.pose, layoutOf(o.build));
+  const i = joint.endsWith("L") ? 0 : 1;
+  const p = joint === "hips" ? sk.hips : joint.startsWith("knee") ? sk.legs[i].b : joint.startsWith("foot") ? sk.feet[i].ankle : sk.arms[i].b;
+  const w = leaned(p, o.pose).multiplyScalar(o.height ?? 1.7).applyAxisAngle(new THREE.Vector3(0, 1, 0), o.yaw);
+  return [o.position[0] + w.x, o.position[1] + w.y, o.position[2] + w.z];
 };
