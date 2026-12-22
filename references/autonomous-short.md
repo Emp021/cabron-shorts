@@ -87,6 +87,10 @@ still run every check below. End with the deliverables list, the QA numbers and 
   the timings; better, make the rig throw on unknown keys.
 - A character appears only in the setups where it acts: outlet's kid rendered in every set clipped at a frame edge in
   S08; rendering it only in S01 fixed it.
+- **Outdoor set = living nature** (sets-and-materials.md, "Living nature"). Everything natural within ~15 m of the camera uses `Grass`,
+  `BranchTree`, `Boulder` / `Cliff` and, where the place has water, `Waterfall` / `River` / `Pool` with mist at the landing. `Tree`, `Rock`
+  and `GrassTuft` are for the far background only. Put in what the story's place would really have (a street gets a lawn and trees, not a
+  waterfall). Indoor sets skip this. Low haze stays off unless the shot is a cliff, a swamp or a foggy night.
 - **Cast every beat:** write a move (`MOVES`) and an expression (`EMOTIONS`) next to each beat in the plan before building.
 - Look-dev: typecheck, then `plan/stills.mjs` with 2 stills per setup at `--scale 1`, `plan/closeups.py`, look, fix, repeat
   (render-and-qa.md, "Check stills"). Budget 3–5 rounds.

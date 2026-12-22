@@ -1,5 +1,10 @@
 # Changelog
 
+## Version 2.0.1 (22 December 2026)
+
+- **Outdoor scenes now use the living nature by default.** The Short-making steps (`references/autonomous-short.md`, section 4) say when
+  to use the new grass, trees, rocks and water near the camera, and when the simple props are enough.
+
 ## Version 2.0 (22 December 2026)
 
 The biggest update so far: people and objects no longer pass through each other unnoticed, characters move and act with their

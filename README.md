@@ -22,6 +22,8 @@ project. Every rule exists because a render was rejected without it.
 - **Real music only**, and narration from the first second to the last.
 - **A new complete example Short** in [`examples/splash/`](examples/splash/).
 
+**New in 2.0.1 (22 December 2026):** outdoor scenes use the living grass, trees, rocks and water by default.
+
 Full list, how to update from version 1, and known limits: **[CHANGELOG.md](CHANGELOG.md)**.
 
 ### See the difference
