@@ -1,5 +1,16 @@
 # Changelog
 
+## Version 2.1 (22 December 2026)
+
+- **11 props rebuilt in full detail for close-ups** (`templates/src/inkbeat/props/hero.tsx`, `heroHome.tsx`): barrel, apple crate, fire hydrant,
+  street lantern, mailbox, park bench, bookshelf, globe, house plant, desk lamp and twin-bell alarm clock. Pictures:
+  ["See the difference"](README.md#see-the-difference).
+- The simple versions stay for backgrounds, so existing projects look the same. The library now has 57 props.
+- **When to use which:** anything within about 4 m of the camera uses its `Hero...` version (`references/sets-and-materials.md`, "The prop
+  library", which also explains how to build more).
+- **`hero-kit.tsx`**: bent bars, bevelled plates, smooth turned shapes and merged rivets for your own detailed props.
+- **Docs:** the starter guide now lists the prop library, water and the animal kit; outdated lines in the runbook and README are corrected.
+
 ## Version 2.0.1 (22 December 2026)
 
 - **Outdoor scenes now use the living nature by default.** The Short-making steps (`references/autonomous-short.md`, section 4) say when

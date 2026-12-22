@@ -7,11 +7,15 @@ import { Bush, Flowers, GrassTuft, Palm, Pine, Rock, Scrub, Tree } from "./natur
 import { BranchTree, Grass } from "./foliage";
 import { Boulder, Cliff } from "./rock";
 import { Crack, Drain, HouseWindow, Leaves, Manhole, Pebbles } from "./facade";
+import { HeroBarrel, HeroBench, HeroCrate, HeroHydrant, HeroMailbox, HeroStreetLamp } from "./hero";
+import { HeroAlarmClock, HeroBookshelf, HeroDeskLamp, HeroGlobe, HeroPlant } from "./heroHome";
 import { Bench, Bin, Bollard, Hydrant, Mailbox, ParkedCar, Planter, StreetLamp, TrafficLight } from "./street";
 
 export * from "./facade";
 export * from "./farm";
 export * from "./foliage";
+export * from "./hero";
+export * from "./heroHome";
 export * from "./home";
 export * from "./nature";
 export * from "./rock";
@@ -19,7 +23,7 @@ export * from "./street";
 export { Place, hash as propHash, rbox, lathe, extrude, doorBox } from "./shared";
 export type { PropBase } from "./shared";
 
-export type PropCat = "nature" | "street" | "home" | "farm";
+export type PropCat = "nature" | "street" | "home" | "farm" | "hero";
 /** el: the prop at the origin; size: its bounding height/width in metres (frames the sheet camera) */
 export type PropEntry = { name: string; cat: PropCat; size: number; y?: number; el: () => React.ReactElement };
 
@@ -71,4 +75,16 @@ export const CATALOGUE: PropEntry[] = [
   { name: "Sandbag", cat: "farm", size: 0.7, el: () => <Sandbag /> },
   { name: "Stool", cat: "farm", size: 0.4, el: () => <Stool /> },
   { name: "Pail", cat: "farm", size: 0.36, el: () => <Pail fill={0.7} /> },
+  // the detailed versions, for anything within ~4 m of the lens
+  { name: "HeroBarrel", cat: "hero", size: 1.0, el: () => <HeroBarrel /> },
+  { name: "HeroCrate", cat: "hero", size: 0.72, y: 0.24, el: () => <HeroCrate /> },
+  { name: "HeroHydrant", cat: "hero", size: 0.75, el: () => <HeroHydrant /> },
+  { name: "HeroStreetLamp", cat: "hero", size: 3.6, el: () => <HeroStreetLamp /> },
+  { name: "HeroMailbox", cat: "hero", size: 1.4, el: () => <HeroMailbox yaw={-0.5} /> },
+  { name: "HeroBench", cat: "hero", size: 1.7, el: () => <HeroBench /> },
+  { name: "HeroBookshelf", cat: "hero", size: 2.0, el: () => <HeroBookshelf seed={2} /> },
+  { name: "HeroGlobe", cat: "hero", size: 0.65, el: () => <HeroGlobe spin={-1.75} /> },
+  { name: "HeroPlant", cat: "hero", size: 1.0, el: () => <HeroPlant seed={2} /> },
+  { name: "HeroDeskLamp", cat: "hero", size: 0.58, el: () => <HeroDeskLamp yaw={1.0} /> },
+  { name: "HeroAlarmClock", cat: "hero", size: 0.36, el: () => <HeroAlarmClock hour={7.13} yaw={0.35} /> },
 ];

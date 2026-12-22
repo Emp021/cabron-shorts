@@ -189,7 +189,7 @@ stays usable.
 6. **Build:** Remotion + React Three Fiber with the `src/inkbeat` toolkit: ink outlines, toon materials with relief,
    moods, the glow grade (glow keeps its colour) and a violet shadow floor, the 3D character system, IK for held props,
    the **animal kit** (`plan/animal/animal_build.py <species> public/animals` sculpts a cow, dog or wolf into one
-   seamless body; check it with the `AnimalTurn-`/`AnimalWalk-` compositions) and the **prop library** (46 dressed
+   seamless body; check it with the `AnimalTurn-`/`AnimalWalk-` compositions) and the **prop library** (57 dressed
    props in `src/inkbeat/props`, checked with the `PropSheet-`/`PropClose-` compositions).
 7. **Sound:** `sfx_find.py` (Openverse CC0 + Earshot, ranked by CLAP), `sfx_files.py` (into the mix), music
    bed ~10 dB under the voice, two-pass loudnorm to −14 LUFS.

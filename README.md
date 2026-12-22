@@ -7,22 +7,21 @@ energy, loudness), a crisp toon look with a post-process ink outline, a physical
 cause found with its fix, a deterministic render recipe with motion blur, a QA routine, and a Remotion 4 starter
 project. Every rule exists because a render was rejected without it.
 
-## 🆕 What's new in version 2.0 (22 December 2026)
+## 🆕 What's new in version 2 (latest: 2.1, 22 December 2026)
 
-**This is a new, much bigger version of the cabron-shorts skill.** What changed:
+**This is a new, much bigger version of the cabron-shorts skill.** What changed since version 1:
 
 - **People and objects no longer pass through each other unnoticed.** A required check measures every Short before it is rendered and
   shows each spot where something goes through something else. New tools walk characters around furniture and stop hands at walls.
 - **Characters really move:** 45+ whole-body moves, 37 expressions that blend, hands with fingers.
-- **Living nature:** grass and trees in the wind, rocks, cliffs, waterfalls, rivers and mist.
-- **46 props** (was 36), better street, wall and lawn textures, and a modelled hero car with a driver.
+- **Living nature:** grass and trees in the wind, rocks, cliffs, waterfalls, rivers and mist, used by default in outdoor scenes.
+- **57 props** (was 36). New in 2.1: 11 rebuilt in full detail for close-ups. Also better street, wall and lawn textures, and a modelled
+  hero car with a driver.
 - **A script guide:** six kinds of hooks, how the narrator talks, and an ending that loops.
 - **A better picture:** motion blur that adapts to each move, deeper shadows, cleaner ink on grass and leaves.
 - **Faster, stricter checks:** full-size close-ups of every head, hand and foot, with a list of problems.
 - **Real music only**, and narration from the first second to the last.
 - **A new complete example Short** in [`examples/splash/`](examples/splash/).
-
-**New in 2.0.1 (22 December 2026):** outdoor scenes use the living grass, trees, rocks and water by default.
 
 Full list, how to update from version 1, and known limits: **[CHANGELOG.md](CHANGELOG.md)**.
 
@@ -56,9 +55,25 @@ A walk and a reach, without and with the new tools:
 
 <img src="showcase/version-2/living-nature.gif" width="260" alt="A waterfall, a cliff, trees and grass moving in the wind"> <img src="showcase/version-2/hero-car.gif" width="260" alt="A driver in a modelled red car on a street">
 
-**The library car, then and now:**
+**Props, before and after.** The same light and backdrop; the ones on the right are the new close-up models (the car is in
+[`examples/sculta-car/`](examples/sculta-car/)):
 
-![The boxy version 1 car and the modelled version 2 car](showcase/version-2/car.jpg)
+<img src="showcase/version-2/props/barrel.jpg" width="400" alt="Barrel: separate staves, riveted hoops, a tap">
+<img src="showcase/version-2/props/crate.jpg" width="400" alt="Crate: nailed slats, rope handles, apples">
+<img src="showcase/version-2/props/hydrant.jpg" width="400" alt="Fire hydrant: bolts, capped nozzles, chains">
+<img src="showcase/version-2/props/street-lamp.jpg" width="400" alt="Street lamp: a fluted post and a glass lantern">
+<img src="showcase/version-2/props/mailbox.jpg" width="400" alt="Mailbox: a hollow box, an open door, letters">
+<img src="showcase/version-2/props/bench.jpg" width="400" alt="Park bench: cast-iron scrolls and bolted slats">
+<img src="showcase/version-2/props/bookshelf.jpg" width="400" alt="Bookshelf: bound books, a vase, a picture, a plant">
+<img src="showcase/version-2/props/globe.jpg" width="400" alt="Globe: a painted world map and a brass ring">
+<img src="showcase/version-2/props/plant.jpg" width="400" alt="House plant: split leaves in a pot on a stand">
+<img src="showcase/version-2/props/desk-lamp.jpg" width="400" alt="Desk lamp: two arms with springs and joints">
+<img src="showcase/version-2/props/alarm-clock.jpg" width="400" alt="Alarm clock: twin bells and a readable dial">
+<img src="showcase/version-2/props/car.jpg" width="400" alt="Car: a full body with glass, seats and wheels">
+
+**The new street props in a moving shot:**
+
+<img src="showcase/version-2/props.gif" width="640" alt="The camera moves past a barrel, a crate of apples, a hydrant, a mailbox, a street lamp and a bench">
 
 **All 37 expressions:**
 
@@ -134,7 +149,7 @@ folder; the install layout and script paths were checked for each, but no full S
   cast lights, the shadow PCF patch, the beat camera rig and shot presets, arm IK, captions, a thick-liquid material,
   motion blur, the word-anchored planner `plan/plan_src.py`, demo compositions, a character system with one family
   and three example characters (adult, kid, elder) to adapt, the animal kit (`plan/animal`, `src/inkbeat/animal`:
-  cow, dog, wolf), a prop library of 46 props (`src/inkbeat/props`), the analytics scripts (`plan/analytics`),
+  cow, dog, wolf), a prop library of 57 props (`src/inkbeat/props`; 11 are detailed hero versions for close-ups), the analytics scripts (`plan/analytics`),
   the moves and expressions (`char/moves.ts`, `char/emotions.ts`), living nature, and the solidity check (`plan/solid_check.mjs`).
 - `references/autonomous-short.md`: the end-to-end runbook (reference pick → script → voice → plan → build → sound →
   render → QA → cover/SEO → upload). `examples/splash/`: a complete worked Short with every plan and source file. `examples/sculta-car/`:
@@ -156,9 +171,7 @@ folder; the install layout and script paths were checked for each, but no full S
 - A text-to-speech service with word timings if you want narrated videos (any provider; the workflow is generic).
 - Music you hold a license for.
 
-**Licenses:** Remotion is not MIT: it is free for individuals and companies of up to 3 people; larger companies need a
-Remotion Company License (remotion.dev/license). This MIT license covers only this skill's own files. Fonts in
-templates/public/fonts/ are under the SIL OFL 1.1. Third-party code: see THIRD_PARTY_NOTICES.md.
+**Licenses:** see [License](#license) below: Remotion has its own terms for larger companies.
 
 ## A first prompt
 ```

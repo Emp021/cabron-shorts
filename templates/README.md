@@ -8,6 +8,8 @@ A self-contained Remotion starter for vertical (1080×1920) toon-shaded 3D Short
 - props held in the hand with IK;
 - all-white captions;
 - thick glossy liquids;
+- 57 ready props, living grass, trees, rock and water, and an animal kit;
+- a check that nothing passes through anything else;
 - motion blur.
 
 It ships **one character family** with three example characters (an adult, a kid, an elder). Every design number of the family lives in `src/inkbeat/char/family.ts`: change it to design your own family, or change the per-character overrides (build, skin, outfit, colors, hair, hat, glasses, face style) to design characters inside it. Keep every character of one film inside one family.
@@ -31,7 +33,7 @@ npx remotion still src/index.ts Demo out/demo.jpg --scale=0.5 --gl=angle --timeo
 | Path | What it is |
 |---|---|
 | `src/inkbeat/char/family.ts` | the character family: proportions (fractions of the height), head shape, torso profiles, limb radii and lengths, face layout, skin / hair / cloth palettes, ink and light numbers; the `Build` overrides with kid and elder presets |
-| `src/inkbeat/char/Character3D.tsx` | the character: an egg head with a drawn face and ears, a neck, a shaped torso with a painted outfit, two-tone limbs, skin hands, shoes, hair and hats that cast shadows, heavier ink hulls, a 3/4 head turn (`faceCamera`), auto blinks and breathing (`t`), walk, lean, stoop, a prop in the hand; `headOf`, `bodyYawOf` |
+| `src/inkbeat/char/Character3D.tsx` | the character: an egg head with a drawn face and ears, a neck, a shaped torso with a painted outfit, two-tone limbs, hands with fingers, shoes, hair and hats that cast shadows, heavier ink hulls, a 3/4 head turn (`faceCamera`), auto blinks and breathing (`t`), walk, lean, stoop, a prop in the hand; `headOf`, `bodyYawOf` |
 | `src/inkbeat/char/cast.ts` | three example characters (`CAST.adult`, `CAST.kid`, `CAST.elder`) to spread into `<Character3D>` |
 | `src/inkbeat/char/skeleton.ts` | the layout of a build and the arm chain shared with IK |
 | `src/inkbeat/char/geometry.ts` | head, ears, hair shells, hats, torso lathe, tapered limbs, hands, shoes, glasses |
@@ -39,6 +41,9 @@ npx remotion still src/index.ts Demo out/demo.jpg --scale=0.5 --gl=angle --timeo
 | `src/inkbeat/char/clothes.ts` | painted outfits (shirt, vest, jacket, sweater, apron, overalls), hair and hat textures |
 | `src/inkbeat/char/material.ts`, `Inked.tsx` | the character material (wrap light, warm skin shade, rim, face decal, flush) and the inverted-hull ink |
 | `src/inkbeat/char/handProps.tsx` | props for the hand: mug, key, book, phone |
+| `src/inkbeat/props/` | the prop library: `farm`, `home`, `street`, `facade`, `nature`, plus `foliage` (grass and trees in the wind), `rock`, and the detailed close-up props in `hero.tsx` and `heroHome.tsx`; look at them with `PropSheet-<cat>` and `PropClose-<cat>` (nature, street, home, farm, hero) |
+| `src/inkbeat/core/water.tsx` | waterfalls, rivers and pools |
+| `src/inkbeat/animal/`, `plan/animal/` | the animal kit: cow, dog, wolf |
 | `src/inkbeat/mat/` | painted toon materials (plaster, brick, planks, roof tiles, stone, wood, metal, fabric, paper), sky, glow |
 | `src/inkbeat/post/` | the post chain: normal / depth / id pass → edges → grade + ink → depth of field → bloom → final |
 | `src/inkbeat/lookdev/` | look presets, `blendLook`, `withShot` (depth of field per shot size) |

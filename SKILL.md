@@ -138,8 +138,8 @@ Haze, wide bloom, heavy depth of field, grain and lifted blacks read as cheap. T
 - Characters: one written-down character family, lit and shadow side, 3/4 heads, always acting, never a real person's
   likeness (characters.md). **Pick a move and an expression for every beat** from `MOVES` and `EMOTIONS`; a character that
   only stands and turns its head reads as a doll.
-- **Props: dress from the prop library first** (`src/inkbeat/props/`: 46 real-scale props on painted maps with relief,
-  seeded variation; new props join its catalogue and pass the prop sheet; sets-and-materials.md, "The prop library").
+- **Props: dress from the prop library first** (`src/inkbeat/props/`: 57 real-scale props on painted maps with relief,
+  seeded variation, 11 of them detailed `Hero...` versions for anything within ~4 m of the lens; new props join its catalogue and pass the prop sheet; sets-and-materials.md, "The prop library").
 - **Hero props (optional):** model a car, machine or appliance in Sculta instead of stacking boxes (sets-and-materials.md,
   "Hero props in Sculta"; `examples/sculta-car/`).
 - **Animals: start from the animal kit** (`plan/animal/` + `src/inkbeat/animal/`: cow, dog, wolf; new species from a

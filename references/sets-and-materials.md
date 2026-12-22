@@ -34,7 +34,7 @@ Texture lines (planks, shingles, joints) are painted into the textures at 1–2 
 A light bevel highlight line on the top edges of boxy props gives a toy sheen. Keep everything else matte-ish.
 
 ## The prop library: dress sets from it first (2026-12)
-`src/inkbeat/props/` holds 46 ready props, all real scale, standing on y = 0, a pure function of their props, and all
+`src/inkbeat/props/` holds 57 ready props, all real scale, standing on y = 0, a pure function of their props, and all
 on the painted maps with relief. Import from `./inkbeat/props`; each takes `{ p, yaw, s, seed }` plus its own options.
 - **nature:** Tree, Pine, Palm, Bush, Rock, Scrub (dry for desert), Flowers, GrassTuft; living and heavy ones: Grass, BranchTree, Boulder, Cliff (next section).
 - **street:** StreetLamp (`on`, `light`), TrafficLight (`go`), ParkedCar, Bench, Mailbox (`text`), Planter, Bin,
@@ -45,6 +45,13 @@ on the painted maps with relief. Import from `./inkbeat/props`; each takes `{ p,
 - **home:** Bookshelf, Table, Chair, Rug, PottedPlant, Globe (`spin`), DeskLamp (`on`), WallClock (`hour`),
   AlarmClock (`text`), BookStack (`n`), Mug (`fill`).
 - **farm:** Barn, Fence (`a`, `b`, `n`), HayBale, Barrel, Crate (`size`), Sack, Sandbag, Stool (`tip`), Pail (`fill`).
+- **hero (close-ups):** HeroBarrel (`tap`), HeroCrate (`full`), HeroHydrant, HeroStreetLamp (`on`, `light`), HeroMailbox (`text`, `open`,
+  `letters`), HeroBench, HeroBookshelf, HeroGlobe (`spin`), HeroPlant (`stand`), HeroDeskLamp (`on`), HeroAlarmClock (`hour`, `ringing`).
+- **Light or hero?** Within ~4 m of the lens, or when the story is about it, use the `Hero...` version: separate staves and slats, bolts,
+  hinges, readable dials. Behind that keep the light one: it has far fewer parts and reads the same from there.
+- **Building a new hero prop** (`props/hero-kit.tsx`): `tube` (bent bars, cables), `plate` (bevelled outlines with holes), `smoothLathe`
+  (bells, shades, fruit with no facets), `merged` (rivets and bolts as one mesh), `tint` (each board its own shade). Lay loose parts ON
+  something (letters first floated inside the mailbox), and look at the back as well as the front.
 - `seed` varies the shape (canopies, leaves, book colours), so ten trees from one component never look cloned.
 - Painted maps for props (added to `mat/paint.ts`, all neutral and tintable, so any colour works): `bark`, `foliage`,
   `paint` (a coat with worn chips), `hay`, `clay` (pots, mugs), `concrete`, `weave` (sacks, rugs, book cloth), on top

@@ -24,7 +24,7 @@ export const Root: React.FC = () => (
     <Composition id="DemoCast" component={DemoCast} durationInFrames={30} fps={30} width={1920} height={1080} defaultProps={{ mood: "day" }} />
     <Composition id="DemoMove" component={DemoMove} durationInFrames={MOVE_FRAMES} fps={30} width={1080} height={1920} defaultProps={{} as React.ComponentProps<typeof DemoMove>} />
     <Composition id="DemoMoveSub" calculateMetadata={() => { const plan = demoBlur(); return { durationInFrames: planTotal(plan), props: { plan } }; }} component={DemoMove} durationInFrames={1} fps={120} width={1080} height={1920} defaultProps={{} as React.ComponentProps<typeof DemoMove>} />
-    {["nature", "street", "home", "farm"].map((cat) => (
+    {["nature", "street", "home", "farm", "hero"].map((cat) => (
       <React.Fragment key={cat}>
         <Composition id={`PropSheet-${cat}`} component={PropSheet} durationInFrames={propSheetCount(cat)} fps={30} width={1080} height={1080} defaultProps={{ cat, close: false }} />
         <Composition id={`PropClose-${cat}`} component={PropSheet} durationInFrames={propSheetCount(cat)} fps={30} width={1080} height={1080} defaultProps={{ cat, close: true }} />

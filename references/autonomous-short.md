@@ -1,6 +1,7 @@
 # Autonomous Short: from a channel link to an upload-ready Short
 
-The exact runbook used on "How Outlets Really Work" (Dec 2026: 26.9 s, made overnight with no questions). Every
+The runbook for a whole Short. First used on "How Outlets Really Work" ("outlet" below; Dec 2026, 26.9 s, made overnight with no
+questions) and updated after every Short since. Every
 script named here is in `scripts/pipeline/` (generic) or `examples/splash/` (the splash Short's own files: copy them
 into the project's `plan/` and `src/<short>/`, rename, then edit). Tool paths come from the machine's
 `inkbeat.config.json` (project root; create it once with `python <skill>/scripts/inkcfg.py init`):
@@ -91,6 +92,7 @@ still run every check below. End with the deliverables list, the QA numbers and 
   `BranchTree`, `Boulder` / `Cliff` and, where the place has water, `Waterfall` / `River` / `Pool` with mist at the landing. `Tree`, `Rock`
   and `GrassTuft` are for the far background only. Put in what the story's place would really have (a street gets a lawn and trees, not a
   waterfall). Indoor sets skip this. Low haze stays off unless the shot is a cliff, a swamp or a foggy night.
+- **Close props are hero props:** anything within ~4 m of the lens uses its `Hero...` version (sets-and-materials.md, "The prop library").
 - **Cast every beat:** write a move (`MOVES`) and an expression (`EMOTIONS`) next to each beat in the plan before building.
 - Look-dev: typecheck, then `plan/stills.mjs` with 2 stills per setup at `--scale 1`, `plan/closeups.py`, look, fix, repeat
   (render-and-qa.md, "Check stills"). Budget 3–5 rounds.
@@ -133,7 +135,7 @@ still run every check below. End with the deliverables list, the QA numbers and 
   `out/<short>_cover/<short>_cover.jpg`. Render the source frames as clean stills with a props file
   `{"noCaptions":true}` (`--props=<file>`; inline JSON props break in PowerShell).
 - `seo.md` (see `examples/splash/seo_example.md`): 3 title options (curiosity, ≤ 60 chars, one emoji at most), a
-  2–3 line description with 3–5 hashtags, ~15 tags, a pinned comment question; notes on music (original), SFX (CC0 /
+  2–3 line description with 3–5 hashtags, ~15 tags, a pinned comment question; notes on music (the track, its author and licence), SFX (CC0 /
   Earshot, credits file) and the voice licence. No real brands, nothing personal.
 
 ## 9. Deliver

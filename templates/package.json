@@ -1,6 +1,6 @@
 {
   "name": "cabron-shorts-project",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "A Remotion + three.js / React Three Fiber starter for toon-shaded 3D cartoon videos",
   "dependencies": {
