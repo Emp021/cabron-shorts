@@ -31,20 +31,22 @@ a room behind them, deeper shadows.
 
 ![Four shots side by side, version 1 and version 2](showcase/version-2/before-after.jpg)
 
-**People and objects are solid now.** Left: in a version 1 Short he came out through a closed wall. The new check found it, and in version 2
-he walks out of a real doorway. Right: a walk and a reach without and with the new tools.
+**People and objects are solid now.** In a version 1 Short he came out through a closed wall. The new check found it, and in version 2 he
+walks out of a real doorway (slowed down):
 
-| Front door (slowed down) | Walking and reaching |
-|:---:|:---:|
-| <img src="showcase/version-2/front-door.gif" width="380" alt="Version 1: a man appears through a solid wall. Version 2: he walks out of a real doorway"> | <img src="showcase/version-2/solid-objects.gif" width="460" alt="Before: a man walks through a table and his hand goes through a wall. After: he walks around the table and his hand stops at the wall"> |
+<img src="showcase/version-2/front-door.gif" width="480" alt="Version 1: a man appears through a solid wall. Version 2: he walks out of a real doorway">
+
+A walk and a reach, without and with the new tools:
+
+<img src="showcase/version-2/solid-objects.gif" width="720" alt="Before: a man walks through a table and his hand goes through a wall. After: he walks around the table and his hand stops at the wall">
 
 **Whole-body movement:** run, crawl, jump, think, point, facepalm.
 
 <img src="showcase/version-2/moves.gif" width="720" alt="Four characters running, crawling, jumping and acting">
 
-| Living nature | Hero car with a driver |
-|:---:|:---:|
-| <img src="showcase/version-2/living-nature.gif" width="300" alt="A waterfall, a cliff, trees and grass moving in the wind"> | <img src="showcase/version-2/hero-car.gif" width="300" alt="A driver in a modelled red car on a street"> |
+**Living nature, and a hero car with a driver:**
+
+<img src="showcase/version-2/living-nature.gif" width="260" alt="A waterfall, a cliff, trees and grass moving in the wind"> <img src="showcase/version-2/hero-car.gif" width="260" alt="A driver in a modelled red car on a street">
 
 **The library car, then and now:**
 
