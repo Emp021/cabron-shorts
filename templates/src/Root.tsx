@@ -30,7 +30,7 @@ export const Root: React.FC = () => (
         <Composition id={`PropClose-${cat}`} component={PropSheet} durationInFrames={propSheetCount(cat)} fps={30} width={1080} height={1080} defaultProps={{ cat, close: true }} />
       </React.Fragment>
     ))}
-    {["dog", "wolf", "cow"].map((sp) => (
+    {["dog", "wolf", "cow", "dobie", "dobiepup"].map((sp) => (
       <React.Fragment key={sp}>
         <Composition id={`AnimalTurn-${sp}`} component={AnimalTurn} durationInFrames={TURN_SHOTS.length} fps={30} width={1080} height={1350} defaultProps={{ species: sp }} />
         <Composition id={`AnimalWalk-${sp}`} component={AnimalWalk} durationInFrames={120} fps={30} width={1080} height={1350} defaultProps={{ species: sp, gait: "walk" as "walk" | "trot" }} />

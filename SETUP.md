@@ -106,7 +106,7 @@ The first render downloads Remotion's Chrome Headless Shell (~130 MB). Open `out
 look with ink outlines. `npx remotion studio src/index.ts` opens the preview app with the demo compositions.
 
 5. Open `my-shorts\` in your agent. The skill loads automatically for matching requests, or ask for "cabron-shorts"
-   (Codex: `$cabron-shorts`; restart the agent if a new skill doesn't show up).
+   (in Codex always start with `$cabron-shorts`; restart the agent if a new skill doesn't show up).
 
 ---
 
@@ -188,7 +188,7 @@ stays usable.
    light following the acts, 1–3 word sound-off tags on key objects.
 6. **Build:** Remotion + React Three Fiber with the `src/inkbeat` toolkit: ink outlines, toon materials with relief,
    moods, the glow grade (glow keeps its colour) and a violet shadow floor, the 3D character system, IK for held props,
-   the **animal kit** (`plan/animal/animal_build.py <species> public/animals` sculpts a cow, dog or wolf into one
+   the **animal kit** (`plan/animal/animal_build.py <species> public/animals` sculpts a cow, dog, wolf, `dobie` or `dobiepup` into one
    seamless body; check it with the `AnimalTurn-`/`AnimalWalk-` compositions) and the **prop library** (57 dressed
    props in `src/inkbeat/props`, checked with the `PropSheet-`/`PropClose-` compositions).
 7. **Sound:** `sfx_find.py` (Openverse CC0 + Earshot, ranked by CLAP), `sfx_files.py` (into the mix), music

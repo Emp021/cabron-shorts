@@ -1,5 +1,12 @@
 # Changelog
 
+## Version 2.1.1 (22 December 2026)
+
+- **Two more animals:** a Doberman and its puppy, from "Why Do Dobermans Have Pointy Ears?" (`dobie`, `dobiepup`), and new shape controls for
+  any dog. The cow, dog and wolf are unchanged.
+- **One more flicker and memory rule:** how to animate many droplets or sizes without running Chrome out of memory.
+- **Codex:** a skill-picker entry (`agents/openai.yaml`), and a note to call the skill by name in newer versions.
+
 ## Version 2.1 (22 December 2026)
 
 - **11 props rebuilt in full detail for close-ups** (`templates/src/inkbeat/props/hero.tsx`, `heroHome.tsx`): barrel, apple crate, fire hydrant,

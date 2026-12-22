@@ -142,7 +142,7 @@ Haze, wide bloom, heavy depth of field, grain and lifted blacks read as cheap. T
   seeded variation, 11 of them detailed `Hero...` versions for anything within ~4 m of the lens; new props join its catalogue and pass the prop sheet; sets-and-materials.md, "The prop library").
 - **Hero props (optional):** model a car, machine or appliance in Sculta instead of stacking boxes (sets-and-materials.md,
   "Hero props in Sculta"; `examples/sculta-car/`).
-- **Animals: start from the animal kit** (`plan/animal/` + `src/inkbeat/animal/`: cow, dog, wolf; new species from a
+- **Animals: start from the animal kit** (`plan/animal/` + `src/inkbeat/animal/`: cow, dog, wolf, Doberman and its puppy; new species from a
   species file), and pass its turnaround + walk check before any shot (characters.md, "Animals").
 
 ## 4. Physical plausibility (check every framing)

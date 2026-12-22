@@ -13,6 +13,10 @@ Rules:
   first frame of each tab caused a region to be brighter in one tab only).
 - No caches keyed by `Object3D.id` (a global counter that differs per tab). Key caches by content, and **bound** them:
   sets remount every shot, and an unbounded per-object material cache ran the browser out of memory.
+  A bound is not enough when one frame needs more distinct keys than the cache holds: a 220-droplet splash with a
+  `sphG(r)` per droplet size thrashed the 300-geometry LRU (live geometry disposed and rebuilt every frame) until
+  Chrome ran out of memory and hung. Particles and animated sizes use ONE unit geometry, scaled per mesh; animated
+  label sizes scale a group around a fixed-size Label (a size in the key makes a new canvas texture every frame).
 - Instanced meshes: create the mesh once, but set every instance matrix on every render from `t`.
 - Python helpers (audio, plans) need deterministic seeds too: don't use Python's `hash()` of strings (randomized per
   process); use a sum of character codes or a fixed hash.

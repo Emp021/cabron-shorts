@@ -24,6 +24,11 @@ PARAMS = {
     "blaze": True,  # a white blaze down the face and a white chest
     "face": "blaze",  # "blaze" (a stripe down the forehead) or "mask" (pale cheeks, lips and chin: a wolf's face)
     "socks": 0.07,  # white socks up to this height (m, unscaled); 0 = none
+    # opt-in sculpt factors (2026-12, defaults keep the dog and wolf unchanged)
+    "mdepth": 1.0,  # muzzle height factor (a Doberman's deep wedge: ~1.35)
+    "cwidth": 1.0,  # chest / barrel WIDTH factor only (a sleek dog: < 1)
+    "neckUp": 0.0,  # raises the head carriage (fraction of H): a proud, upright neck
+    "wedge": 0.0,  # 0..1: the muzzle tapers to the nose (a Doberman wedge) instead of a blunt box
 }
 
 
@@ -50,8 +55,8 @@ def build(P):
         "spine": (0, jy(0.5), jz(0.0)),
         "chest": (0, jy(0.48), jz(0.2)),
         "neck": (0, jy(0.44), jz(0.27)),
-        "neck2": (0, jy(0.53), jz(0.32)),
-        "head": (0, jy(0.61), jz(0.365)),
+        "neck2": (0, jy(0.53 + 0.5 * P.get("neckUp", 0.0)), jz(0.32)),
+        "head": (0, jy(0.61 + P.get("neckUp", 0.0)), jz(0.365 - 0.3 * P.get("neckUp", 0.0))),
         "jaw": None,
         "FL1": (0.085, jy(0.42), jz(0.25)), "FL2": (0.085, jy(0.29), jz(0.17)), "FL3": (0.075, jy(0.09), jz(0.2)), "FL4": (0.075, 0.036, jz(0.214)),
         "HL1": (0.09, jy(0.45), jz(-0.28)), "HL2": (0.095, jy(0.29), jz(-0.19)), "HL3": (0.08, jy(0.12), jz(-0.35)), "HL4": (0.076, 0.036, jz(-0.32)),
@@ -103,11 +108,16 @@ def head(p, cuts=True):
     d = smin(d, ell(q, (0.042, 0.004, 0.075), (0.026, 0.03, 0.045)), 0.03)  # cheeks (zygomatic arches)
     d = smin(d, sph(q, (0.027, 0.04, 0.098), 0.017), 0.02)  # brow ridge over each eye
     # the muzzle: a blunt box-ish snout lower than the forehead, so the stop reads in profile
-    mz = ell(q, (0, -0.006, 0.08 + 0.085 * u), (0.034, 0.03, 0.03 + 0.06 * u))
+    md = PARAMS.get("mdepth", 1.0)
+    mz = ell(q, (0, -0.006 - 0.01 * (md - 1), 0.08 + 0.085 * u), (0.034, 0.03 * md, 0.03 + 0.06 * u))
+    wd = PARAMS.get("wedge", 0.0)
+    if wd > 0:  # opt-in (2026-12): a long tapering wedge (narrower and shallower toward the nose), sloping nose bridge
+        qw = q * np.array([1.0 + 0.25 * wd, 1.0, 1.0])
+        mz = cone(qw, (0, -0.002 - 0.01 * (md - 1), 0.05), (0, -0.012 - 0.008 * (md - 1), zm - 0.014), 0.036 * md, 0.036 * md * (1 - 0.42 * wd))
     mz = smax(mz, q[..., 2] - (zm + 0.003), 0.012)  # flat in front
     d = smin(d, mz, 0.03)
-    d = smin(d, ell(q, (0.02, -0.024, 0.08 + 0.075 * u), (0.019, 0.02, 0.03 + 0.05 * u)), 0.016)  # upper lips (flews)
-    d = smin(d, ell(q, (0, -0.036, 0.06 + 0.07 * u), (0.026, 0.015, 0.035 + 0.05 * u)), 0.02)  # lower jaw
+    d = smin(d, ell(q, (0.02, -0.024 - 0.012 * (md - 1), 0.08 + 0.075 * u), (0.019, 0.02 * md, 0.03 + 0.05 * u)), 0.016)  # upper lips (flews)
+    d = smin(d, ell(q, (0, -0.036 - 0.016 * (md - 1), 0.06 + 0.07 * u), (0.026, 0.015 * md, 0.035 + 0.05 * u)), 0.02)  # lower jaw
     d = smin(d, ell(q, (0, -0.03, 0.03), (0.04, 0.035, 0.045)), 0.035)  # jaw angle / throat
     d = smin(d, ell(q, (0, 0.006, zm - 0.008), (0.018, 0.016, 0.013)), 0.008)  # the nose leather
     # the eye: a lid mound blended into the brow, an almond opening along the gaze, room for the eyeball
@@ -134,10 +144,11 @@ def body(p):
     up = 0.29 * (PARAMS["leg"] - 1)  # everything above the elbows rises with longer legs
     o = np.array([0, up, 0])
     Z = lambda z: z * B
-    d = ell(pp, o + (0, 0.4, Z(0.08)), (0.112 * Cd, 0.135 * Cd, 0.2 * B))  # ribcage: deep, egg-shaped
-    d = smin(d, ell(pp, o + (0, 0.34, Z(0.15)), (0.085 * Cd, 0.075 * Cd, 0.12 * B)), 0.06)  # the keel of the chest
+    cw = PARAMS.get("cwidth", 1.0)
+    d = ell(pp, o + (0, 0.4, Z(0.08)), (0.112 * Cd * cw, 0.135 * Cd, 0.2 * B))  # ribcage: deep, egg-shaped
+    d = smin(d, ell(pp, o + (0, 0.34, Z(0.15)), (0.085 * Cd * cw, 0.075 * Cd, 0.12 * B)), 0.06)  # the keel of the chest
     d = smin(d, sph(pp, o + (0, 0.41, Z(0.26)), 0.068 * Cd), 0.05)  # the point of the chest
-    d = smin(d, ell(pp, o + (0, 0.452, Z(-0.12)), (0.085, 0.078, 0.16 * B)), 0.06)  # loin: narrower, tucked up
+    d = smin(d, ell(pp, o + (0, 0.452, Z(-0.12)), (0.085 * cw, 0.078, 0.16 * B)), 0.06)  # loin: narrower, tucked up
     d = smin(d, ell(pp, o + (0, 0.462, Z(-0.25)), (0.094, 0.098, 0.095 * B)), 0.06)  # hindquarters / croup
     d = smin(d, cone(pp, o + (0, 0.525, Z(0.21)), o + (0, 0.515, Z(-0.3)), 0.048, 0.05), 0.05)  # topline
     d = smin(d, sph(pp, o + (0, 0.53, Z(0.2)), 0.052), 0.04)  # withers

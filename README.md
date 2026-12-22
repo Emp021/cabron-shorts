@@ -7,7 +7,7 @@ energy, loudness), a crisp toon look with a post-process ink outline, a physical
 cause found with its fix, a deterministic render recipe with motion blur, a QA routine, and a Remotion 4 starter
 project. Every rule exists because a render was rejected without it.
 
-## 🆕 What's new in version 2 (latest: 2.1, 22 December 2026)
+## 🆕 What's new in version 2 (latest: 2.1.1, 22 December 2026)
 
 **This is a new, much bigger version of the cabron-shorts skill.** What changed since version 1:
 
@@ -117,7 +117,8 @@ git clone https://github.com/Emp021/cabron-shorts.git .agents/skills/cabron-shor
 git clone https://github.com/Emp021/cabron-shorts.git .opencode/skills/cabron-shorts
 ```
 
-The agent picks it up for matching requests, or ask for "cabron-shorts" by name (Codex: `$cabron-shorts`). Restart
+The agent picks it up for matching requests, or ask for "cabron-shorts" by name. **In Codex, start with `$cabron-shorts`:** newer
+versions (0.176 and up) show the agent only skill names, so it may not pick the skill by itself. Restart
 the agent if a new skill doesn't appear. Kept somewhere else? Set the environment variable `CABRON_SKILL` to the folder.
 
 | | Claude Code | Codex | OpenCode | Antigravity |
@@ -149,7 +150,7 @@ folder; the install layout and script paths were checked for each, but no full S
   cast lights, the shadow PCF patch, the beat camera rig and shot presets, arm IK, captions, a thick-liquid material,
   motion blur, the word-anchored planner `plan/plan_src.py`, demo compositions, a character system with one family
   and three example characters (adult, kid, elder) to adapt, the animal kit (`plan/animal`, `src/inkbeat/animal`:
-  cow, dog, wolf), a prop library of 57 props (`src/inkbeat/props`; 11 are detailed hero versions for close-ups), the analytics scripts (`plan/analytics`),
+  cow, dog, wolf, Doberman and puppy), a prop library of 57 props (`src/inkbeat/props`; 11 are detailed hero versions for close-ups), the analytics scripts (`plan/analytics`),
   the moves and expressions (`char/moves.ts`, `char/emotions.ts`), living nature, and the solidity check (`plan/solid_check.mjs`).
 - `references/autonomous-short.md`: the end-to-end runbook (reference pick → script → voice → plan → build → sound →
   render → QA → cover/SEO → upload). `examples/splash/`: a complete worked Short with every plan and source file. `examples/sculta-car/`:

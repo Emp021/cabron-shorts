@@ -1,0 +1,5 @@
+# Codex: how the skill appears in the skill picker
+interface:
+  display_name: "Cabron Shorts: 3D cartoon videos"
+  short_description: "Make toon-shaded 3D cartoon Shorts in Remotion and React Three Fiber"
+  default_prompt: "Use $cabron-shorts to make a 3D cartoon Short."

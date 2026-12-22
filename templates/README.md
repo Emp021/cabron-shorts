@@ -43,7 +43,7 @@ npx remotion still src/index.ts Demo out/demo.jpg --scale=0.5 --gl=angle --timeo
 | `src/inkbeat/char/handProps.tsx` | props for the hand: mug, key, book, phone |
 | `src/inkbeat/props/` | the prop library: `farm`, `home`, `street`, `facade`, `nature`, plus `foliage` (grass and trees in the wind), `rock`, and the detailed close-up props in `hero.tsx` and `heroHome.tsx`; look at them with `PropSheet-<cat>` and `PropClose-<cat>` (nature, street, home, farm, hero) |
 | `src/inkbeat/core/water.tsx` | waterfalls, rivers and pools |
-| `src/inkbeat/animal/`, `plan/animal/` | the animal kit: cow, dog, wolf |
+| `src/inkbeat/animal/`, `plan/animal/` | the animal kit: cow, dog, wolf, Doberman (`dobie`) and its puppy (`dobiepup`) |
 | `src/inkbeat/mat/` | painted toon materials (plaster, brick, planks, roof tiles, stone, wood, metal, fabric, paper), sky, glow |
 | `src/inkbeat/post/` | the post chain: normal / depth / id pass → edges → grade + ink → depth of field → bloom → final |
 | `src/inkbeat/lookdev/` | look presets, `blendLook`, `withShot` (depth of field per shot size) |

@@ -135,6 +135,9 @@ Earlier wolves, bats and dogs were rejected as sloppy; the cow and Peanut the ha
   `dog.py` (a medium short-coated dog; every number is a fraction of the withers height and PARAMS change leg, body,
   chest, muzzle, head size, limb thickness, a fur ruff, coat colours, blaze/mask face, socks), `wolf.py` (dog.py's
   sculpture with wolf PARAMS: longer legs, ruff, grey coat with a dark cap, amber eyes, upright ears, low brush).
+  `dobie.py` / `dobiepup.py` (a sleek Doberman-type adult and pup from the dober Short; `_dobe.py` holds the coat, tan points, and the
+  switches for upright ears and a short tail). `mdepth`, `cwidth`, `neckUp` and `wedge` shape a deep muzzle, slim chest, proud neck and
+  tapered snout on any dog; their defaults change nothing.
   New canine (fox, coyote, husky): copy wolf.py and change PARAMS. New body plan (horse, deer, cat, pig): copy dog.py
   and re-sculpt body/head/legs; keep the joint names and the head frame. Skin masks come from the joints
   (`generic_masks`) unless the species defines `bone_masks`.
