@@ -46,7 +46,13 @@ A walk and a reach, without and with the new tools:
 
 <img src="showcase/version-2/moves.gif" width="720" alt="Four characters running, crawling, jumping and acting">
 
-**Living nature, and a hero car with a driver:**
+**Leaves and grass, rock, and flowing water, before and after:**
+
+<img src="showcase/version-2/leaves-and-grass.jpg" width="400" alt="Before: a tree made of smooth balls on flat ground. After: a tree with branches and leaves, and blades of grass">
+<img src="showcase/version-2/rock.jpg" width="400" alt="Before: a smooth, flat-sided cliff. After: a cliff with cracks, ledges and rough edges">
+<img src="showcase/version-2/water.jpg" width="400" alt="Before: a plain blue block for a waterfall. After: flowing water with foam and a rippling pool">
+
+**The new nature moving, and a hero car with a driver:**
 
 <img src="showcase/version-2/living-nature.gif" width="260" alt="A waterfall, a cliff, trees and grass moving in the wind"> <img src="showcase/version-2/hero-car.gif" width="260" alt="A driver in a modelled red car on a street">
 
