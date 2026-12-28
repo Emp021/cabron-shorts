@@ -1,12 +1,158 @@
 # Showcase
 
-> **These Shorts were made with version 1 of the skill.** Shorts made with the newer versions are coming. What changed since:
-> ["See version 3"](../README.md#see-version-3) and ["See the difference"](../README.md#see-the-difference) (version 2).
-
-Six Shorts made with cabron-shorts and published on the [Cabron](https://www.youtube.com/@cabronreal) YouTube channel, with the title, description and
+Shorts made with cabron-shorts and published on the [Cabron](https://www.youtube.com/@cabronreal) YouTube channel, with the title, description and
 tags the skill wrote for each (the `seo.md` step of `references/autonomous-short.md`). Click a cover to watch.
+Jump to: [version 2](#made-with-version-2) · [version 1](#made-with-version-1). Shorts made with version 3 are still to come.
 
-## How Outlets Really Work 🐹⚡ #shorts
+## Made with version 2
+
+### You're Stuck in a Blizzard… and Standing on a Free House ❄️ #shorts
+
+[![You're Stuck in a Blizzard… and Standing on a Free House](version-2/shorts/igloo.jpg)](https://www.youtube.com/watch?v=shT-Q2lpMi8)
+
+**Watch:** https://www.youtube.com/watch?v=shT-Q2lpMi8
+
+**Description**
+
+> Congratulations, you're standing on a free house. ❄️🏠
+>
+> Snow blocks in a spiral stop the wind. A high bed keeps you out of the cold air on the floor. A smooth dome keeps the drips off your face, and a hole in the roof keeps you breathing. Then spring comes. 🏊
+>
+> Which step would you have forgotten? 👇
+>
+> Music: "Investigations" by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0
+>
+> #shorts #igloo #survival #howitworks #animation #3danimation #winter
+
+**Tags:** igloo, how to build an igloo, how igloos work, why igloos are warm, snow house, blizzard survival, survival, survival skills, winter survival, arctic, husky, science explained, how it works, 3d animation, cartoon animation, animated shorts, shorts
+
+**Pinned comment:** Would you let the husky keep the bed? 🐶
+
+---
+
+### What If You Woke Up With a Hummingbird's Heart? 💓 #shorts
+
+[![What If You Woke Up With a Hummingbird's Heart?](version-2/shorts/humm.jpg)](https://www.youtube.com/watch?v=LYQENzP2MFw)
+
+**Watch:** https://www.youtube.com/watch?v=LYQENzP2MFw
+
+**Description**
+
+> A hummingbird's heart can beat about 20 times a second. So what would one day with it do to you? 💓
+>
+> Superpowers at breakfast, around 300 burgers a day, and a body that shuts down every night. That last part is real: on cold nights hummingbirds go into torpor, their heart slows to a crawl, and they look dead until morning. 🌺
+>
+> Would you keep the heart? 👇
+>
+> Music: "Monkeys Spinning Monkeys" by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0
+>
+> #shorts #hummingbird #whatif #animation #science
+
+**Tags:** hummingbird, hummingbird heart, what if, what if you had a hummingbird heart, hummingbird facts, torpor, superpowers, animal facts, science explained, funny animation, 3d animation, cartoon animation, animated shorts, pov, shorts
+
+**Pinned comment:** Would you keep the hummingbird heart? 300 burgers a day is the price. 🍔
+
+---
+
+### What If Your Hair Could Feel Pain? ✂️ #shorts
+
+[![What If Your Hair Could Feel Pain?](version-2/shorts/hair.jpg)](https://www.youtube.com/watch?v=eyD46Km9uZ4)
+
+**Watch:** https://www.youtube.com/watch?v=eyD46Km9uZ4
+
+**Description**
+
+> You have about 100,000 hairs on your head. Now imagine every single one of them could feel. ✂️
+>
+> The wind tickles, a hat is torture, and a haircut... don't even think about it. In real life the nerves sit around the root, so your hair only feels a tug, never the scissors. Lucky you. 💇
+>
+> Tag the one friend who has nothing to worry about 👇
+>
+> Music: "Fluffing a Duck" by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0
+>
+> #shorts #whatif #hair #animation #science
+
+**Tags:** what if, what if your hair could feel pain, hair, haircut, barber, hair facts, bald, human body, science explained, funny animation, 3d animation, cartoon animation, animated shorts, pov, shorts
+
+**Pinned comment:** Tag a bald friend. They won this one. 👨‍🦲
+
+---
+
+### What If Your Head Could Turn Like an Owl's? 🦉 #shorts
+
+[![What If Your Head Could Turn Like an Owl's?](version-2/shorts/owl.jpg)](https://www.youtube.com/watch?v=hVxVZ8OZ-bE)
+
+**Watch:** https://www.youtube.com/watch?v=hVxVZ8OZ-bE
+
+**Description**
+
+> An owl can turn its head about 270 degrees. So what would one day with that neck do to you? 🦉
+>
+> Nobody sneaks up on you and nobody steals your fries. But there's a catch, and it's real: an owl can't move its eyes. To look at anything, the whole head has to go. Good luck sitting next to your crush. 😳
+>
+> Did you spot the clue before the end? 👀
+>
+> Music: "Sneaky Snitch" by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0
+>
+> #shorts #owl #whatif #animation #science
+
+**Tags:** what if, owl, owl facts, owl head turn, what if you had an owl neck, owl eyes, 270 degrees, animal superpowers, animal facts, crush, science explained, funny animation, 3d animation, animated shorts, shorts
+
+**Pinned comment:** Watch her eyes from the moment she sits down. 👀 When did you figure it out?
+
+---
+
+### What If Everyone Could Hear Your Thoughts? 😳 #shorts
+
+[![What If Everyone Could Hear Your Thoughts?](version-2/shorts/mind.jpg)](https://www.youtube.com/watch?v=kg_GsaV8e4c)
+
+**Watch:** https://www.youtube.com/watch?v=kg_GsaV8e4c
+
+**Description**
+
+> You're in a packed elevator, and everyone can hear what you're thinking. Nice shoes. Cute dog. Don't think about touching the bald guy's head. So you try to think about nothing, and that never works: in a 1987 experiment, people told NOT to think about a white bear thought about it more than once a minute. Then somebody farts.
+>
+> How long would you last? 👇
+>
+> Fact source: Wegner et al. 1987, "Paradoxical effects of thought suppression"; figure as reported by the American Psychological Association (Monitor on Psychology, October 2011).
+> Music: "Scheming Weasel (faster version)" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/
+>
+> #whatif #animation #psychology
+
+**Tags:** what if, what if everyone could hear your thoughts, hear your thoughts, mind reading, intrusive thoughts, elevator, awkward moments, white bear experiment, psychology facts, 3d animation, animated shorts, funny animation, dog, relatable, cabron
+
+**Pinned comment:** What's the ONE thought you'd never want an elevator to hear? 😅
+
+---
+
+### What If You Could Smell Like a Dog? 🐶 #shorts
+
+[![What If You Could Smell Like a Dog?](version-2/shorts/nose.jpg)](https://www.youtube.com/watch?v=mpRlFuNrABM)
+
+**Watch:** https://www.youtube.com/watch?v=mpRlFuNrABM
+
+**Description**
+
+> You wake up with a dog's nose, and suddenly you know everything. Dad burned the toast. Your sister wore your hoodie. Somebody did not flush. And the scariest guy on the bus? He's terrified. Then you get home, and you smell what your dog smells every day: you.
+>
+> What's the first thing you would smell? 👇
+>
+> Facts: dogs can tell the breath and sweat of a stressed person from a calm one (Wilson et al. 2022, PLOS ONE: 93.75% of trials). That dogs tell the time by how your smell fades is an idea of the scientist Alexandra Horowitz ("Inside of a Dog"); it has not been proven.
+> Music: "Quirky Dog" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/
+>
+> #whatif #dogs #animation
+
+**Tags:** what if, what if you could smell like a dog, dog nose, how dogs smell, dog facts, dogs can smell fear, dog waiting at the door, how dogs know when you come home, funny animation, 3d animation, animated shorts, cute dog, cabron
+
+**Pinned comment:** What would you NOT want to smell in your own house? 😅
+
+---
+
+## Made with version 1
+
+What changed since: ["See version 3"](../README.md#see-version-3) and ["See the difference"](../README.md#see-the-difference) (version 2).
+
+### How Outlets Really Work 🐹⚡ #shorts
 
 [![How Outlets Really Work 🐹⚡ #shorts](outlet.jpg)](https://www.youtube.com/watch?v=pt9f5tPk0b0)
 
@@ -30,7 +176,7 @@ _Original music bed generated in code ([version 1](https://github.com/Emp021/cab
 
 ---
 
-## He Spat Out His Gum… Then Bought It Back 😳 #shorts
+### He Spat Out His Gum… Then Bought It Back 😳 #shorts
 
 [![He Spat Out His Gum… Then Bought It Back 😳 #shorts](gum.jpg)](https://www.youtube.com/watch?v=R793k9Mzq98)
 
@@ -52,7 +198,7 @@ _Original music bed generated in code ([version 1](https://github.com/Emp021/cab
 
 ---
 
-## POV: You Have Social Anxiety 😰
+### POV: You Have Social Anxiety 😰
 
 [![POV: You Have Social Anxiety 😰](anx.jpg)](https://www.youtube.com/watch?v=VjZDOAck1TU)
 
@@ -76,7 +222,7 @@ _Original music bed generated in code ([version 1](https://github.com/Emp021/cab
 
 ---
 
-## Why Do Dobermans Have Pointy Ears? 🐕 #shorts
+### Why Do Dobermans Have Pointy Ears? 🐕 #shorts
 
 [![Why Do Dobermans Have Pointy Ears? 🐕 #shorts](dober.jpg)](https://www.youtube.com/watch?v=WroTTS_KtRY)
 
@@ -98,7 +244,7 @@ _Original music bed generated in code ([version 1](https://github.com/Emp021/cab
 
 ---
 
-## The Truck That Can Roll Over You 😳 #shorts
+### The Truck That Can Roll Over You 😳 #shorts
 
 [![The Truck That Can Roll Over You 😳 #shorts](tires.jpg)](https://www.youtube.com/watch?v=c1WqQhEhJxo)
 
@@ -120,7 +266,7 @@ _Original music bed generated in code ([version 1](https://github.com/Emp021/cab
 
 ---
 
-## Can Cows Make Red Milk? 🍓🐄 #shorts
+### Can Cows Make Red Milk? 🍓🐄 #shorts
 
 [![Can Cows Make Red Milk? 🍓🐄 #shorts](cow.jpg)](https://www.youtube.com/watch?v=JEVGisqivKs)
 

@@ -9,6 +9,8 @@ project. Every rule exists because a render was rejected without it.
 
 ## 🆕 What's new in version 3 (28 December 2026)
 
+**New on this page:** [six Shorts made with version 2](#version-2-six-shorts-from-december-2026), all public on YouTube.
+
 ### 3.1: uploading without the waiting
 
 The agent fills in YouTube Studio in one go, for one Short or a whole batch: title, description, cover, tags, "not made for kids", hidden like count, date and hour.
@@ -148,9 +150,20 @@ A walk and a reach, without and with the new tools:
 
 ![37 faces of the same character, from neutral to furious](showcase/version-2/expressions.jpg)
 
-## Made with this skill (version 1)
+## Made with this skill
 
-> **These Shorts were made with version 1 of the skill.** Shorts made with the newer versions are coming, and this section will be updated with them.
+### Version 2: six Shorts from December 2026
+
+Planned, animated, voiced, scored, rendered and checked with version 2, then published on the [Cabron](https://www.youtube.com/@cabronreal) YouTube channel.
+Click a cover to watch. Titles, descriptions and tags for each are in [showcase/README.md](showcase/README.md#made-with-version-2).
+Shorts made with version 3 are still to come.
+
+| | | |
+|:---:|:---:|:---:|
+| [![You're Stuck in a Blizzard… and Standing on a Free House](showcase/version-2/shorts/igloo.jpg)](https://www.youtube.com/watch?v=shT-Q2lpMi8)<br>**You're Stuck in a Blizzard… and Standing on a Free House** ❄️<br><sub>survival how-to, every fix causes the next problem</sub> | [![What If You Woke Up With a Hummingbird's Heart?](showcase/version-2/shorts/humm.jpg)](https://www.youtube.com/watch?v=LYQENzP2MFw)<br>**What If You Woke Up With a Hummingbird's Heart?** 💓<br><sub>what-if comedy with real facts</sub> | [![What If Your Hair Could Feel Pain?](showcase/version-2/shorts/hair.jpg)](https://www.youtube.com/watch?v=eyD46Km9uZ4)<br>**What If Your Hair Could Feel Pain?** ✂️<br><sub>what-if comedy, every hair is a character</sub> |
+| [![What If Your Head Could Turn Like an Owl's?](showcase/version-2/shorts/owl.jpg)](https://www.youtube.com/watch?v=hVxVZ8OZ-bE)<br>**What If Your Head Could Turn Like an Owl's?** 🦉<br><sub>what-if comedy with a clue to find</sub> | [![What If Everyone Could Hear Your Thoughts?](showcase/version-2/shorts/mind.jpg)](https://www.youtube.com/watch?v=kg_GsaV8e4c)<br>**What If Everyone Could Hear Your Thoughts?** 😳<br><sub>a packed elevator where everybody hears you</sub> | [![What If You Could Smell Like a Dog?](showcase/version-2/shorts/nose.jpg)](https://www.youtube.com/watch?v=mpRlFuNrABM)<br>**What If You Could Smell Like a Dog?** 🐶<br><sub>what-if comedy, smells drawn as ribbons</sub> |
+
+### Version 1
 
 Every Short below was planned, animated, voiced, scored, rendered and QA'd with cabron-shorts version 1, then published on the
 [Cabron](https://www.youtube.com/@cabronreal) YouTube channel. Click a cover to watch. Titles, descriptions and

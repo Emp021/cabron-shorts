@@ -1,5 +1,9 @@
 # Changelog
 
+## Showcase (28 December 2026)
+
+Six published Shorts made with version 2 are now on the front page and in `showcase/README.md`: Blizzard, Hummingbird, Hair, Owl, Thoughts and Dog's Nose. Pages only; the skill itself is still 3.1.
+
 ## Version 3.1 (28 December 2026)
 
 Uploading through YouTube Studio without waiting between steps. Picture: ["3.1"](README.md#31-uploading-without-the-waiting).
