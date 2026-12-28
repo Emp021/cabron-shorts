@@ -5,8 +5,8 @@
 import * as THREE from "three";
 import { CLOTH, INK } from "./family";
 
-export type Outfit = "shirt" | "vest" | "jacket" | "sweater" | "apron" | "overalls";
-export const OUTFITS: Outfit[] = ["shirt", "vest", "jacket", "sweater", "apron", "overalls"];
+export type Outfit = "shirt" | "vest" | "jacket" | "sweater" | "apron" | "overalls" | "parka";
+export const OUTFITS: Outfit[] = ["shirt", "vest", "jacket", "sweater", "apron", "overalls", "parka"];
 
 /** outfit colors: top = the main garment, inner = the shirt under it, bottom = pants / skirt, accent = buttons */
 export type OutfitColors = { top: string; inner: string; bottom: string; shoes: string; accent: string };
@@ -37,6 +37,8 @@ export const outfitColors = (o: Outfit, c: OutfitColors) => {
       return { sleeve: c.inner, cuff: shade(c.inner, 0.9), leg: c.bottom, hem: shade(c.bottom, 0.82) };
     case "jacket":
       return { sleeve: c.top, cuff: c.inner, leg: c.bottom, hem: shade(c.bottom, 0.82) };
+    case "parka":
+      return { sleeve: c.top, cuff: shade(c.top, 0.62), leg: c.bottom, hem: shade(c.bottom, 0.82) };
     case "sweater":
       return { sleeve: c.top, cuff: shade(c.top, 0.8), leg: c.bottom, hem: shade(c.bottom, 0.82) };
     case "apron":
@@ -348,6 +350,36 @@ export const clothTexture = (outfit: Outfit, c: OutfitColors, seed = 1) => {
       ctx.restore();
       for (const t of [0.36, 0.22]) button(ctx, FX(-0.21), Y(t), 13, c.accent);
       seam(ctx, [[0, Y(0.05)], [S, Y(0.05)]], dark, 6);
+      break;
+    }
+    case "parka": {
+      // a padded winter coat: quilted bands, a zip with a storm flap, two flap pockets, a belted hem
+      fabric(ctx, top, seed);
+      pants(ctx, 0.05, c.bottom);
+      for (let i = 0; i < 6; i++) {
+        const t = 0.82 - i * 0.13;
+        const g = ctx.createLinearGradient(0, Y(t + 0.12), 0, Y(t));
+        g.addColorStop(0, rgba(mixc(top, "#ffffff", 0.35), 0.34));
+        g.addColorStop(0.45, rgba(top, 0));
+        g.addColorStop(1, rgba(dark, 0.5));
+        ctx.fillStyle = g;
+        ctx.fillRect(0, Y(t + 0.13), S, Y(t) - Y(t + 0.13));
+        const pts: Pt[] = Array.from({ length: 33 }, (_, k) => [(k / 32) * S, Y(t) + 5 * Math.sin(k * 1.9 + i)]);
+        seam(ctx, pts, dark, 6);
+        for (let k = 0; k < 32; k++) { // little puckers along each seam
+          ctx.strokeStyle = rgba(dark, 0.45);
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo((k + 0.5) * 32, Y(t) - 4);
+          ctx.lineTo((k + 0.5) * 32 + 4 * Math.sin(k * 2.3), Y(t) - 24);
+          ctx.stroke();
+        }
+      }
+      rrect(ctx, X(0.5) - 30, Y(0.95), 60, Y(0.05) - Y(0.95), mixc(top, dark, 0.22), dark, 6, 6);
+      stitch(ctx, [[X(0.5) - 20, Y(0.93)], [X(0.5) - 20, Y(0.07)]], thread, 3);
+      for (const t of [0.8, 0.62, 0.44, 0.26, 0.12]) button(ctx, X(0.5) + 6, Y(t), 13, c.accent);
+      for (const s of [-1, 1]) pocket(ctx, FX(s * 0.56), Y(0.36), 122, 104, mixc(top, dark, 0.1), dark, thread, true, c.accent);
+      rrect(ctx, 0, Y(0.09), S, 40, mixc(top, dark, 0.35), dark, 5, 0);
       break;
     }
     case "sweater": {

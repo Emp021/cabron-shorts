@@ -100,3 +100,7 @@ export const subAt = (plan: number[], g: number, shutter = 0.5) => {
   }
   return { n: lo, fp: Math.max(0, lo + ((g - st[lo] + 0.5) / plan[lo]) * shutter - shutter / 2) };
 };
+
+/** time for things that SWITCH instead of moving (a counter, a page number, a blinking lamp): it stands still inside a frame and
+ * changes at most `perSecond` times. With plain t every exposure shows another number and motion blur piles them up unreadably. */
+export const stepped = (t: number, perSecond = 10) => Math.floor(t * perSecond + 1e-4) / perSecond;

@@ -1,0 +1,125 @@
+{
+ "fps": 30,
+ "duration_s": 12.85,
+ "acts": [
+  {
+   "id": "A1",
+   "t": 0.0,
+   "mood": "day",
+   "place": "a street in the morning"
+  },
+  {
+   "id": "A2",
+   "t": 9.26,
+   "mood": "golden",
+   "place": "the same street, everybody looks"
+  }
+ ],
+ "shots": [
+  {
+   "id": "S01",
+   "t": 0.0,
+   "act": "A1",
+   "in": "open",
+   "lens": "you walk toward the lens with a coffee; the peel lies in front of you. FACE happy",
+   "end": 4.28
+  },
+  {
+   "id": "S02",
+   "t": 4.28,
+   "act": "A1",
+   "in": "push",
+   "lens": "close: the coffee in your hand. FACE smug",
+   "end": 7.18
+  },
+  {
+   "id": "S03",
+   "t": 7.18,
+   "act": "A1",
+   "in": "whip",
+   "lens": "the old lady says it herself. FACE happy",
+   "end": 9.26
+  },
+  {
+   "id": "S04",
+   "t": 9.26,
+   "act": "A2",
+   "in": "whip",
+   "lens": "the peel wins (a recorded slip); the coffee flies. FACE terror",
+   "end": 12.85
+  }
+ ],
+ "beats": [
+  {
+   "t": 3.21,
+   "move": "PUSH",
+   "note": "on the peel",
+   "word": "seen",
+   "start": 3.01,
+   "shot": "S01"
+  },
+  {
+   "t": 4.28,
+   "move": "push",
+   "note": "enter S02",
+   "word": "You have a",
+   "start": 4.08,
+   "shot": "S02"
+  },
+  {
+   "t": 6.52,
+   "move": "PUSH",
+   "note": "on your face",
+   "word": "seconds",
+   "start": 6.32,
+   "shot": "S02"
+  },
+  {
+   "t": 7.18,
+   "move": "whip",
+   "note": "enter S03",
+   "word": "Nice day",
+   "start": 6.98,
+   "shot": "S03"
+  },
+  {
+   "t": 9.26,
+   "move": "whip",
+   "note": "enter S04",
+   "word": "And now",
+   "start": 9.06,
+   "shot": "S04"
+  },
+  {
+   "t": 11.36,
+   "move": "PUSH",
+   "note": "on you, on the ground",
+   "word": "name",
+   "start": 11.16,
+   "shot": "S04"
+  }
+ ],
+ "tags": [],
+ "sfx": [
+  {
+   "t": 0.76,
+   "id": "steps",
+   "note": ""
+  },
+  {
+   "t": 5.31,
+   "id": "gleam",
+   "note": ""
+  },
+  {
+   "t": 10.05,
+   "id": "whoosh",
+   "note": ""
+  },
+  {
+   "t": 11.36,
+   "id": "thump",
+   "note": ""
+  }
+ ]
+}

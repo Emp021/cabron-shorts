@@ -1,0 +1,26 @@
+import React from "react";
+import { AbsoluteFill, Composition, registerRoot } from "remotion";
+import { E_, Man, reach } from "../batch/engine";
+import type { Who } from "../batch/engine";
+import { holdDirs } from "../inkbeat/char/hold";
+import type { Held, Solid } from "../inkbeat/char/hold";
+import { motionOf } from "../inkbeat/char/motion";
+import { DRUNK } from "../inkbeat/mocap/drunk";
+import { SNEAKY } from "../inkbeat/mocap/sneaky";
+import type { Rig } from "../batch/engine";
+import { alive, MOVES } from "../inkbeat/char/moves";
+import { useFonts } from "../inkbeat/core/frame";
+import { boxG, cylG, M, sphG, torG } from "../inkbeat/core/kit";
+import { aim } from "../inkbeat/core/rig";
+import { View } from "../inkbeat/core/View";
+import { YOU } from "../first/cast";
+import { MOODS } from "../inkbeat/core/moods";
+import { THINGS } from "./things";
+const COL = ["#d8484c", "#3a8a8c", "#f0b03a"], D = Math.PI / 180;
+const Part: React.FC<{ s: Solid; c: string }> = ({ s, c }) => <M g={"box" in s ? boxG(s.box[0] * 2, s.box[1] * 2, s.box[2] * 2) : "ball" in s ? sphG(s.ball, 32) : "ring" in s ? torG(s.ring[0], s.ring[1]) : cylG(s.cyl[2] ?? s.cyl[0], s.cyl[0], s.cyl[1] * 2, 32)} c={c} bump={0} p={s.at ?? [0, 0, 0]} r={(s.rot ?? [0, 0, 0]).map((x) => x * D) as [number, number, number]} />;
+const Sheet: React.FC<{ from: number; yaw?: number }> = ({ from, yaw = 0 }) => { if (!useFonts()) return null; const E = Object.entries(THINGS).slice(from, from + 5); return <AbsoluteFill><View width={1920} height={760} mood={MOODS.day} cam={aim([0, 1.35, 6.2], [0, 1.28, 0], 17, 0.5)} t={0} focus={[0, 1.3, 0]} blur={0}><M g={boxG(30, 0.1, 12)} c="#c8a070" p={[0, -0.05, 0]} />
+  {E.map(([k, h], i) => { const p: [number, number, number] = [-1.7 + i * 0.85, 0, 0], held: Held = { ...h, node: <>{h.solids.map((s, j) => <Part key={j} s={s} c={COL[j]} />)}</> }; let w: Who = { spec: YOU, p, yaw, rig: alive(MOVES.stand({ relax: 0.3 }), i) }; for (const [sd, x] of [["R", 0.27], ["L", -0.27]] as const) w = reach(w, sd, [p[0] + x, 1.12, 0.36], holdDirs(h.hold, sd)); return <Man key={k} {...w} t={0} face={E_("happy")} name={k} holds={{ R: held, L: held }} />; })}</View></AbsoluteFill>; };
+const Move: React.FC = () => { if (!useFonts()) return null; const sn = motionOf(SNEAKY), dr = motionOf(DRUNK), solid = (h: Held): Held => ({ ...h, node: <>{h.solids.map((s, j) => <Part key={j} s={s} c={COL[j]} />)}</> });
+  const A: [string, Rig, Held][] = [["a", sn(1.4, { stay: true }), solid(THINGS.stick)], ["b", dr(4.2, { stay: true }), solid(THINGS.bottle)], ["c", dr(6, { stay: true }), solid(THINGS.bottle)], ["d", MOVES.walk(1.2), solid(THINGS.bat)], ["e", MOVES.run(0.8), solid(THINGS.ball)]];
+  return <AbsoluteFill><View width={1920} height={760} mood={MOODS.day} cam={aim([0, 1.15, 6.9], [0, 0.95, 0], 18, 0.5)} t={0} focus={[0, 1, 0]} blur={0}><M g={boxG(30, 0.1, 12)} c="#c8a070" p={[0, -0.05, 0]} />{A.map(([k, rig, h], i) => <Man key={k} spec={YOU} p={[-1.75 + i * 0.88, 0, 0]} yaw={0.35} rig={rig} t={0} face={E_("happy")} name={k} holds={{ R: h }} />)}</View></AbsoluteFill>; };
+registerRoot(() => <><Composition id="Move" component={Move} durationInFrames={1} fps={30} width={1920} height={760} /><Composition id="Hold" component={Sheet} durationInFrames={1} fps={30} width={1920} height={760} defaultProps={{ from: 0 }} /></>);

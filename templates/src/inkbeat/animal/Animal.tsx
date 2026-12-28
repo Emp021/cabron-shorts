@@ -71,6 +71,8 @@ const load = (sp: string) => {
   }
   return p;
 };
+/** for code that poses an animal outside a component (a blur plan in calculateMetadata): await this first */
+export const loadAnimals = (species: string[]) => Promise.all(species.map(load));
 /** call at the composition level (outside the canvas), like useFonts: true once every species is loaded */
 export const useAnimalsReady = (species: string[]) => {
   const key = species.join(",");

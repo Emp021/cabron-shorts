@@ -18,10 +18,21 @@ comparison in front of the next format decision. Scripts live in the project's `
 - `report.py`: joins them into `REPORT.md`: a table ranked by views (Shorts under 3 days old listed apart, they are
   still climbing), likes per 1k views, comments per 10k, and what the top half shares against the bottom half.
 
+## Numbers straight from YouTube Studio (free, no copying)
+`plan/studio_numbers.py` reads the owner's own Studio table; vidIQ is not needed.
+1. Once: `channel_id`, `channel_name`, `publish_time` in `inkbeat.config.json`; add every Short with `python plan/record.py`.
+2. `python plan/studio_numbers.py due` says which Shorts have a reading due (2 days, 7 days). Nothing due = stop.
+3. `... serve` in the background (listens only on this computer), open the address `... url` prints in the browser that is signed in to the
+   channel, and run `plan/studio_numbers.js` in that page. It sends the visible table to `serve`, which refuses a wrong channel, missing
+   columns or a half-loaded page. `plan/studio_pick.js` helps to switch the channel by its name; switch back afterwards.
+4. It writes `marks.json`, `shares.json`, the snapshot and stayed files, `REPORT.md` and the short `LATEST.md`.
+It only reads. Ask the user before setting it up as a daily task, and never sign in or enter codes for them.
+
 ## When
 1. On publishing: add the Short's entry and video id to `shorts.json`.
-2. At about 48 hours and 7 days: pull a snapshot (and stayed-to-watch when the extension is connected), run
-   `features.py` then `report.py`, and add the Short's first sentence and stayed % to the hook table in script-voice.md.
+2. At about 48 hours and 7 days: `studio_numbers.py` (above), or pull a snapshot (and stayed-to-watch when the extension is connected), run
+   `features.py` then `report.py`, and log the Short's first sentence and stayed % with the `hook-writer` skill (`hooks.py add cabron <key> ...`), or,
+   without that skill, in the hook table in script-voice.md.
 3. Before planning the next Short: read `REPORT.md` and say which finding the new Short follows or tests. Change one
    thing at a time against the best performer, so the next report can tell what helped.
 

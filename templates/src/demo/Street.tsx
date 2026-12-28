@@ -63,8 +63,9 @@ export const LampPost: React.FC<{ p: V3; on?: number }> = ({ p, on = 1 }) => (
 
 export const Awning: React.FC<{ p: V3; w: number; color: string }> = ({ p, w, color }) => (
   <group position={p}>
+    {/* every second strip is 4 mm bigger on all sides: no two faces lie in one place */}
     {Array.from({ length: 7 }, (_, i) => (
-      <M key={i} g={boxG(w / 7, 0.04, 1.0)} c={i % 2 ? "#f4ead6" : color} tex="fabric" p={[-w / 2 + (i + 0.5) * (w / 7), 0, 0.45]} r={[0.35, 0, 0]} />
+      <M key={i} g={boxG(w / 7 + (i % 2 ? 0 : 0.008), 0.04 + (i % 2 ? 0 : 0.008), 1.0 + (i % 2 ? 0 : 0.008))} c={i % 2 ? "#f4ead6" : color} tex="fabric" p={[-w / 2 + (i + 0.5) * (w / 7), 0, 0.45]} r={[0.35, 0, 0]} />
     ))}
   </group>
 );

@@ -1,5 +1,10 @@
 # Production
 
+## One chat per Short
+A chat re-reads itself at every step: one that made 14 Shorts reached over 500,000 tokens a step. Give every Short its own chat with
+`plan/shorts/<key>.md` (`short.py new`), log decisions there, print results instead of logs, look at a picture once, and read
+`plan/ENGINE_GUIDE.md` (about 10,000 tokens) instead of the engine's source.
+
 ## Structure
 - **A contract file** at the root of each video's folder: canon and inputs, the toolkit and what is read-only, style
   targets, code layout and ownership, core interfaces, proof and logs, and binding decisions as they're made.

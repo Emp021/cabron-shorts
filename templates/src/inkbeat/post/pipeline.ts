@@ -653,6 +653,8 @@ export class PostPipeline {
 
     gl.setRenderTarget(prevTarget);
     gl.autoClear = prevAutoClear;
+    // plan/fast_render.mjs adds the finished picture up right here on the card, so it needs to know whose canvas this is
+    (globalThis as { __inkCanvas?: Map<HTMLCanvasElement, THREE.WebGLRenderer> }).__inkCanvas?.set(gl.domElement, gl);
   }
 }
 

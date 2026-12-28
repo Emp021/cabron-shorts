@@ -1,0 +1,5 @@
+// node plan/motion_check.mjs [clip ...]      measures every clip in src/inkbeat/mocap: sinking into the floor, sliding feet, jumps (a person 170 cm tall)
+import { buildSync } from "esbuild"; import fs from "node:fs"; import { pathToFileURL } from "node:url"; import path from "node:path";
+const want = process.argv.slice(2), names = fs.readdirSync("src/inkbeat/mocap").filter((f) => f.endsWith(".ts")).map((f) => f.slice(0, -3)).filter((n) => !want.length || want.includes(n)), out = path.resolve("out/mt/motion_check.mjs"); fs.mkdirSync("out/mt", { recursive: true });
+buildSync({ stdin: { contents: `import {check} from "./plan/motion_check"; ${names.map((n) => `import {${n.toUpperCase()}} from "./src/inkbeat/mocap/${n}";`).join("")} for (const c of [${names.map((n) => n.toUpperCase())}]) console.log(JSON.stringify(check(c)));`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: out, logLevel: "error", banner: { js: "import {createRequire} from 'module'; const require=createRequire(import.meta.url);" } });
+await import(pathToFileURL(out).href);

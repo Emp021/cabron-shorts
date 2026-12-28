@@ -30,7 +30,7 @@
   (smile, grin, open, yell, flat, frown, o, smirk), brows (neutral, raised, worried, angry, none), look, blink, flush,
   sweat.
 - **Palette:** a warm, real skin range (six tones), hair from black to snow, outfit colors as top / inner / bottom /
-  shoes / accent. Outfits: shirt, vest, jacket, sweater, apron, overalls, each with seams, stitching, pockets and
+  shoes / accent. Outfits: shirt, vest, jacket, sweater, apron, overalls, parka, each with seams, stitching, pockets and
   buttons. Hats: cap, flat cap, beanie, sun hat.
 - **Kids:** head scale 1.25–1.35, a barrel torso, arm length ~0.8, thinner limbs; the legs come out shorter by
   themselves because the head takes more of the height. **Elders:** a pear torso, a 6–12° stoop at the hips (the head
@@ -78,6 +78,33 @@ const hand = stopAt(shoulder, target, BLOCKS, 0.06);         // then reachRig({ 
 A walking adult needs `BODY_R` 0.42 m to each side because the arms swing out to 0.37 m (tiptoe: pass `r: 0.48`). `walkPath` throws when a
 stop is inside a block or no way through exists: fix the blocking of the scene, do not lower `r`.
 
+### Real recorded movement (falls, dances, sneaking, drunk or scared walks)
+Hand-made poses read as poses; a fall needs weight. `char/motion.ts` plays studio recordings of real people on our characters:
+`const slip = motionOf(BANANA)`, then `rig: slip(t - T_SLIP, { speed: 1.1 })`.
+- Shipped (`src/inkbeat/mocap/`): banana, facefall, scared, sneaky, drunk, hello, yawn, situp, startled, chicken (a dance).
+- 2,400 more: `python plan/motion.py find "slip|fall"`, `get 90_17`, `make 90_17 banana --from 1 --to 4` (CMU Motion Capture Database, free
+  for commercial use; THIRD_PARTY_NOTICES.md). Then `node plan/motion_check.mjs banana` (floor, sliding feet, jumps) and look at 8 pictures.
+- `stay: true` = on the spot; `loop: [a, b]` = a walk that goes on; `mirror`; `more: 1.2` = bigger. A `reach()` or `armR` laid over it keeps
+  a prop in the hand while the body falls. Fingers and faces are not recorded.
+- `MOVES` stay right for calm things: standing, sitting, holding, talking.
+
+### A hand that holds anything
+Never park a prop at the hand by eye. Describe the thing once (boxes, cylinders, balls, rings in metres, and from which side the RIGHT hand comes;
+the left one mirrors it): `const CUP: Held = { solids: [{ cyl: [0.042, 0.052] }], hold: { from: [1, 0, 0], thumb: [0, 1, 0] }, node: <MyCup /> }`,
+then `<Man {...w} holds={{ R: CUP }} />`. The palm moves in until it touches, every finger closes until it lies on the thing, the thumb looks for the
+place opposite, and the thing hangs on the hand, so it cannot drift out. Upright: `reach(w, "R", at, holdDirs(CUP.hold, "R"))`. Nine worked
+examples, cup to photo: `src/holdtest/things.ts`. **`R` is the hand on the +x side:** on somebody who faces the camera it is the one on the right
+of the picture. A target on the other side drags the arm through the chest.
+
+### Who says it, says it
+When the voice speaks a character's own words, that character's mouth speaks them. `plan/mouth.py` turns the finished voice and its word times into
+`src/<key>/mouth.gen.ts` (run by `short.py plan`); `const say = mouthFrom(MOUTH)`, then `face={say(t, word("where") - 0.06, word("to") + 0.35, E_("happy"))}`.
+Only in close and medium shots, never on somebody the narrator only talks about. The lip shapes follow English spelling.
+
+### Living eyes
+People glance around on their own (about 27 small jumps a minute, the same in every render). Set `look` / `lookY` when the eyes must be ON something (the
+glances then shrink) and `still: true` for a stare. Animals keep their own gaze.
+
 ## Expressions
 `face={EMOTIONS.shocked}`; `faceAt(t, [[0, "smug"], [1.2, "shocked"]])` blends lids, brows, pupils and mouth over ~0.15 s and
 hides the shape change in a blink; `talkMouth(t, words, base)` moves the mouth on quoted lines only. 37 presets from neutral
@@ -120,7 +147,7 @@ They never freeze while the camera moves:
 - deterministic blinks (one per ~3.9 s, 0.1 s long, ~18% doubles, none in a framing's first 0.6 s);
 - idle breathing, head turns toward the speaker, gestures on key words, small reactions (a wince, a sweat drop, a
   flush);
-- mouth flaps (~7.5 Hz) only on quoted character lines, not under the narrator;
+- a speaking mouth only on quoted character lines, not under the narrator ("Who says it, says it");
 - gestures no faster than ~4 rad/s (faster arm jabs raise flicker flags).
 
 ## Animals (the user judges them hardest)
@@ -135,7 +162,7 @@ Earlier wolves, bats and dogs were rejected as sloppy; the cow and Peanut the ha
   `dog.py` (a medium short-coated dog; every number is a fraction of the withers height and PARAMS change leg, body,
   chest, muzzle, head size, limb thickness, a fur ruff, coat colours, blaze/mask face, socks), `wolf.py` (dog.py's
   sculpture with wolf PARAMS: longer legs, ruff, grey coat with a dark cap, amber eyes, upright ears, low brush).
-  `dobie.py` / `dobiepup.py` (a sleek Doberman-type adult and pup from the dober Short; `_dobe.py` holds the coat, tan points, and the
+  `husky.py` (a sled dog; draw it with `animal/Husky.tsx`, which adds the tail curled over the back), `dobie.py` / `dobiepup.py` (a sleek Doberman-type adult and pup from the dober Short; `_dobe.py` holds the coat, tan points, and the
   switches for upright ears and a short tail). `mdepth`, `cwidth`, `neckUp` and `wedge` shape a deep muzzle, slim chest, proud neck and
   tapered snout on any dog; their defaults change nothing.
   New canine (fox, coyote, husky): copy wolf.py and change PARAMS. New body plan (horse, deer, cat, pig): copy dog.py

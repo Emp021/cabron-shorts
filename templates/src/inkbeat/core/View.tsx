@@ -12,9 +12,12 @@ import { makeAir } from "../post/air";
 import type { AirOpts } from "../post/air";
 import { PostFX } from "../post/PostFX";
 import type { V3 } from "../types";
+import { BlurProbe } from "./blurProbe";
 import { moodOf } from "./moods";
 import { probed, probeOn } from "./probe";
 import type { MoodPreset } from "./moods";
+import { contact } from "./contact";
+import { samePlace } from "./sameplace";
 import { checkSolid } from "./solid";
 import { shotLight } from "./shadows"; // also patches three's screen-locked PCF dither
 import type { Cam } from "./shadows";
@@ -69,6 +72,17 @@ const SolidOut: React.FC = () => {
   useFrame((s) => console.log("INKSOLID " + JSON.stringify({ frame: f.current, hits: checkSolid(s.scene, s.camera as THREE.PerspectiveCamera) })), 1);
   return null;
 };
+/** plan/same_place.mjs: surfaces that lie in the same place and will flicker */
+const FlatOut: React.FC = () => {
+  useFrame((s) => { ((globalThis as { __inkFlat?: Map<HTMLCanvasElement, unknown> }).__inkFlat ??= new Map()).set(s.gl.domElement, { same: samePlace(s.scene, s.camera as THREE.PerspectiveCamera), loose: contact(s.scene, s.camera as THREE.PerspectiveCamera) }); }, 1);
+  return null;
+};
+/** touch_check.mjs --plant: two faults on purpose, a box that hangs in the air before the lens and two plates in one place. A check that does not
+ *  find them is blind in this scene */
+const Planted: React.FC<{ cam: Cam }> = ({ cam }) => {
+  const d = new THREE.Vector3(...cam.look).sub(new THREE.Vector3(...cam.pos)).normalize(), p = new THREE.Vector3(...cam.pos).addScaledVector(d, 0.45), q = p.clone().add(new THREE.Vector3(0, 0.12, 0));
+  return <><mesh position={p}><boxGeometry args={[0.06, 0.06, 0.06]} /><meshStandardMaterial color="#ff0000" /></mesh>{["#00ff00", "#0000ff"].map((c, i) => <mesh key={c} position={q}><boxGeometry args={[0.08 + 0.02 * i, 0.05, 0.02]} /><meshStandardMaterial color={c} /></mesh>)}</>;
+};
 /** plan/solid_check.mjs again, for its pictures: a ring around each place it reports */
 const Rings: React.FC<{ cam: Cam; width: number; height: number; at: V3[] }> = ({ cam, width, height, at }) => {
   const c = new THREE.PerspectiveCamera(cam.fov, width / height, 0.02, 600);
@@ -121,7 +135,7 @@ export const View: React.FC<ViewProps> = ({ mood: m, cam, t, focus, blur = 1.4, 
     grade: { ...P.grade, exposure: P.grade.exposure + exposure },
     air: air?.fog || air?.mist?.length ? A.hook : undefined,
   };
-  const ask = getInputProps() as { inkSolid?: boolean; inkRings?: V3[] };
+  const ask = getInputProps() as { inkSolid?: boolean; inkBlur?: boolean; inkFlat?: boolean; inkPlant?: boolean; inkRings?: V3[] };
   const canvas = (
     <ThreeCanvas width={width} height={height} shadows flat style={{ position: "absolute", inset: 0, ...style }}>
       <CamSet cam={cam} far={600} />
@@ -130,7 +144,8 @@ export const View: React.FC<ViewProps> = ({ mood: m, cam, t, focus, blur = 1.4, 
       <CamFill cam={cam} color={mood.camFill.color} intensity={mood.camFill.intensity} />
       {sky ? <LookSky look={L.look} t={t} cloudSeed={3} /> : null}
       {children}
-      {ask.inkSolid ? <SolidOut /> : <PostFX settings={post} />}
+      {ask.inkPlant ? <Planted cam={cam} /> : null}
+      {ask.inkSolid ? <SolidOut /> : ask.inkFlat ? <FlatOut /> : ask.inkBlur ? <BlurProbe width={width} height={height} /> : <PostFX settings={post} />}
       <ProbeOut cam={cam} width={width} height={height} />
     </ThreeCanvas>
   );

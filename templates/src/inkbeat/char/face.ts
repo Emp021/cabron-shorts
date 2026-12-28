@@ -30,6 +30,8 @@ export type FaceSpec = {
   mouthS?: [number, number];
   /** moves the mouth sideways, -1..1 */
   mouthX?: number;
+  /** mouth "talk": open 0..1.35, round -1..wide 1, teeth 0..1, corners -1..1 */
+  talk?: [number, number, number, number];
   sweat?: boolean; // a drop on the temple
   /** 0..1 tears: welling (0.3), one running (0.6), streams (1) */
   tears?: number;
@@ -446,7 +448,18 @@ const lowerLip = (ctx: Ctx, skin: string, y: number, w = 0.075) => {
   taper(ctx, [-w, y], [0, y + 0.03], [w, y], 0.03, 0.008, shade(skin, 0.74, [1.04, 0.9, 0.9]));
 };
 
-const drawMouth = (ctx: Ctx, m: Mouth, skin: string) => {
+/** one spoken shape between closed lips, a wide ee, a round oo and an open ah; every number glides, so the lips never jump */
+const drawTalk = (ctx: Ctx, [open, wide, tth, up]: [number, number, number, number], skin: string) => {
+  const r = Math.max(0, -wide), w = (wide >= 0 ? 0.135 + 0.055 * wide : 0.135 - 0.078 * r) * (1 + 0.1 * Math.max(0, up)), c = -0.045 * up * (1 - 0.6 * r), top = MY - 0.012 - 0.045 * open - 0.02 * r * open, bot = MY + 0.02 + 0.21 * open;
+  if (open < 0.05) { taper(ctx, [-w, MY + c], [0, MY + 0.012 + 0.05 * up], [w, MY + c], 0.042, 0.018); lowerLip(ctx, skin, MY + 0.075, w * 0.5); return; }
+  const k = 0.35 + 0.5 * r; // how round the corners are
+  mouthPath(ctx, (q) => { if (r > 0.42) { q.ellipse(X(0), Y((top + bot) / 2), w * PX, Math.max(0.016, (bot - top) / 2) * PX, 0, 0, Math.PI * 2); return; } q.moveTo(X(-w), Y(MY + c)); q.bezierCurveTo(X(-w * (1 - 0.1 * k)), Y(top - 0.02 * k), X(-w * 0.45), Y(top), X(0), Y(top + 0.008 * (1 - r))); q.bezierCurveTo(X(w * 0.45), Y(top), X(w * (1 - 0.1 * k)), Y(top - 0.02 * k), X(w), Y(MY + c)); q.bezierCurveTo(X(w * (0.98 + 0.04 * k)), Y(MY + (bot - MY) * (0.62 + 0.25 * k)), X(w * 0.55), Y(bot), X(0), Y(bot)); q.bezierCurveTo(X(-w * 0.55), Y(bot), X(-w * (0.98 + 0.04 * k)), Y(MY + (bot - MY) * (0.62 + 0.25 * k)), X(-w), Y(MY + c)); },
+    (q) => { if (open > 0.3) tongue(q, 0, bot + 0.012, w * 0.62, 0.028 + 0.055 * open); const h = 0.03 + 0.045 * Math.max(tth, 0.5 * (1 - r)); if (r < 0.42 || tth > 0.6) teeth(q, -w, w, top + 0.004, Math.min(h, (bot - top) * (0.42 + 0.25 * tth))); if (tth > 0.7 && open < 0.3) { q.fillStyle = FACE_COLORS.teeth; q.fillRect(X(-w), Y(bot - 0.03), 2 * w * PX, 0.05 * PX); } }, 0.03);
+  lowerLip(ctx, skin, bot + 0.045, w * 0.5);
+};
+
+const drawMouth = (ctx: Ctx, m: Mouth, skin: string, talk?: [number, number, number, number]) => {
+  if (m === "talk") return drawTalk(ctx, talk ?? [0, 0, 0, 0], skin);
   switch (m) {
     case "smile":
       taper(ctx, [-0.17, MY - 0.045], [0, MY + 0.1], [0.17, MY - 0.045], 0.044, 0.018);
@@ -735,7 +748,7 @@ const drawMustache = (ctx: Ctx, color: string) => {
 
 /** a short jaw beard: everything below a wavy edge, so the head's own ink hull is the beard's lower outline */
 const BEARD_EDGE: P[] = [
-  [-1.05, 0.22],
+  [-1.05, 0.45],
   [-0.9, 0.48],
   [-0.62, 0.62],
   [-0.32, 0.72],
@@ -773,6 +786,11 @@ const drawBeard = (ctx: Ctx, col: string) => {
   ctx.globalAlpha = 1;
   for (let i = -3; i <= 3; i++) taper(ctx, [i * 0.15, 0.86], [i * 0.17, 0.95], [i * 0.16, 1.05], 0.022, 0.008, shade(col, i % 2 ? 0.8 : 1.12));
   ctx.restore();
+  // the ink edge stops before the side of the head: there the flat projection smears it into a black patch under the ear
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(X(-0.86), Y(-1), X(0.86) - X(-0.86), Y(1.7) - Y(-1));
+  ctx.clip();
   ctx.beginPath();
   edge();
   ctx.strokeStyle = INK;
@@ -780,6 +798,7 @@ const drawBeard = (ctx: Ctx, col: string) => {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.stroke();
+  ctx.restore();
 };
 
 /** a sweat drop on the temple: light blue, ink outline, a glint */
@@ -898,7 +917,7 @@ const drawSplat = (ctx: Ctx, k: number, col: string) => {
 const step = (x: number, n: number) => Math.round(x * n) / n;
 const quant = (f: FaceSpec) => ({
   look: step(f.look ?? 0, 10), lookY: step(f.lookY ?? 0, 10), lids: step(f.lids ?? 0, 8), pupil: step(f.pupil ?? 1, 10), browUp: step(f.browUp ?? 0, 8),
-  mw: step(f.mouthS?.[0] ?? 1, 12), mh: step(f.mouthS?.[1] ?? 1, 12), mx: step(f.mouthX ?? 0, 8), tears: step(f.tears ?? 0, 20), bags: step(f.bags ?? 0, 4), gloom: step(f.gloom ?? 0, 6), splat: step(f.splat ?? 0, 8),
+  mw: step(f.mouthS?.[0] ?? 1, 12), mh: step(f.mouthS?.[1] ?? 1, 12), mx: step(f.mouthX ?? 0, 8), t0: step(f.talk?.[0] ?? 0, 14), t1: step(f.talk?.[1] ?? 0, 6), t2: step(f.talk?.[2] ?? 0, 4), t3: step(f.talk?.[3] ?? 0, 4), tears: step(f.tears ?? 0, 20), bags: step(f.bags ?? 0, 4), gloom: step(f.gloom ?? 0, 6), splat: step(f.splat ?? 0, 8),
 });
 const cache = new Map<string, THREE.CanvasTexture>();
 export const faceKey = (f: FaceSpec) => {
@@ -965,7 +984,7 @@ export const faceTexture = (f: FaceSpec) => {
   ctx.translate(X(q.mx * 0.09), Y(MOUTH_Y));
   ctx.scale(q.mw, q.mh);
   ctx.translate(-X(0), -Y(MOUTH_Y));
-  drawMouth(ctx, f.mouth ?? "flat", f.skin);
+  drawMouth(ctx, f.mouth ?? "flat", f.skin, f.talk && [quant(f).t0, quant(f).t1, quant(f).t2, quant(f).t3]);
   ctx.restore();
   if (f.mustache) drawMustache(ctx, f.mustache);
   if (q.splat > 0) drawSplat(ctx, q.splat, f.splatColor ?? "#7a5634");

@@ -11,6 +11,7 @@ import { armChain, torsoRadiusAt } from "./skeleton";
 import type { ArmPose, Layout } from "./skeleton";
 
 export type Vec = [number, number, number];
+import type { RawPose } from "./motion";
 export type HandShape = "relaxed" | "open" | "flat" | "fist" | "point" | "grip" | "thumb" | "pinch";
 export type Touch = "hip" | "thigh" | "knee" | "belly" | "chest" | "chin" | "mouth" | "cheek" | "brow" | "crown" | "nape" | "neck" | "elbow" | "back";
 export type ArmRig = {
@@ -62,6 +63,9 @@ export type Rig = {
   armR?: ArmRig;
   legL?: LegRig;
   legR?: LegRig;
+  /** a pose from a recording (char/motion.ts): it sets hips, spine, head, arms and feet. armL / armR given beside it win, so a hand can hold a prop */
+  raw?: RawPose;
+  rawMore?: number;
 };
 /** two rigs and how far between them; u may overshoot past 0..1 (anticipation, settle) */
 export type RigBlend = { from: Rig | RigBlend; to: Rig | RigBlend; u: number; /** per-part progress (overlapping action); missing parts use u */ us?: PartU };
@@ -78,7 +82,7 @@ const euler = (pitch = 0, yaw = 0, roll = 0): Q => new THREE.Quaternion().setFro
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 
 /** everything stage 1 decides; stage 2 (solve) only does the limbs. Blending happens here. */
-type HandT = { rel: P3; fingers: P3 | null; palm: P3 | null; pole: P3 | null; shape: HandShape; fk: { E: P3; H: P3 } | null };
+type HandT = { rel: P3; fingers: P3 | null; palm: P3 | null; pole: P3 | null; shape: HandShape; fk: { E: P3; H: P3 } | null; /** a recorded arm goes round the body more gently, so it never snaps */ calm?: number };
 type FootT = { ankle: P3; q: Q; knee: P3 };
 type Targets = {
   root: { q: Q; p: P3; feet: number };
@@ -87,13 +91,14 @@ type Targets = {
   qPel: Q;
   qSpine: Q;
   shrug: [number, number];
-  head: { nod: number; yaw: number; tilt: number; level: number; faceYaw: number };
+  head: { nod: number; yaw: number; tilt: number; level: number; faceYaw: number; lift?: number; /** the part of a recorded turn and tilt that the neck makes */ turn?: number; lean?: number };
   hands: [HandT, HandT];
   feet: [FootT, FootT];
 };
 
 export type Limb = { a: P3; b: P3; c: P3; axis: P3 };
-export type HandS = { p: P3; wrist: P3; q: Q; shape: HandShape };
+/** to: the place the hand was sent to; miss: how far (body heights) it stays short of it */
+export type HandS = { p: P3; wrist: P3; q: Q; shape: HandShape; miss?: number; to?: P3 };
 export type FootS = { ankle: P3; q: Q };
 /** the solved skeleton in the character frame (h = 1, before the character's yaw and height) */
 export type Skeleton = {
@@ -135,6 +140,8 @@ const headFrames = (T: Targets, sp: ReturnType<typeof makeSpine>, l: Layout) => 
   const qC = top.q;
   const upright = new THREE.Quaternion().setFromAxisAngle(v(0, 1, 0), T.head.faceYaw);
   const q = qC.clone().slerp(upright, T.head.level);
+  // a recorded nod turns at the neck, not inside the skull: the chin stays over the collar
+  if (T.head.lift || T.head.turn || T.head.lean) q.multiply(euler((T.head.lift ?? 0) * 0.75, T.head.turn, T.head.lean));
   // a head turned far from the chest line needs neck: move it out along the chest so its back clears the shoulders
   const off = qC.angleTo(q);
   const headP = top.p.clone().add(v(0, l.chinY - l.torsoTop + 0.05 * Math.min(1.4, off), 0).applyQuaternion(qC));
@@ -242,7 +249,7 @@ const depthIn = (p: P3, r: number, sp: ReturnType<typeof makeSpine>, l: Layout, 
 };
 /** an arm that goes AROUND the body: the elbow swivels about the shoulder-hand line toward the clearest side, blended
  *  over all angles so a moving arm never jumps from one solution to another */
-const clearArm = (S: P3, target: P3, l1: number, l2: number, pole: P3, r: number, inside: (p: P3, r: number) => number): Limb => {
+const clearArm = (S: P3, target: P3, l1: number, l2: number, pole: P3, r: number, inside: (p: P3, r: number) => number, calm = 1): Limb => {
   const base = twoBone(S, target, l1, l2, pole);
   const cost0 = (m: Limb) => {
     let c = 0;
@@ -250,13 +257,13 @@ const clearArm = (S: P3, target: P3, l1: number, l2: number, pole: P3, r: number
     for (const u of [0.25, 0.5, 0.75]) c += Math.max(0, inside(m.b.clone().lerp(m.c, u), r * 0.9));
     return c;
   };
-  if (cost0(base) < 0.002) return base;
+  if (calm === 1 && cost0(base) < 0.002) return base;
   const dir = base.c.clone().sub(S).normalize();
   let sw = 0;
   let sa = 0;
   for (let a = -150; a <= 150; a += 15) {
     const m = twoBone(S, target, l1, l2, pole.clone().applyAxisAngle(dir, a * D2R));
-    const w = Math.exp(-(cost0(m) / 0.01 + Math.abs(a) / 60));
+    const w = Math.exp(-(cost0(m) / (0.01 * calm) + Math.abs(a) / 60));
     sw += w;
     sa += a * w;
   }
@@ -311,11 +318,15 @@ const targetsOf = (rig: Rig | RigBlend, pose: RigPose, l: Layout): Targets => {
   const L = legLen(l);
   const A = armLen(l);
   const pp = rig.pelvis?.p ?? [0, 0, 0];
-  const hips = v(pp[0] * L, l.hipY + pp[1] * L, pp[2] * L);
-  const qPel = euler(rig.pelvis?.pitch, rig.pelvis?.yaw, rig.pelvis?.roll);
-  const qSpine = euler((rig.spine?.pitch ?? 0) + l.b.stoop, rig.spine?.twist, rig.spine?.side);
+  const raw = rig.raw;
+  const more = rig.rawMore ?? 1;
+  const hips = raw ? v(raw.h[0] * L, ANKLE_Y + raw.h[1] * L, raw.h[2] * L) : v(pp[0] * L, l.hipY + pp[1] * L, pp[2] * L);
+  const qPel = raw ? new THREE.Quaternion(...raw.qP) : euler(rig.pelvis?.pitch, rig.pelvis?.yaw, rig.pelvis?.roll);
+  const qSpine = raw ? powQ(new THREE.Quaternion(...raw.qS), more) : euler((rig.spine?.pitch ?? 0) + l.b.stoop, rig.spine?.twist, rig.spine?.side);
   const shrug: [number, number] = Array.isArray(rig.shrug) ? rig.shrug : [rig.shrug ?? 0, rig.shrug ?? 0];
-  const feet: [FootT, FootT] = [footTarget(rig.legL, -1, l), footTarget(rig.legR, 1, l)];
+  const feet: [FootT, FootT] = raw
+    ? ([-1, 1].map((s, i) => { const f = raw.feet[i], a = v(s * (TORSO_R * l.b.torsoWidth * FOOT_X - raw.w * L), 0, 0).applyQuaternion(euler(0, f.yaw, 0)).add(v(f.a[0] * L, ANKLE_Y + Math.max(f.a[1], 0) * L, f.a[2] * L)); return { ankle: a, q: euler(Math.max(-40, Math.min(70, f.pitch)), f.yaw, 0), knee: v(...f.knee) }; }) as [FootT, FootT])
+    : [footTarget(rig.legL, -1, l), footTarget(rig.legR, 1, l)];
   const T: Targets = {
     root: { q: euler(rig.root?.pitch, rig.root?.yaw, rig.root?.roll), p: v(...(rig.root?.p ?? [0, 0, 0])), feet: rig.root?.pivot === "feet" ? 1 : 0 },
     squash: rig.squash ?? 1,
@@ -324,23 +335,63 @@ const targetsOf = (rig: Rig | RigBlend, pose: RigPose, l: Layout): Targets => {
     qSpine,
     shrug,
     head: {
-      nod: (rig.head?.nod ?? 0) + (pose.headNod ?? 0),
-      yaw: (rig.head?.yaw ?? 0) + (pose.headYaw ?? 0),
-      tilt: (rig.head?.tilt ?? 0) + (pose.headTilt ?? 0),
-      level: rig.head?.level ?? 0.8,
+      lift: raw ? raw.head[0] : 0,
+      turn: raw ? raw.head[1] * 0.6 : 0,
+      lean: raw ? raw.head[2] * 0.75 : 0,
+      nod: (raw?.head[0] ?? 0) * 0.25 + (rig.head?.nod ?? 0) + (pose.headNod ?? 0),
+      yaw: (raw?.head[1] ?? 0) * 0.4 + (rig.head?.yaw ?? 0) + (pose.headYaw ?? 0),
+      tilt: (raw?.head[2] ?? 0) * 0.25 + (rig.head?.tilt ?? 0) + (pose.headTilt ?? 0),
+      level: raw ? 0 : rig.head?.level ?? 0.8,
       faceYaw: ((rig.pelvis?.yaw ?? 0) + (rig.spine?.twist ?? 0) * 0.8) * D2R,
     },
     hands: [] as unknown as [HandT, HandT],
     feet,
   };
   settleKnees(rig, T, l);
-  const sp = makeSpine(hips, qPel, qSpine, l);
-  const hf = headFrames(T, sp, l);
+  let sp = makeSpine(hips, qPel, qSpine, l);
+  let hf = headFrames(T, sp, l);
+  if (raw) {
+    // our belly and head are rounder than the actor's: a lying body rests ON the floor
+    const up = v(0, 1, 0);
+    const deep = () => {
+      let y = 0;
+      for (const s of sp.slice(1)) {
+        const r = torsoRadiusAt(l.torsoY0 + s.t * l.torsoH, l);
+        y = Math.max(y, Math.hypot(v(1, 0, 0).applyQuaternion(s.q).dot(up) * r, v(0, 0, 1).applyQuaternion(s.q).dot(up) * r * TORSO_DEPTH * l.b.torsoDepth) - s.p.y);
+      }
+      const hq = hf.headQ.clone().multiply(euler(T.head.nod, T.head.yaw, T.head.tilt));
+      const R = HEAD_HW * l.b.headScale;
+      return { body: y, head: R - hf.headP.y - v(0, HEAD_BOT * R, 0).applyQuaternion(hq).y };
+    };
+    const soft = (x: number) => (x < -0.02 ? 0 : x > 0.02 ? x : ((x + 0.02) * (x + 0.02)) / 0.08);
+    const d = deep();
+    // the neck gives way first, up to 35 degrees, then the whole body comes up
+    hips.y += soft(d.body);
+    const h = soft(d.head - soft(d.body));
+    if (h > 0) {
+      const face = v(0, 0, 1).applyQuaternion(hf.headQ).y;
+      T.head.lift = (T.head.lift ?? 0) + (face < 0 ? -1 : 1) * Math.min(35, (h / (HEAD_BOT * HEAD_HW * l.b.headScale)) * 57);
+    }
+    sp = makeSpine(hips, qPel, qSpine, l);
+    hf = headFrames(T, sp, l);
+    const rest = deep().head;
+    if (rest > 0) {
+      hips.y += rest;
+      sp = makeSpine(hips, qPel, qSpine, l);
+      hf = headFrames(T, sp, l);
+    }
+  }
   const qC = hf.qC;
   const hand = (side: "L" | "R"): HandT => {
     const s = side === "L" ? -1 : 1;
     const S = shoulderOf(sp, l, s, shrug[side === "L" ? 0 : 1]);
     const a = side === "L" ? rig.armL : rig.armR;
+    if (!a && raw) {
+      const x = raw.hands[side === "L" ? 0 : 1];
+      const rel = v(...x.rel).multiplyScalar(A * Math.min(1.12, more));
+      rel.y = Math.max(rel.y, HAND_R * l.b.hand * HAND_SHAPE.t * 1.4 - S.y);
+      return { rel, fingers: null, palm: null, pole: v(...x.pole), shape: "relaxed", fk: null, calm: 2 };
+    }
     if (!a) {
       const ang = side === "L" ? pose.armL : pose.armR;
       if (ang) {
@@ -406,13 +457,13 @@ const mixTargets = (a: Targets, b: Targets, u: number, us: PartU = { chest: u, h
   qPel: mixQ(a.qPel, b.qPel, u),
   qSpine: mixQ(a.qSpine, b.qSpine, us.chest),
   shrug: [lerp(a.shrug[0], b.shrug[0], us.chest), lerp(a.shrug[1], b.shrug[1], us.chest)],
-  head: { nod: lerp(a.head.nod, b.head.nod, us.head), yaw: lerp(a.head.yaw, b.head.yaw, us.head), tilt: lerp(a.head.tilt, b.head.tilt, us.head), level: Math.min(1, Math.max(0, lerp(a.head.level, b.head.level, us.head))), faceYaw: lerp(a.head.faceYaw, b.head.faceYaw, us.head) },
+  head: { nod: lerp(a.head.nod, b.head.nod, us.head), yaw: lerp(a.head.yaw, b.head.yaw, us.head), tilt: lerp(a.head.tilt, b.head.tilt, us.head), level: Math.min(1, Math.max(0, lerp(a.head.level, b.head.level, us.head))), lift: lerp(a.head.lift ?? 0, b.head.lift ?? 0, us.head), turn: lerp(a.head.turn ?? 0, b.head.turn ?? 0, us.head), lean: lerp(a.head.lean ?? 0, b.head.lean ?? 0, us.head), faceYaw: lerp(a.head.faceYaw, b.head.faceYaw, us.head) },
   hands: [0, 1].map((i) => {
     const x = a.hands[i];
     const y = b.hands[i];
     const ua = us.arms[i];
     const uh = us.hands[i];
-    return { rel: slerpV(x.rel, y.rel, ua), fingers: mixDir(x.fingers, y.fingers, uh), palm: mixDir(x.palm, y.palm, uh), pole: mixDir(x.pole, y.pole, ua), shape: uh < 0.5 ? x.shape : y.shape, fk: null };
+    return { rel: slerpV(x.rel, y.rel, ua), fingers: mixDir(x.fingers, y.fingers, uh), palm: mixDir(x.palm, y.palm, uh), pole: mixDir(x.pole, y.pole, ua), shape: uh < 0.5 ? x.shape : y.shape, fk: null, calm: lerp(x.calm ?? 1, y.calm ?? 1, ua) };
   }) as [HandT, HandT],
   feet: [0, 1].map((i) => ({ ankle: a.feet[i].ankle.clone().lerp(b.feet[i].ankle, u), q: mixQ(a.feet[i].q, b.feet[i].q, u), knee: a.feet[i].knee.clone().lerp(b.feet[i].knee, u).normalize() })) as [FootT, FootT],
 });
@@ -472,7 +523,7 @@ const solve = (T: Targets, l: Layout): Skeleton => {
     const want = h.fingers ? h.rel.clone().addScaledVector(h.fingers, -wristBack).length() / ((l.upper + foreL) * 0.985) : h.rel.length() / ((l.upper + l.fore) * 0.985);
     const st = Math.min(1.25, Math.max(1, want));
     const inside = (p: P3, r: number) => depthIn(p, r, sp, l, headBall);
-    const twoBoneA = (tg: P3, l2: number) => clearArm(S, tg, l.upper * st, l2 * st, pole, ARM_R[0] * l.b.limb * 0.8, inside);
+    const twoBoneA = (tg: P3, l2: number) => clearArm(S, tg, l.upper * st, l2 * st, pole, ARM_R[0] * l.b.limb * 0.8, inside, h.calm);
     let wrist = h.fingers ? H.clone().addScaledVector(h.fingers, -wristBack) : H;
     let limb = h.fingers ? twoBoneA(wrist, foreL) : twoBoneA(H, l.fore);
     if (!h.fingers) {
@@ -482,6 +533,8 @@ const solve = (T: Targets, l: Layout): Skeleton => {
     } else wrist = limb.c;
     const y = h.fingers ?? limb.c.clone().sub(limb.b).normalize();
     hands[i] = { p: wrist.clone().addScaledVector(y, wristBack), wrist, q: handQuat(limb.b, wrist, h.fingers, h.palm, s, qC), shape: h.shape };
+    hands[i].miss = hands[i].p.distanceTo(H);
+    hands[i].to = H.clone();
     arms[i] = limb;
   });
   const sk: Skeleton = {

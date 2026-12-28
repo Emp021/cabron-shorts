@@ -1,0 +1,29 @@
+import React from "react";
+import { AbsoluteFill, Composition, registerRoot, useCurrentFrame } from "remotion";
+import { E_, Man } from "../batch/engine";
+import { Character3D } from "../inkbeat/char/Character3D"; import { MOVES } from "../inkbeat/char/moves";
+import { motionOf } from "../inkbeat/char/motion";
+import { useFonts } from "../inkbeat/core/frame";
+import { M, boxG } from "../inkbeat/core/kit";
+import { aim } from "../inkbeat/core/rig";
+import { View } from "../inkbeat/core/View";
+import { YOU } from "../first/cast";
+import { MOODS } from "../inkbeat/core/moods";
+import { BANANA } from "../inkbeat/mocap/banana"; import { FACEFALL } from "../inkbeat/mocap/facefall"; import { SCARED } from "../inkbeat/mocap/scared"; import { SNEAKY } from "../inkbeat/mocap/sneaky"; import { DRUNK } from "../inkbeat/mocap/drunk"; import { HELLO } from "../inkbeat/mocap/hello"; import { YAWN } from "../inkbeat/mocap/yawn"; import { SITUP } from "../inkbeat/mocap/situp"; import { STARTLED } from "../inkbeat/mocap/startled"; import { CHICKEN } from "../inkbeat/mocap/chicken";
+const C: Record<string, any> = { banana: BANANA, facefall: FACEFALL, scared: SCARED, sneaky: SNEAKY, drunk: DRUNK, hello: HELLO, yawn: YAWN, situp: SITUP, startled: STARTLED, chicken: CHICKEN };
+const Strip: React.FC<{ name: string; a?: number; b?: number; yaw?: number }> = ({ name, a = 0, b, yaw = 0.5 }) => { if (!useFonts()) return null; const m = motionOf(C[name]), e = b ?? m.len; return <AbsoluteFill><View width={1920} height={640} mood={MOODS.day} cam={aim([0, 1.1, 9.5], [0, 0.85, 0], 17, 0.5)} t={0} focus={[0, 1, 0]} blur={0}><M g={boxG(30, 0.1, 12)} c="#c8a070" p={[0, -0.05, 0]} />{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const t = a + ((e - a) * i) / 7; return <Man key={i} spec={YOU} p={[-3.5 + i, 0, 0]} yaw={yaw} rig={m(t, { stay: true })} t={t} face={E_("surprised")} name={"m" + i} />; })}</View></AbsoluteFill>; };
+const Live: React.FC<{ name: string; from?: number; yaw?: number; x?: number; stay?: boolean }> = ({ name, from = 0, yaw = 0.6, x = 0, stay = false }) => { const t = useCurrentFrame() / 30; if (!useFonts()) return null; const m = motionOf(C[name]); return <AbsoluteFill><View mood={MOODS.day} cam={aim([0, 1.3, 6.4], [0, 0.85, 0], 32, 0.5)} t={t} focus={[0, 1, 0]} blur={0}><M g={boxG(30, 0.1, 12)} c="#c8a070" p={[0, -0.05, 0]} /><Man spec={YOU} p={[x, 0, 0]} yaw={yaw} rig={m(t + from, { stay })} t={t} face={E_("surprised")} name="you" /></View></AbsoluteFill>; };
+const lab = (s: string, x: string, y = 300): React.ReactNode => <div style={{ position: "absolute", left: x, top: y, width: 520, textAlign: "center", fontFamily: "Arial", fontWeight: 700, fontSize: 44, color: "#1b2340", whiteSpace: "pre-line" }}>{s}</div>;
+const Demo: React.FC = () => { const t = useCurrentFrame() / 30; if (!useFonts()) return null; const seg = t < 4 ? 0 : t < 8.5 ? 1 : 2, u = t - [0, 4, 8.5][seg], banana = motionOf(BANANA), sneak = motionOf(SNEAKY), chick = motionOf(CHICKEN);
+  const old = u < 1.9 ? MOVES.stand() : MOVES.trip(Math.min(1, (u - 1.9) / 1.3)), phone = { ...sneak(u + 1, {}), armR: { p: [0.05, -0.12, 0.62], in: "chest", shape: "grip", fingers: [0, 0.8, 0.5] } } as any;
+  const L = 0.5 * 1.5, q = (x: number) => sneak(x + 1, {}).raw!.h, h = q(u), hx = [0, 1, 2, 3, 4].reduce((s, k) => s + q(Math.max(0, u - 0.3 + k * 0.15))[0], 0) / 5 * L, hz = h[2] * L;
+  const cam = seg === 0 ? aim([0, 1.5, 8.6], [0, 0.75, 0], 32, 0.5) : seg === 1 ? aim([hx, 1.4, hz + 6.6], [hx, 0.85, hz], 32, 0.5) : aim([0, 1.3, 5.6], [0, 0.8, 0], 32, 0.5);
+  return <AbsoluteFill><View key={seg} mood={MOODS.day} cam={cam} t={t} focus={[0, 1, 0]} blur={0}><M g={boxG(30, 0.1, 12)} c="#c8a070" p={[0, -0.05, 0]} />
+    {seg === 0 && <><Man spec={YOU} p={[-0.85, 0, 0.35]} yaw={0.9} rig={old} t={t} face={E_(u > 1.9 ? "surprised" : "happy")} name="old" /><Man spec={YOU} p={[0.72, 0, -0.75]} yaw={0.9} rig={banana(u + 1, { stay: true })} t={t} face={E_(u > 2 ? "surprised" : "happy")} name="new" /></>}
+    {seg === 1 && [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6].map((x) => <M key={x} g={boxG(0.08, 0.5, 0.08)} c="#ffffff" p={[x, 0.25, -1.6]} />)}
+    {seg === 1 && <Character3D {...YOU} name="sneak" position={[0, 0, 0]} yaw={0} t={t} pose={{ rig: phone }} hold="phone" face={E_("nervous")} />}
+    {seg === 2 && <Man spec={YOU} p={[0, 0, 0]} yaw={0.15} rig={chick(u + 0.6)} t={t} face={E_("happy")} name="dance" />}
+  </View>{seg === 0 ? <>{lab("before\n(made by hand)", "10px")}{lab("now\n(real movement)", "550px")}</> : lab(seg === 1 ? "real sneaking,\nphone stays in the hand" : "real dance", "280px")}</AbsoluteFill>; };
+const EyesDemo: React.FC = () => { const t = useCurrentFrame() / 30; if (!useFonts()) return null; const S = [["open", {}], ["nervous", E_("nervous", { look: 0 })], ["looking right at something", { look: 0.8 }]][Math.min(2, Math.floor(t / 4))] as [string, any];
+  return <AbsoluteFill><View mood={MOODS.day} cam={aim([0, 1.42, 4.2], [0, 1.38, 0], 30, 0.5)} t={t} focus={[0, 1.4, 0]} blur={0}><M g={boxG(30, 0.1, 12)} c="#c8a070" p={[0, -0.05, 0]} />{[0, 1].map((i) => <Man key={i} spec={YOU} p={[i ? 0.27 : -0.27, 0, 0]} yaw={i ? -0.08 : 0.08} rig={MOVES.stand()} t={t} face={{ ...S[1], still: !i }} name="eyes" />)}</View>{lab("before", "10px", 420)}{lab("now", "550px", 420)}{lab(S[0], "280px", 1500)}</AbsoluteFill>; };
+registerRoot(() => <><Composition id="Strip" component={Strip} durationInFrames={1} fps={30} width={1920} height={640} defaultProps={{ name: "banana" }} /><Composition id="Live" component={Live} durationInFrames={150} fps={30} width={1080} height={1920} defaultProps={{ name: "banana" }} /><Composition id="Demo" component={Demo} durationInFrames={420} fps={30} width={1080} height={1920} /><Composition id="Eyes" component={EyesDemo} durationInFrames={360} fps={30} width={1080} height={1920} /></>);

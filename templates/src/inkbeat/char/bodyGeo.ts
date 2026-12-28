@@ -148,6 +148,10 @@ const at = (sk: Skeleton, t: number) => {
 };
 const bendOne = (g: THREE.BufferGeometry, sk: Skeleton, H: number) => {
   const c = g.clone();
+  // clone() also copies the base's bounds (set once any upright character has been drawn): they sit at the base's own origin, so
+  // three culled the bent torso in close-ups and the clothes vanished for whole seconds. Let three measure the bent shape
+  c.boundingSphere = null;
+  c.boundingBox = null;
   const p = c.attributes.position as THREE.BufferAttribute;
   const n = c.attributes.normal as THREE.BufferAttribute;
   const a = new V();
@@ -182,7 +186,7 @@ export const bentTorso = (base: THREE.BufferGeometry, sk: Skeleton, torsoHeight:
 // ------------------------------------------------------------------ hands
 type Finger = { x: number; len: number; r: number };
 const FINGERS: Finger[] = [{ x: 0.52, len: 1.12, r: 0.3 }, { x: 0, len: 1.24, r: 0.31 }, { x: -0.5, len: 1.02, r: 0.285 }];
-type ShapeDef = { curl: [number, number, number][]; spread: number; thumb: { out: number; fwd: number; curl: number } };
+export type ShapeDef = { curl: [number, number, number][]; spread: number; thumb: { out: number; fwd: number; curl: number } };
 /** curls per finger [knuckle, middle, tip] in degrees; index first. thumb: out = away from the palm's edge, fwd = across it */
 const SHAPES: Record<HandShape, ShapeDef> = {
   relaxed: { curl: [[14, 24, 14], [20, 30, 18], [27, 36, 20]], spread: 4, thumb: { out: 34, fwd: 28, curl: 18 } },
@@ -196,13 +200,42 @@ const SHAPES: Record<HandShape, ShapeDef> = {
 };
 const D = Math.PI / 180;
 const handCache = new Map<string, THREE.BufferGeometry>();
+/** the middle line of finger i (index, middle, ring) and of the thumb, 13 and 10 points in hand units; the hand is built on them and hold.ts closes them round a thing */
+export const fingerPts = (i: number, curl: [number, number, number], spread: number): [number, number, number][] => {
+  const f = FINGERS[i], q = new THREE.Quaternion().setFromAxisAngle(new V(0, 0, 1), -Math.sign(f.x) * spread * D), dir = new V(), at = new V(f.x * 0.98, 0.02, 0), out: [number, number, number][] = [[at.x, at.y, at.z]];
+  let ang = 0;
+  [0.44, 0.32, 0.24].forEach((sg, j) => {
+    const a0 = ang;
+    ang += curl[j] * D;
+    for (let m = 1; m <= 4; m++) {
+      const a = a0 + (ang - a0) * Math.min(1, m / 2.5);
+      dir.set(0, Math.cos(a), Math.sin(a)).applyQuaternion(q);
+      at.addScaledVector(dir, (f.len * sg) / 4);
+      out.push([at.x, at.y, at.z]);
+    }
+  });
+  return out;
+};
+export const thumbPts = (T: ShapeDef["thumb"]): [number, number, number][] => {
+  const at = new V(HAND_SHAPE.w * 0.5, -HAND_SHAPE.l * 0.62, 0.1), base = new V(Math.sin(T.out * D), Math.cos(T.out * D), 0), out: [number, number, number][] = [[at.x, at.y, at.z]];
+  for (let m = 0; m < 9; m++) {
+    const f = (T.fwd + T.curl * smooth(m / 8)) * D;
+    at.addScaledVector(base.clone().multiplyScalar(Math.cos(f)).add(new V(-0.35 * Math.sin(f), 0.3 * Math.sin(f), Math.sin(f))).normalize(), 0.15);
+    out.push([at.x, at.y, at.z]);
+  }
+  return out;
+};
+export const FINGER_R = (i: number) => Array.from({ length: 13 }, (_, j) => FINGERS[i].r * (1 - 0.14 * (j / 12)));
+export const THUMB_R = (j: number) => 0.31 * (1 + 0.1 * Math.sin((j / 9) * Math.PI) - 0.1 * (j / 9));
+/** points on the front of the palm */
+export const PALM: [number, number, number][] = [-0.7, -0.35, 0, 0.35, 0.7].flatMap((x) => [-0.8, -0.4, 0, 0.4, 0.75].map((y): [number, number, number] => { const e = 2.7, z = Math.pow(Math.max(0, 1 - Math.abs(x) ** e - Math.abs(y) ** e), 1 / 2.2), wide = y < 0 ? 1 - 0.26 * -y : 1; return [x * HAND_SHAPE.w * 0.93 * wide, y * 0.84 - HAND_SHAPE.l * 0.4, z * HAND_SHAPE.t * 0.66]; }));
 /** a cartoon hand: a rounded palm, three fingers and a thumb, in hand units. +y wrist → fingertips, +z out of the palm;
  *  thumbSide ±1 = the x side the thumb is on (the anatomy decides it, never the pose: see Character3D) */
-export const fingerHand = (shape: HandShape, thumbSide: 1 | -1) => {
-  const key = shape + thumbSide;
+export const fingerHand = (shape: HandShape | { def: ShapeDef; id: string }, thumbSide: 1 | -1) => {
+  const key = (typeof shape === "string" ? shape : shape.id) + thumbSide;
   const hit = handCache.get(key);
   if (hit) return hit;
-  const S = SHAPES[shape];
+  const S = typeof shape === "string" ? SHAPES[shape] : shape.def;
   const { w, l, t } = HAND_SHAPE;
   const parts: THREE.BufferGeometry[] = [];
   const palm = new THREE.SphereGeometry(1, 28, 20);
@@ -220,31 +253,12 @@ export const fingerHand = (shape: HandShape, thumbSide: 1 | -1) => {
   const X = new V(1, 0, 0);
   FINGERS.forEach((f, i) => {
     const q = new THREE.Quaternion().setFromAxisAngle(new V(0, 0, 1), -Math.sign(f.x) * S.spread * D);
-    const dir = new V(0, 1, 0);
-    const pts: P3[] = [new V(f.x * 0.98, 0.02, 0)];
-    const segs = [0.44, 0.32, 0.24];
-    let ang = 0;
-    segs.forEach((sg, j) => {
-      const a0 = ang;
-      ang += S.curl[i][j] * D;
-      for (let m = 1; m <= 4; m++) {
-        const a = a0 + (ang - a0) * Math.min(1, m / 2.5);
-        dir.set(0, Math.cos(a), Math.sin(a)).applyQuaternion(q);
-        pts.push(pts[pts.length - 1].clone().addScaledVector(dir, (f.len * sg) / 4));
-      }
-    });
+    const pts: P3[] = fingerPts(i, S.curl[i], S.spread).map((e) => new V(...e));
     pts[0].y -= 0.2;
     parts.push(sweep(pts, pts.map((_, j) => f.r * (1 - 0.14 * (j / (pts.length - 1)))), X.clone().applyQuaternion(q), 12, 3, 5));
   });
   {
-    const T = S.thumb;
-    const pts: P3[] = [new V(w * 0.5, -l * 0.62, 0.1)];
-    const base = new V(Math.sin(T.out * D), Math.cos(T.out * D), 0);
-    for (let m = 0; m < 9; m++) {
-      const f = (T.fwd + T.curl * smooth(m / 8)) * D;
-      const lean = base.clone().multiplyScalar(Math.cos(f)).add(new V(-0.35 * Math.sin(f), 0.3 * Math.sin(f), Math.sin(f)));
-      pts.push(pts[pts.length - 1].clone().addScaledVector(lean.normalize(), 0.15));
-    }
+    const pts: P3[] = thumbPts(S.thumb).map((e) => new V(...e));
     const ax = new V().crossVectors(pts[2].clone().sub(pts[0]), pts[9].clone().sub(pts[5]));
     if (ax.lengthSq() < 1e-6) ax.set(0, 0, 1);
     // any stable axis off the tube's own direction will do: the thumb is round

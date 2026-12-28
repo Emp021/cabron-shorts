@@ -1,0 +1,11 @@
+{
+ "openings": {
+  "A": { "kind": "2 a warning", "odd": "a peel lies right in front of a man who looks at his coffee" },
+  "B": { "kind": "4 worst moment", "odd": "he is in the air and his coffee is higher than he is" },
+  "C": { "kind": "3 flat result", "odd": "he lies on the street and an old lady looks down at him" }
+ },
+ "opening": { "id": "A", "why": "the peel is in the first picture and he does not see it", "by": "me", "when": "example" },
+ "share": { "to": "the friend who trips over nothing", "message": "this is you every single morning", "kind": "you", "words": "the whole street knows your name" },
+ "music": ["public/music/track.mp3", 0],
+ "cover": { "at": "S04:0.45", "lines": ["ONE BANANA", "ONE COFFEE"] }
+}

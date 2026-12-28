@@ -7,9 +7,69 @@ energy, loudness), a crisp toon look with a post-process ink outline, a physical
 cause found with its fix, a deterministic render recipe with motion blur, a QA routine, and a Remotion 4 starter
 project. Every rule exists because a render was rejected without it.
 
-## 🆕 What's new in version 2 (latest: 2.1.1, 22 December 2026)
+## 🆕 What's new in version 3 (28 December 2026)
 
-**This is a new, much bigger version of the cabron-shorts skill.** What changed since version 1:
+**Characters move, hold things and speak like people now, and a Short renders about four times faster.**
+
+- **Real human movement:** falls, dances, sneaking and drunk walks come from studio recordings of real people. Ten are included, about 2,400 more
+  are one command away.
+- **Hands that hold anything:** describe an object once, and the fingers close around it. It can never slip out of the hand.
+- **Mouths that speak:** when a character says a line, the lips follow the words.
+- **Living eyes:** people glance around instead of staring.
+- **Fast render:** 16-18 minutes for a 40 s Short on an old PC instead of about 66, and you cannot see a difference in the picture.
+- **Measured motion blur:** the blur follows how far every object really moves; no lists to write by hand.
+- **A second required check:** finds things that float, hands that do not reach their object, and surfaces that flicker.
+- **Three openings before you decide:** every Short starts as three short clips side by side, before any voice is made.
+- **A share moment in every script:** who would send this to whom, and with what message?
+- **One command per step** (`plan/short.py`), with a small example Short to copy. It refuses to render while a check is missing.
+- **Your numbers straight from YouTube Studio**, at 2 and 7 days. No paid tool needed.
+- **A husky and a winter parka.**
+
+Full list, how to update, and known limits: **[CHANGELOG.md](CHANGELOG.md)**.
+
+### See version 3
+
+**A real fall.** Left: the old hand-made move. Right: the same character with a recorded one.
+
+<img src="showcase/version-3/real-fall.gif" width="480" alt="Before: a stiff hand-made fall. Now: the feet slip away and he lands on his back">
+
+**Real sneaking and dancing.** The phone stays in his hand. ([Full clip, MP4](showcase/version-3/real-movement.mp4))
+
+<img src="showcase/version-3/real-sneak-dance.gif" width="300" alt="A character sneaks with a phone in his hand, then dances">
+
+Four of the ten recordings that are included:
+
+<img src="showcase/version-3/recorded-moves.jpg" width="720" alt="Eight moments each of a slip, a drunk walk, a dance and sneaking">
+
+**He says it himself.** The driver asks "Where to?": before, his mouth only opened and closed; now the lips follow the words.
+([With sound, MP4](showcase/version-3/talking-with-sound.mp4))
+
+<img src="showcase/version-3/talking.gif" width="560" alt="A taxi driver speaking, before and now side by side">
+
+**Living eyes, before and now:**
+
+<img src="showcase/version-3/living-eyes.gif" width="480" alt="Left: eyes that stare. Right: eyes that glance around">
+
+**One hand, nine different objects.** Cup, bottle, stick, bat, ball, phone, book, pen, photo: each grip was found by the hand itself.
+
+<img src="showcase/version-3/hands-hold-anything.jpg" width="720" alt="The same character holding nine kinds of objects in both hands">
+
+**Three openings of one Short, side by side, before the voice exists.** Which one would make you stop?
+
+<img src="showcase/version-3/three-openings.gif" width="640" alt="Three different first seconds of the same story">
+
+**The fast render next to the old one.** The same frames of one finished Short:
+
+<img src="showcase/version-3/fast-render.jpg" width="560" alt="Three frames rendered the old way in 66 minutes and with the fast render in 18 minutes, looking the same">
+
+**What the touch check reports:** everything that touches nothing gets a ring. Some of it is a mistake to repair; some is meant to float,
+like the sleepy Z, and you mark it as such.
+
+<img src="showcase/version-3/touch-check.jpg" width="720" alt="Five close-ups with a pink ring around a thing that touches nothing">
+
+## Version 2 (22 December 2026)
+
+What changed between version 1 and version 2:
 
 - **People and objects no longer pass through each other unnoticed.** A required check measures every Short before it is rendered and
   shows each spot where something goes through something else. New tools walk characters around furniture and stop hands at walls.
@@ -22,8 +82,6 @@ project. Every rule exists because a render was rejected without it.
 - **Faster, stricter checks:** full-size close-ups of every head, hand and foot, with a list of problems.
 - **Real music only**, and narration from the first second to the last.
 - **A new complete example Short** in [`examples/splash/`](examples/splash/).
-
-Full list, how to update from version 1, and known limits: **[CHANGELOG.md](CHANGELOG.md)**.
 
 ### See the difference
 
@@ -81,7 +139,7 @@ A walk and a reach, without and with the new tools:
 
 ## Made with this skill (version 1)
 
-> **These Shorts were made with version 1 of the skill.** Shorts made with version 2 are coming soon, and this section will be updated with them.
+> **These Shorts were made with version 1 of the skill.** Shorts made with the newer versions are coming, and this section will be updated with them.
 
 Every Short below was planned, animated, voiced, scored, rendered and QA'd with cabron-shorts version 1, then published on the
 [Cabron](https://www.youtube.com/@cabronreal) YouTube channel. Click a cover to watch. Titles, descriptions and
@@ -140,18 +198,21 @@ folder; the install layout and script paths were checked for each, but no full S
   - `characters.md`: one character family, form shading, 3/4 heads, character ink, acting, likeness;
   - `sets-and-materials.md`: painted textures and per-material recipes, set dressing, real scale, sky, sea, weather;
   - `flicker-and-determinism.md`: every flicker cause found, its fix, how to hunt the next one;
-  - `render-and-qa.md`: render recipe, motion blur, the GPU lock, QA tools and thresholds;
+  - `short-tool.md`: **one command per step** (`plan/short.py`), the newest way to make a Short; start here;
+  - `render-and-qa.md`: the fast render, motion blur, the GPU lock, the solidity and touch checks, QA tools and thresholds;
   - `shorts.md`: Shorts from scratch and cut from a long form, captions, sound-off tags;
   - `audio-and-voice.md`: voice-over workflow, music, SFX levels, loudness;
   - `production.md`: plan-first workflow, gates, budget, privacy;
-  - `script-voice.md`: how the narrator talks, six kinds of hooks, the loop ending;
-  - `analytics-loop.md`: log what each Short tried, pull its numbers, read the report before the next format.
+  - `script-voice.md`: how the narrator talks, six kinds of hooks, three openings, the share moment, the loop ending;
+  - `analytics-loop.md`: log what each Short tried, read its numbers from YouTube Studio, read the report before the next one.
 - `templates/`: a Remotion 4 starter with the post chain (ink, grade, bloom, DOF), toon and painted materials, moods,
   cast lights, the shadow PCF patch, the beat camera rig and shot presets, arm IK, captions, a thick-liquid material,
   motion blur, the word-anchored planner `plan/plan_src.py`, demo compositions, a character system with one family
   and three example characters (adult, kid, elder) to adapt, the animal kit (`plan/animal`, `src/inkbeat/animal`:
-  cow, dog, wolf, Doberman and puppy), a prop library of 57 props (`src/inkbeat/props`; 11 are detailed hero versions for close-ups), the analytics scripts (`plan/analytics`),
-  the moves and expressions (`char/moves.ts`, `char/emotions.ts`), living nature, and the solidity check (`plan/solid_check.mjs`).
+  cow, dog, wolf, Doberman and puppy, husky), a prop library of 57 props (`src/inkbeat/props`; 11 are detailed hero versions for close-ups), the analytics scripts (`plan/analytics`),
+  the moves and expressions (`char/moves.ts`, `char/emotions.ts`), living nature, the solidity and touch checks
+  (`plan/solid_check.mjs`, `plan/touch_check.mjs`), recorded movement (`char/motion.ts`, `mocap/`), hands that hold anything (`char/hold.ts`),
+  speaking mouths (`char/speak.ts`), the fast render (`plan/fast_render.mjs`) and a small example Short (`src/first`).
 - `references/autonomous-short.md`: the end-to-end runbook (reference pick → script → voice → plan → build → sound →
   render → QA → cover/SEO → upload). `examples/splash/`: a complete worked Short with every plan and source file. `examples/sculta-car/`:
   a modelled hero car with a driver.
@@ -168,7 +229,7 @@ folder; the install layout and script paths were checked for each, but no full S
 - Node.js for the Remotion starter (`npm install` inside the copied `templates/`). WebGL renders need `--gl=angle`.
   The first render downloads Remotion's Chrome Headless Shell (~130 MB) into `node_modules/.remotion/`.
 - ffmpeg on PATH (motion blur merging, muxing, loudness, contact sheets).
-- Python 3 with numpy for `scripts/` and the planner.
+- Python 3 with numpy and Pillow for `scripts/` and the planner.
 - A text-to-speech service with word timings if you want narrated videos (any provider; the workflow is generic).
 - Music you hold a license for.
 

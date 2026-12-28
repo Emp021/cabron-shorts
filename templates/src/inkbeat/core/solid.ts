@@ -114,6 +114,9 @@ const label = (o: THREE.Object3D) => {
   const g = (o as THREE.Mesh).geometry;
   return `${(g?.type ?? "object").replace(/Buffer|Geometry/g, "").toLowerCase() || "mesh"}${m?.color ? " #" + m.color.getHexString() : ""}`;
 };
+/** for core/contact.ts */
+export const solidTools = { trisOf, cross, label, isSolid };
+export type SolidMesh = Mesh;
 const before = new Map<string, Float32Array>(); // local matrices of the last sample: a group whose matrix changes is a moving object
 
 export const checkSolid = (scene: THREE.Object3D, cam: THREE.PerspectiveCamera): SolidHit[] => {

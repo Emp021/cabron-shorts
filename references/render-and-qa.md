@@ -1,6 +1,23 @@
 # Render and QA
 
-## Render recipe
+## The fast render (default)
+`node plan/fast_render.mjs --serve <bundle> --comp <Short>Sub --plan out/x_blur.json --own-plan --out out/x_silent.mp4 --piece 240`,
+behind gpu_lock.py; `short.py render` does all of it.
+- Remotion still places every exposure; the exposures are added up on the graphics card, the layers over the picture (captions, fades,
+  gradients, borders, SVG) are drawn once per change, and finished frames go straight to ffmpeg. The slow part was Chrome's screenshot
+  (1-2 s a frame here against ~0.25 s for the scene).
+- Measured on two 40 s Shorts on an old PC (i5-2400, 2 GB card): 16-18 minutes instead of about 66, frames 0.99 alike on average (SSIM).
+- **It proves itself:** the first time a kind of layer appears in a piece it is compared with a real screenshot; if it cannot draw it the
+  same, it uses the screenshot. CSS filter, clip-path, mask or transform around the 3D picture and blend modes over it stop the render with
+  a message: use the chunk render below for those. `src/layertest` holds every kind.
+- Finished pieces are kept: run it again to go on after a crash.
+- Needs a bundle made from this version's `post/pipeline.ts`.
+
+**Measured blur:** `node plan/blur_auto.mjs --serve <bundle> --comp <Short>Sub --out out/x_blur.json` follows every mesh on the screen (about 2
+minutes) and gives each frame 2-24 exposures, 4 px apart. No list of movers to write by hand: on one Short a turning calendar page had 4
+exposures and needed 17. Things that switch at once (counters, scoreboards) must take `stepped(t)` from `core/blurPlan.ts`.
+
+## Render recipe (chunks: the fallback)
 - `remotion bundle <entry> --out-dir=<bundle>` once per code change; remove a bundle dir you created that has no
   `index.html` before re-bundling (ask before deleting anything you didn't create). Bundles copy `public/` (they can
   be ~1 GB each): keep one per project and watch the disk; a full disk mid-render kills the render.
@@ -33,7 +50,7 @@ node and esbuild process ran BelowNormal and the frames were identical to a norm
 proportion to the lost tabs. `render_chunks.ps1 -Gentle` passes it through. Leave it off only for an overnight or
 unattended final where speed matters and nobody is using the machine.
 
-## Motion blur (every Short): adaptive
+## Motion blur by hand (for the chunk render)
 A fixed 4 exposures shows four stepped ink outlines on every whip and wastes time on held frames.
 1. `const plan = planBlur({ frames, camAt, movers })` (`core/blurPlan.ts`): exposures per output frame, 2 (still) to 16 (whip),
    so neighbouring exposures land ≤ ~5 px apart (9 px tripled the thin pavement seams on a slow pan). `camAt(t)` returns `{ cam, shot }` (exposures never cross a cut); `movers(t)` lists
@@ -41,8 +58,9 @@ A fixed 4 exposures shows four stepped ink outlines on every whip and wastes tim
 2. Register `<XxxShortSub>` with `calculateMetadata` returning `durationInFrames: planTotal(plan)` and `props.plan`; draw sub-frame g at
    `subAt(plan, g).fp`, captions at `subAt(plan, g).n`.
 3. `node plan/blur_plan.mjs --serve out/bundle --comp XxxShortSub --out out/xxx_blur.json` prints the total: that is `-Total` for
-   render_chunks.ps1. Join, then `python plan/blur_merge.py out/xxx_sub.mp4 out/xxx_blur.json out/xxx_silent.mp4`, then mux the mix. The
-   merge stops with an error if the plan belongs to another build.
+   render_chunks.ps1. Join, then `python plan/blur_merge.py out/xxx_sub.mp4 out/xxx_blur.json out/xxx_silent.mp4 --true-color`, then mux the mix. The
+   merge stops with an error if the plan belongs to another build. `--true-color` matters: Remotion writes full-range chunks, and without it
+   players crush blacks and whites and shift the colours.
 4. **Never round a position or a turn** (`qn(x, 100)` on a flying drop): the exposures snap to the same few spots and ghost even
    at 16. Round only what keys a material cache (opacity, colour, geometry size).
 5. A move that needs 16 on many frames is too fast to read anyway: lengthen it.
@@ -79,7 +97,19 @@ A fixed 4 exposures shows four stepped ink outlines on every whip and wastes tim
 What it found in two shipped Shorts nobody had noticed: a man walking out through a closed wall, liquid leaving through the side of
 its barrel, a splash poking out of a tank, legs inside a ledge.
 
+## The touch check (required too)
+`node plan/touch_check.mjs --serve <bundle> --comp <Short>Short --allow plan/<key>_touch.json --json out/<key>_touch.json` (part of `short.py
+solid`, about a minute a Short; `python plan/touch_look.py` draws every place with a ring).
+- **SAME PLACE:** two surfaces in one plane: they flicker. Move one 4 mm.
+- **NOT TOUCHING:** a thing in the air beside its shelf, a hand that stops short of what it holds, a person standing on air.
+- Meant to float (Z's, comic stars, something thrown)? `userData={{ flies: true }}` on its group, or a line with a `why` in the allow file.
+- `--plant` puts two faults into your own Short on purpose: both must be found.
+- It does not see light through a crack between two big parts: look at joints at full size.
+
 ## QA after every render
+- `python plan/short_qa.py out/<key>.mp4`: loudness, length, flicker, pacing and the first second (voice and movement at once?) in one go.
+- `python plan/sheet.py same final.mp4 preview.mp4 out.jpg`: is the film the one that was approved? Prints every place that differs, so
+  nobody has to look at everything twice. `sheet.py pick` = the ~90 frames that really differ, big enough to judge hands and faces.
 - `python scripts/flicker.py picture.mp4` → spikes + stride verdict (exit 3 = broken tab).
 - `python scripts/analyze_pacing.py final.mp4` → beats/min, beats per 10 s, % still, % fast, hard cuts (ffmpeg scene >
   0.3), mean L\*. Targets for a Short: 56 ± 4 beats/min, still low (~5–20%), fast ≤ 35%, cuts ≈ 0, day L\* 50–60.

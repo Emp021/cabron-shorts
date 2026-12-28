@@ -100,3 +100,9 @@ Worked example: the splash Short (`examples/splash/plan/splash_cues.json`, `spla
 
 ## Master
 Two-pass `loudnorm` to **−14 LUFS integrated, −1 dBTP**, LRA ≤ 7. The picture ends ~0.7 s after the last word.
+
+## The sound step of `short.py`
+`python plan/short.py sound <key>` (`plan/batch_sound.py`, `plan/mix.py`) plays the plan's cues from **one library: everything `sfx_find.py` ever picked**
+in this project (`vo/sfx_*/picks*.json`), so a new Short searches only for sounds it does not have yet. `plan/ENGINE_GUIDE.md` lists the names on hand.
+Music, and a cue that should use another sound, are chosen in `plan/shorts/<key>.json`. `python plan/batch_sound.py <key> --check` lists every cue
+with its pick, without mixing: MISSING and WEAK ones are left out of the mix, so search for them first.

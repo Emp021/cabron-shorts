@@ -7,5 +7,7 @@ export type Eyes =
 export type Mouth =
   | "smile" | "grin" | "open" | "yell" | "flat" | "frown" | "o" | "smirk"
   // teeth: clenched; wobble: about to cry; scream: huge; cry: a wailing square; gasp: small open; laugh: a big D
-  | "teeth" | "wobble" | "scream" | "cry" | "gasp" | "laugh" | "pout" | "tongue" | "sneer" | "kiss" | "small" | "ee" | "bite" | "puff";
+  | "teeth" | "wobble" | "scream" | "cry" | "gasp" | "laugh" | "pout" | "tongue" | "sneer" | "kiss" | "small" | "ee" | "bite" | "puff"
+  // talk: a spoken shape, drawn from FaceState.talk (char/speak.ts)
+  | "talk";
 export type Hat = "none" | "cap" | "flat" | "beanie" | "sunhat" | "helmet" | "captain" | "tophat";

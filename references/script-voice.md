@@ -63,6 +63,20 @@ tomorrow (an ordinary person, no special skill, money or luck). It only breaks t
 nobody to relate to. Still tied, take the one closest in kind to the highest rows of the table. Don't use a
 word-counting hook score: one was tried on nine of our hooks and it rated the 68% hook above the 83% one.
 
+## Three openings as pictures
+Words alone do not show whether a first second works. Before the voice is made, keep three of the five hooks, of three different kinds, and build each as a
+3-second clip: `src/<key>/openings.tsx`, `short.py openings <key>` (side by side, about 90 s), `short.py pick <key> B "why"`. Rules and what we
+measured: `templates/plan/shorts/_OPENINGS.md`. In short: 18 signs of the first three seconds against stayed-to-watch gave no score worth
+trusting; the best lead is something visibly odd in the very first picture.
+
+## The share moment
+Every Short needs one place somebody wants to send to ONE person. Write the message they would type (at most 10 words) before the voice; if you
+cannot, there is no share moment yet. It belongs in the last third, best in the last sentence, and nothing after it explains or softens it. Never ask
+for the share. Four kinds (you / fact / heart / us) and the rules: `templates/plan/shorts/_SHARE.md`; `python plan/share.py check <key>`.
+
+## A sequel works alone
+By second 5 a stranger knows who this is, what is wrong and why the next thing happens. Never "as you saw".
+
 ## Closing the loop
 The last sentence returns to the first one's words, person or object, with its meaning changed, so a replay feels
 like the next line:

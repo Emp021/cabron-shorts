@@ -53,6 +53,8 @@ import {
 } from "./geometry";
 import type { HairKind } from "./geometry";
 import { HandProp } from "./handProps";
+import { fitHold } from "./hold";
+import type { Held } from "./hold";
 import type { HandPropKind } from "./handProps";
 import { Inked } from "./Inked";
 import { charMat, faceMat, hullUniforms, inkMat, skinMat } from "./material";
@@ -84,6 +86,10 @@ export type Look = {
   /** a cartoon robber's domino mask across the eyes: its color */
   mask?: string;
   beard?: boolean | string;
+  /** mittens / gloves: their color (default: bare hands) */
+  gloves?: string;
+  /** a ring of fur round the neck: its color (a parka) */
+  furCollar?: string;
   /** laces and a light sole, or a plain dark-soled shoe (default by outfit) */
   shoe?: "sneaker" | "dress";
   ears?: boolean;
@@ -107,6 +113,8 @@ export type FaceState = {
   browUp?: number;
   mouthS?: [number, number];
   mouthX?: number;
+  /** mouth "talk": open 0..1.35, round -1..wide 1, teeth 0..1, corners down -1..up 1 (char/speak.ts) */
+  talk?: [number, number, number, number];
   tears?: number;
   vein?: boolean;
   bags?: number;
@@ -115,6 +123,8 @@ export type FaceState = {
   splatColor?: string;
   /** force a blink (otherwise blinks come from `t`) */
   blink?: boolean;
+  /** true: the eyes hold exactly where look / lookY put them (a stare, a staring contest) */
+  still?: boolean;
   /** 0..1 red face, cheeks first */
   flush?: number;
   /** a sweat drop on the temple */
@@ -168,6 +178,8 @@ export type CharacterProps = {
   /** a prop in the hand */
   hold?: HandPropKind | null;
   holdSide?: "L" | "R";
+  /** ANY object in a hand: the fingers find their own hold and the object hangs on the hand (char/hold.ts) */
+  holds?: { L?: Held; R?: Held };
   castShadow?: boolean;
   /** a label for the probe report (core/probe.ts) */
   name?: string;
@@ -214,6 +226,35 @@ export const lidAt = (t: number, seed: number) => {
   const dbl = (k * 7919 + seed * 31) % 100 < 18;
   const on = (u: number) => (u <= -0.04 || u >= 0.17 ? 0 : u < 0.01 ? (u + 0.04) / 0.05 : u < 0.06 ? 1 : 1 - (u - 0.06) / 0.11);
   return Math.max(on(ph - 1.2), dbl ? on(ph - 1.45) : 0);
+};
+
+const EYES_FIXED = new Set<Eyes>(["closed", "squint", "dizzy", "dead", "star", "heart"]);
+/** living eyes: they rest 0.5-2 s, then jump to a new spot within one frame, and mostly come back. [sideways, up] to add to look / lookY.
+ *  Small when the scene points the eyes somewhere, quick and wide when nervous, slow when sleepy; `still: true` in the face switches it off */
+export const eyeDartAt = (t: number, seed: number, face: FaceState = {}): [number, number] => {
+  const eyes = face.eyes ?? "open";
+  if (t < 0.4 || face.still || EYES_FIXED.has(eyes) || (face.lids ?? 0) > 0.6) return [0, 0];
+  const nervous = face.sweat || eyes === "suspicious" || eyes === "wide";
+  const pace = eyes === "half" || eyes === "tired" ? 1.5 : nervous ? 0.7 : 1;
+  const P = 2.6 * pace;
+  // the same value for every exposure of an output frame: a jump, never two half-seen pupils
+  const x = Math.floor(t * 30 + 1e-4) / 30 + seed * 0.83;
+  const k = Math.floor(x / P);
+  const ph = x / P - k;
+  const h = (n: number) => { const s = Math.sin(k * 127.1 + seed * 311.7 + n * 74.7) * 43758.5453; return s - Math.floor(s); };
+  // in each stretch: rest, one glance, home again; every third time a second, smaller one on the way
+  const a = 0.18 + 0.3 * h(1);
+  const b = a + 0.2 + 0.2 * h(2);
+  if (ph < a || ph >= b) return [0, 0];
+  const aimed = Math.max(Math.abs(face.look ?? 0), Math.abs(face.lookY ?? 0));
+  const size = (nervous ? 0.62 : 0.5) * (eyes === "shock" ? 0.5 : 1) * Math.max(0.3, 1 - 1.4 * aimed);
+  const second = h(3) < 0.35 && ph > (a + b) / 2;
+  const dir = h(4) < 0.5 ? -1 : 1;
+  const w = second ? 0.45 : 1;
+  const nx = dir * size * (0.7 + 0.5 * h(5)) * w;
+  const ny = size * (h(6) - 0.6) * 0.8 * w;
+  const keep = (v: number, base: number) => Math.max(-1, Math.min(1, base + v)) - base;
+  return [keep(nx, face.look ?? 0), keep(ny, face.lookY ?? 0)];
 };
 
 /** the body yaw a character ends up with (pass it to core/ik.ts when the character uses faceCamera) */
@@ -271,6 +312,7 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
   const t = props.t;
   const breath = t === undefined ? 0 : Math.sin(t * 1.7 + seed);
   const lid = t !== undefined ? lidAt(t, seed) : 0;
+  const dart = t !== undefined ? eyeDartAt(t, seed + (strHash(props.name ?? "") * 7), face) : [0, 0];
   const rollSeed = strHash(String(seed) + "roll") * 2 - 1;
   const seedRoll = Math.sign(rollSeed || 1) * (HEAD_ROLL[0] + (HEAD_ROLL[1] - HEAD_ROLL[0]) * Math.abs(rollSeed));
 
@@ -280,6 +322,8 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
   const facial = (v: boolean | string | undefined) => (v ? (typeof v === "string" ? v : hairColor) : false);
   const ftex = faceTexture({
     ...face,
+    look: (face.look ?? 0) + dart[0],
+    lookY: (face.lookY ?? 0) + dart[1],
     blink: face.blink === true,
     lids: face.blink === false ? face.lids : Math.max(face.lids ?? 0, lid),
     style,
@@ -386,11 +430,18 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
           </group>
         )}
         <Inked geo={parts3.neck} mat={skinM} ink={ink("ear")} under={0.2} cast={cast} />
+        {look.furCollar ? (
+          <group position={sk.neck[1]} quaternion={sk.qChest} scale={[b.torsoWidth, 1, b.torsoWidth]}>
+            <Inked geo={furCollarGeo()} mat={charMat(look.furCollar, { spec: 0.05, rim: 0.5 })} ink={ink("hat")} under={under("hat")} cast={cast} />
+          </group>
+        ) : null}
         {/* arms: one shell from the round shoulder to the wrist, the cuff, the hand */}
         {parts3.arms.map((g, i) => {
           const m = sk.arms[i];
           const d = endDir(m);
           const h = sk.hands[i];
+          const held = i === 0 ? props.holds?.L : props.holds?.R;
+          const fit = held ? fitHold(held, i === 0 ? "L" : "R", handScale * height) : null;
           const r1 = ARM_R[1] * b.limb;
           return (
             <group key={i}>
@@ -398,7 +449,8 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
               <Inked geo={cuffGeo()} mat={cuffMat} ink={ink("limb", 0.6)} under={0.2} cast={cast} position={m.c.clone().addScaledVector(d, -r1 * 0.2)} quaternion={quatAlong(d)} scale={[r1 * 1.2, r1 * 0.8, r1 * 1.2]} />
               <group position={h.p} quaternion={h.q} scale={handScale}>
                 {/* the thumb side is anatomy, never the pose; hand ink is light (a hand is small on screen) */}
-                <Inked geo={fingerHand(handShape(i), i === 0 ? 1 : -1)} mat={skinM} ink={ink("hand", 0.42) / handScale} under={0.15} back={0.035} cast={cast} />
+                <Inked geo={fingerHand(fit ?? handShape(i), i === 0 ? 1 : -1)} mat={look.gloves ? charMat(look.gloves, { spec: LIGHT.clothSpec * 0.6 }) : skinM} ink={ink("hand", 0.42) / handScale} under={0.15} back={0.035} cast={cast} />
+                {fit && held?.node ? <group matrixAutoUpdate={false} matrix={fit.m}>{held.node}</group> : null}
               </group>
             </group>
           );
@@ -440,6 +492,23 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
       </group>
     </group>
   );
+};
+
+// ------------------------------------------------------------------ a fur collar: a fat ring of overlapping tufts, dipping at the front
+let collarG: THREE.BufferGeometry | null = null;
+const furCollarGeo = () => {
+  if (collarG) return collarG;
+  const g = new THREE.TorusGeometry(0.074, 0.036, 14, 84).rotateX(Math.PI / 2);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(x, z), r = Math.hypot(x, z);
+    const c = Math.atan2(y, r - 0.074);
+    const k = 1 + 0.2 * Math.sin(a * 21 + c * 2.2) * (0.5 + 0.5 * Math.sin(c * 3 + a * 6)) + 0.07 * Math.sin(a * 9);
+    const R = 0.074 + (r - 0.074) * k;
+    p.setXYZ(i, (x / r) * R, y * k - 0.016 * Math.max(0, Math.cos(a)) + 0.004, (z / r) * R * 0.95 + 0.004);
+  }
+  g.computeVertexNormals();
+  return (collarG = g);
 };
 
 // ------------------------------------------------------------------ neck

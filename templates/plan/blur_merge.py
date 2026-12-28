@@ -7,13 +7,19 @@ import numpy as np
 ap = argparse.ArgumentParser()
 ap.add_argument("sub"); ap.add_argument("plan"); ap.add_argument("out")
 ap.add_argument("--fps", type=int, default=30); ap.add_argument("--start", type=int, default=0); ap.add_argument("--crf", default="16")
+# Remotion writes FULL-range bt601 chunks (yuvj420p). Copied raw into an untagged file, players read them as limited range: blacks and
+# whites are crushed and hues shift. --true-color converts to limited bt709 and tags the file; --gamma lifts the mids first (1 = off)
+ap.add_argument("--true-color", action="store_true"); ap.add_argument("--gamma", type=float, default=1.0)
 a = ap.parse_args()
 plan = json.load(open(a.plan))["plan"][a.start:]
 w, h = map(int, subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", a.sub], text=True).strip().split(",")[:2])
 size = w * h * 3 // 2  # yuv420p
-dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", a.sub, "-f", "rawvideo", "-pix_fmt", "yuv420p", "-fps_mode", "passthrough", "-"], stdout=subprocess.PIPE, bufsize=size * 4)
-enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-s", f"{w}x{h}", "-r", str(a.fps), "-i", "-",
-                        "-c:v", "libx264", "-crf", a.crf, "-preset", "medium", "-pix_fmt", "yuv420p", a.out], stdin=subprocess.PIPE)
+vf = (([f"eq=gamma={a.gamma}"] if a.gamma != 1 else []) + ["scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int", "format=yuv420p"]) if a.true_color else []
+tag = ["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"] if a.true_color else []
+# the raw frames ARE limited bt709 by now: say so on the encoder's input too, or ffmpeg converts the "unknown" matrix a second time (reds came out 3% dull)
+dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", a.sub, *(["-vf", ",".join(vf)] if vf else []), "-f", "rawvideo", "-pix_fmt", "yuv420p", "-fps_mode", "passthrough", "-"], stdout=subprocess.PIPE, bufsize=size * 4)
+enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-s", f"{w}x{h}", "-r", str(a.fps), *(tag[:4] if a.true_color else []), "-i", "-",
+                        "-c:v", "libx264", "-crf", a.crf, "-preset", "medium", "-pix_fmt", "yuv420p", *tag, a.out], stdin=subprocess.PIPE)
 done = 0
 for n in plan:
     acc = np.zeros(size, np.uint16)

@@ -1,5 +1,52 @@
 # Changelog
 
+## Version 3.0 (28 December 2026)
+
+Characters move, hold things and speak like people, a Short renders about four times faster, and one tool leads through every step.
+Pictures and clips: ["See version 3"](README.md#see-version-3).
+
+### New: characters
+- **Recorded human movement** (`char/motion.ts`, `src/inkbeat/mocap/`): slip, face-fall, scared, sneaking, drunk, waving hello, yawn, sit-up, startled and a dance. They play
+  on any body size, keep the feet on the floor, and an arm can hold a prop while the body falls. `plan/motion.py` finds and converts about 2,400 more
+  from the free CMU Motion Capture Database; `plan/motion_check.mjs` tests a clip.
+- **Hands that hold anything** (`char/hold.ts`, `holds={{ R: CUP }}`): the fingers find their own grip on any object built from simple shapes. Nine examples in
+  `src/holdtest/things.ts`.
+- **Speaking mouths** (`char/speak.ts`, `plan/mouth.py`): lips follow the voice when a character says its own line. English spelling.
+- **Living eyes:** people glance around on their own; `still: true` switches it off.
+- **Husky** (`animal/Husky.tsx`, with a tail that curls over the back) and a **parka** outfit.
+
+### New: speed
+- **Fast render** (`plan/fast_render.mjs`): the exposures are added up on the graphics card and finished frames go straight to ffmpeg. Two 40 s Shorts took 16-18 minutes
+  instead of about 66 on an i5-2400 with a 2 GB card. It compares itself with a real screenshot and stops when a page style would look different.
+- **Measured motion blur** (`plan/blur_auto.mjs`): 2-24 exposures from how far every mesh really moves.
+
+### New: checks
+- **Touch check** (`plan/touch_check.mjs`): flickering surfaces, floating things, hands that do not reach, people standing on air. `--plant` tests it on your own Short.
+- **`plan/sheet.py`**: only the frames that really differ, and a comparison of the finished film with the approved preview. **`plan/short_qa.py`**: all numbers in one go.
+
+### New: making a Short
+- **`plan/short.py`**: one command per step, and it refuses to go on while a check is missing or out of date. Guide: `references/short-tool.md`.
+- **Three openings as clips** before the voice, and a **share moment** in every script (`templates/plan/shorts/`).
+- **`src/batch/engine.tsx`**: the frame every new Short is built on; **`src/first/`**: a small example Short to copy.
+- **`plan/engine_guide.mjs`**: everything you can use in one short list, so the agent does not read the whole source.
+- **Numbers from YouTube Studio** (`plan/studio_numbers.py`), at 2 and 7 days, read-only.
+
+### Fixed
+- Colours of motion-blurred renders were read as the wrong range by players: `plan/blur_merge.py --true-color`.
+- A bent body could vanish for moments in close-ups.
+- A dark patch under the ear, and small cleaner hair edges.
+
+### Updating from version 2
+Replace the skill folder completely. Existing projects keep working as they are. To use the new parts in one, copy `src/inkbeat`, `src/batch` and `plan/` from
+`templates/`, and make new bundles. People now have living eyes, so a re-rendered old scene looks slightly different; add `still: true` to a face to keep it.
+
+### Known limits
+- Recorded movement has no fingers and no faces. The lip shapes follow English spelling only.
+- The touch check does not see light through a crack between two big parts: look at joints at full size.
+- The fast render cannot draw CSS filters, masks or blend modes over the 3D picture; it says so, and the older chunk render still works.
+- `plan/studio_numbers.py` needs your own signed-in browser, and stops working when YouTube changes its page.
+- Tested on Windows. The new tools are written for macOS and Linux too, but have not been run there.
+
 ## Version 2.1.1 (22 December 2026)
 
 - **Two more animals:** a Doberman and its puppy, from "Why Do Dobermans Have Pointy Ears?" (`dobie`, `dobiepup`), and new shape controls for

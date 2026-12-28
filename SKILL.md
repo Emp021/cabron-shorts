@@ -34,10 +34,11 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
   read the report before choosing the next format
 - [sets-and-materials.md](references/sets-and-materials.md): painted textures, per-material recipes, set dressing,
   real scale, sky, sea and weather
-- [autonomous-short.md](references/autonomous-short.md): **the end-to-end runbook** (channel link → pick the
-  reference → script → voice-over → silence cut → timings → plan → build → SFX/music/mix → chunked render → QA → cover +
-  SEO), with every command, only fully narrated references (a narration check in `ref_transcribe.py`; picture-first Shorts are retired), and PowerShell gotchas. Follow it when
-  asked to make a Short "on your own".
+- [short-tool.md](references/short-tool.md): **one command per step, start here for a new Short** (`plan/short.py`): three openings, the
+  share moment, talking mouths, recorded movement, hands that hold anything, all checks, the fast render, Studio numbers
+- [autonomous-short.md](references/autonomous-short.md): **the end-to-end runbook** (channel link → reference → script → voice-over →
+  plan → build → sound → render → QA → cover + SEO), with every command and PowerShell gotchas. Follow it when asked to make a
+  Short "on your own"; only fully narrated references.
 
 `scripts/` (Python 3 + numpy + ffmpeg, paths as arguments): `flicker.py` (one-frame spikes + broken-tab stride test),
 `analyze_pacing.py` (beats/min, % still, % fast, hard cuts, mean L*), `gpu_lock.py` (one render on the GPU at a time; `--gentle` = low priority, 2 tabs, so the PC stays usable),
@@ -47,8 +48,8 @@ views/day), `ref_transcribe.py`, `vo_prep.py` (the HF-Space silence cut + word t
 (resumable chunked render with a hang watchdog), `progress.py` (which runbook stages are done, stale or partial, and where
 to resume).
 
-`examples/splash/`: the full source of a shipped Short (narration, planner, scene code, SFX cues,
-mix, cover, SEO), to copy and adapt; see its README.
+`templates/src/first/`: a small example Short on the newest way of working; copy its layout. `examples/splash/`: the full source of an
+older shipped Short (narration, planner, scenes, cues, mix, cover, SEO); see its README.
 
 ## 0. Start every new project from `templates/`
 `templates/` is a Remotion 4 starter with the whole look already wired. For a new project:
@@ -68,8 +69,9 @@ mix, cover, SEO), to copy and adapt; see its README.
    - adaptive motion blur (`core/blurPlan.ts`, `plan/blur_merge.py`; render-and-qa.md); the word-anchored planner
      `plan/plan_src.py`; `plan/stills.mjs` (all check stills from one browser) and `plan/closeups.py` (every head, hand and
      foot at full size); `plan/solid_check.mjs` (finds everything that passes through something else) and `core/keepApart.ts`;
-   - **movement and acting:** `char/moves.ts` (45+ moves: walk, run, crawl, jump, fall, climb, push, sit, think...) and
-     `char/emotions.ts` (37 expressions that blend); characters.md, "Movement";
+   - **movement and acting:** `char/moves.ts` (45+ moves), `char/emotions.ts` (37 expressions that blend), **recorded human movement**
+     (`char/motion.ts`, 10 clips, 2,400 more to fetch) for falls, dances, sneaking; eyes that live; characters.md, "Movement";
+   - **hands that hold anything** (`char/hold.ts`, `holds={{ R: CUP }}`) and **mouths that speak their line** (`char/speak.ts`);
    - a finished character system, `src/inkbeat/char/Character3D.tsx`, with one default family (`char/family.ts`: every
      proportion, palette and face-style number) and three example characters (`char/cast.ts`: an adult, a kid, an
      elder). Design your own cast by changing the overrides; keep every character of a film in one family
@@ -142,7 +144,7 @@ Haze, wide bloom, heavy depth of field, grain and lifted blacks read as cheap. T
   seeded variation, 11 of them detailed `Hero...` versions for anything within ~4 m of the lens; new props join its catalogue and pass the prop sheet; sets-and-materials.md, "The prop library").
 - **Hero props (optional):** model a car, machine or appliance in Sculta instead of stacking boxes (sets-and-materials.md,
   "Hero props in Sculta"; `examples/sculta-car/`).
-- **Animals: start from the animal kit** (`plan/animal/` + `src/inkbeat/animal/`: cow, dog, wolf, Doberman and its puppy; new species from a
+- **Animals: start from the animal kit** (`plan/animal/` + `src/inkbeat/animal/`: cow, dog, wolf, Doberman and its puppy, husky; new species from a
   species file), and pass its turnaround + walk check before any shot (characters.md, "Animals").
 
 ## 4. Physical plausibility (check every framing)
@@ -197,13 +199,15 @@ Hunt the next one with `scripts/flicker.py`, then crop the region over 3 frames 
 ## 6. Render and QA (summary; recipe in render-and-qa.md)
 - WebGL in headless Chrome: `--gl=angle`, a long `--timeout` (240 s), one render process, one bundle per project
   (bundles copy `public/`: clean up old ones you created, watch the disk).
-- **Motion blur on every Short, adaptive:** 2 exposures on a still frame up to 16 on a whip, planned from how far the
-  picture moves (`planBlur`), averaged back with `plan/blur_merge.py`. A fixed 4 showed four ghost outlines on fast
-  moves. Captions are keyed to the output frame, so they stay sharp.
+- **Motion blur on every Short, adaptive and measured:** `plan/blur_auto.mjs` measures how far every mesh really moves on screen (2-24
+  exposures a frame). Things that switch (counters, pages) take `stepped(t)`, or the digits pile up.
+- **Render with `plan/fast_render.mjs`** (run by `short.py render`): the same picture in about a quarter of the time; the old chunk
+  render stays as the fallback (render-and-qa.md, "The fast render").
 - **Look at full size, not only at sheets:** `plan/stills.mjs` + `plan/closeups.py` on 2 stills per setup. It crops every
   head, hand and foot 1:1 and lists cut heads, faces under captions, buried or floating bodies. Small sheets hid all of
   these in shipped Shorts.
-- **`plan/solid_check.mjs` before every render**, 0 visible collisions (section 4).
+- **`plan/solid_check.mjs` and `plan/touch_check.mjs` before every render** (`short.py solid`): nothing passes through anything, nothing
+  flickers, nothing floats, every hand reaches its thing. Both end at 0.
 - QA on every render: `flicker.py` (spikes from whips or lightning are fine; trace the rest), `analyze_pacing.py`
   (beats/min, % still, % fast, cuts, L\*), a 2 fps contact sheet eye-checked for interpenetration and empty frames,
   loudness, and a **muted** read of the sheet: does the story read without sound?
@@ -238,8 +242,10 @@ Hunt the next one with `scripts/flicker.py`, then crop the region over 3 frames 
   and ffmpeg on PATH. Never ship that file.
 - **Resume, don't redo:** run `scripts/pipeline/progress.py <short>` at the start of every session; it says which
   runbook stages are done, stale or partial and where to resume, and keeps the decisions log (autonomous-short.md).
-- **Close the loop:** add every published Short to `plan/analytics/shorts.json`, pull its numbers at ~48 h and 7 days,
-  and read `REPORT.md` before planning the next one (analytics-loop.md).
+- **Close the loop:** add every published Short to `plan/analytics/shorts.json` (`plan/record.py`); `plan/studio_numbers.py` reads its
+  numbers at 2 and 7 days from YouTube Studio; read `LATEST.md` before planning the next one (analytics-loop.md).
+- **One chat per Short:** `short.py new <key>` writes its file and log; read `plan/ENGINE_GUIDE.md` instead of the source files.
+- **Three openings and one share moment before the voice** (`plan/shorts/_OPENINGS.md`, `_SHARE.md`).
 - A contract file + plan JSON per sequence + one owner per area (core, sets, cast, sequences, UI, audio).
 - A pilot (~80 s or the first 15 s of a Short) under the new rules, shown before rolling out.
 - Shared sets change only additively: a new variant flag that defaults to the old behavior.

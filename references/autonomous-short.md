@@ -8,6 +8,9 @@ into the project's `plan/` and `src/<short>/`, rename, then edit). Tool paths co
 start every PowerShell session with `. <skill>/scripts/pipeline/inkcfg.ps1`, which sets `$py`,
 `$earshotPy` and `$refsDir` and puts ffmpeg on `$env:PATH`. Never write a machine path into a script or doc.
 
+**New Shorts use `plan/short.py`** ([short-tool.md](short-tool.md)): one command per step, and it refuses to go on while a check is missing.
+The sections below explain each step and hold the older hand-run commands, which still work.
+
 **Resume first.** At the start of every session, and after a crash, a restart or lost context, run
 `& $py scripts/pipeline/progress.py <short>` from the project root. It detects each stage below from the files it
 produces, flags a stage STALE when something it was built from changed later (new timings after the plan, a plan edit
@@ -111,13 +114,14 @@ still run every check below. End with the deliverables list, the QA numbers and 
   passes to −14 LUFS / ≤ −1 dBTP). Outlet: speech RMS −15.6 dBFS, master −14.1 LUFS, −1.6 dBTP.
 
 ## 6. Render (one GPU render at a time)
+Default: `python plan/short.py render <key>` (fast render, measured blur; render-and-qa.md). By hand, with the chunk render:
 1. `npx.cmd tsc --noEmit -p .` then `npx.cmd remotion bundle src/index.ts --out-dir out/bundle`.
 2. `powershell -ExecutionPolicy Bypass -File <skill>/scripts/pipeline/render_chunks.ps1 -Total
    <the total blur_plan.mjs prints> -Size 200 -Conc 4 -Comp <Short>Sub -Dir out/<short>_chunks -Out out/<short>_sub.mp4 -MaxMin 10`
    (run in the background). It renders 200-frame chunks in a fresh browser each, skips finished chunks, and kills and
    retries a chunk that hangs past `-MaxMin` (headless Chrome hung several times on outlet; all chunks finished).
    To re-render only part, delete those chunk files and run it again.
-3. Motion blur + mux: `& $py plan/blur_merge.py out/<short>_sub.mp4 out/<short>_blur.json out/<short>_silent.mp4`, then `ffmpeg -i
+3. Motion blur + mux: `& $py plan/blur_merge.py out/<short>_sub.mp4 out/<short>_blur.json out/<short>_silent.mp4 --true-color`, then `ffmpeg -i
    out/<short>_silent.mp4 -i vo/<short>/<short>_mix_final.wav -c:v copy -c:a aac -b:a 256k -movflags +faststart out/<short>.mp4`.
 
 ## 7. QA (every render; numbers from outlet)

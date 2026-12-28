@@ -9,6 +9,7 @@ in `templates/`, each under its own license. Their notices must be kept in copie
 | three.js shader chunks (modified copies of `gradientmap_pars_fragment`, `map_fragment`, `lights_toon_pars_fragment`, `emissivemap_fragment` in the source, plus runtime string patches) | three.js authors | MIT | `templates/src/inkbeat/mat/materials.ts`, `templates/src/inkbeat/char/material.ts`, `templates/src/inkbeat/core/liquid.tsx`, `templates/src/inkbeat/core/shadows.ts` |
 | Mulberry32 (JavaScript form as published by bryc) | Tommy Ettinger | CC0 1.0 (credited as a courtesy) | `templates/src/inkbeat/mat/paint.ts` |
 | FNV-1a string hash | Glenn Fowler, Landon Curt Noll, Kiem-Phong Vo | Public domain (credited as a courtesy) | `templates/src/inkbeat/mat/paint.ts`, `templates/src/inkbeat/char/Character3D.tsx` |
+| Ten movement clips, converted from motion recordings (each file's first line names its recording) | Carnegie Mellon University Graphics Lab, CMU Motion Capture Database (mocap.cs.cmu.edu; created with funding from NSF EIA-0196217) | Free to use, also in commercial products; the data itself may not be resold, even converted. Not covered by the MIT license. | `templates/src/inkbeat/mocap/*.ts` |
 | Poppins (fonts) | Indian Type Foundry | SIL Open Font License 1.1; see `templates/public/fonts/OFL-Poppins.txt`. Not covered by the MIT license. | `templates/public/fonts/` |
 
 `core/shadows.ts` replaces three.js's interleaved gradient noise with 0.0 at runtime; no noise code is included.
