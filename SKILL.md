@@ -244,6 +244,7 @@ Hunt the next one with `scripts/flicker.py`, then crop the region over 3 frames 
   runbook stages are done, stale or partial and where to resume, and keeps the decisions log (autonomous-short.md).
 - **Close the loop:** add every published Short to `plan/analytics/shorts.json` (`plan/record.py`); `plan/studio_numbers.py` reads its
   numbers at 2 and 7 days from YouTube Studio; read `LATEST.md` before planning the next one (analytics-loop.md).
+- **Upload, only when ordered:** `plan/studio_upload.py` + `.js` fill in YouTube Studio in one go and read it back (references/upload.md).
 - **One chat per Short:** `short.py new <key>` writes its file and log; read `plan/ENGINE_GUIDE.md` instead of the source files.
 - **Three openings and one share moment before the voice** (`plan/shorts/_OPENINGS.md`, `_SHARE.md`).
 - A contract file + plan JSON per sequence + one owner per area (core, sets, cast, sequences, UI, audio).

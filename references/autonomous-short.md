@@ -146,7 +146,9 @@ Default: `python plan/short.py render <key>` (fast render, measured blur; render
 `out/<short>.mp4`, the cover, `seo.md`, `vo/<short>/script.txt`, the timings JSON, `vo/sfx_<short>/credits.txt`;
 the QA numbers; caveats (voice licence, what the flicker spikes are, the reference stays private).
 
-## 10. Upload (vidIQ connector, only when the user asks; on agents without vidIQ the user uploads by hand)
+## 10. Upload (only when the user asks; on agents without a browser tool or vidIQ the user uploads by hand)
+**With a browser the agent can run JavaScript in: [upload.md](upload.md)**: everything in one go, scheduling, "not made for kids" and hidden likes too, no daily limit of a tool.
+Without one, the vidIQ connector:
 1. `vidiq_social_account_list` (platform YOUTUBE) → the channel's `platformAccountId` and `canPublish`. If nothing is
    listed, `vidiq_connect_youtube_channel` gives a sign-in link the user opens.
 2. Video: `vidiq_video_upload` with `localFile` {path, sizeBytes, "video/mp4"} returns a resumable-upload start URL

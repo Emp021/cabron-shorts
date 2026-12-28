@@ -9,6 +9,17 @@ project. Every rule exists because a render was rejected without it.
 
 ## 🆕 What's new in version 3 (28 December 2026)
 
+### 3.1: uploading without the waiting
+
+The agent fills in YouTube Studio in one go, for one Short or a whole batch: title, description, cover, tags, "not made for kids", hidden like count, date and hour.
+It refuses the wrong channel, a wrong date and any field that does not read back as written. Only when you order it. Guide: [references/upload.md](references/upload.md).
+
+<img src="showcase/version-3.1/upload-before-after.svg" width="720" alt="Before: 215 separate browser actions for five Shorts. Now: one hand-over, one look, every field read back">
+
+It has passed on a copy of Studio's form (two videos filled in and scheduled in 20 seconds, without the upload itself) and its read-back on the real Studio. A first full upload with it is still to come, so look at the first one before you press Schedule.
+
+### 3.0
+
 **Characters move, hold things and speak like people now, and a Short renders about four times faster.**
 
 - **Real human movement:** falls, dances, sneaking and drunk walks come from studio recordings of real people. Ten are included, about 2,400 more
@@ -184,6 +195,7 @@ the agent if a new skill doesn't appear. Kept somewhere else? Set the environmen
 | Skill, scripts, starter project | ✅ | ✅ | ✅ | ✅ |
 | ElevenLabs voice-over (official plugin) | ✅ | ✅ | ✅ via hosted MCP | ✅ |
 | One-click YouTube upload (vidIQ) | ✅ | upload by hand | upload by hand | upload by hand |
+| Filling in YouTube Studio (`references/upload.md`) | ✅ with Claude in Chrome | needs a browser tool that runs JavaScript | same | same |
 
 Tested end to end in Claude Code (it made every Short in the showcase). Codex, OpenCode and Antigravity load the same
 folder; the install layout and script paths were checked for each, but no full Short has been made in them yet.
@@ -204,6 +216,7 @@ folder; the install layout and script paths were checked for each, but no full S
   - `audio-and-voice.md`: voice-over workflow, music, SFX levels, loudness;
   - `production.md`: plan-first workflow, gates, budget, privacy;
   - `script-voice.md`: how the narrator talks, six kinds of hooks, three openings, the share moment, the loop ending;
+  - `upload.md`: YouTube Studio filled in and read back in one go;
   - `analytics-loop.md`: log what each Short tried, read its numbers from YouTube Studio, read the report before the next one.
 - `templates/`: a Remotion 4 starter with the post chain (ink, grade, bloom, DOF), toon and painted materials, moods,
   cast lights, the shadow PCF patch, the beat camera rig and shot presets, arm IK, captions, a thick-liquid material,

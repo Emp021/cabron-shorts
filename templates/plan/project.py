@@ -1,6 +1,6 @@
 """What the tools need to know about this computer and this project, in one place.
 cfg()      inkbeat.config.json in the project folder (scripts/inkcfg.py init writes it). Beside the tool paths it may hold:
-             channel_id, channel_name   the YouTube channel whose numbers plan/studio_numbers.py reads
+             channel_id, channel_name   the YouTube channel whose numbers plan/studio_numbers.py reads and plan/studio_upload.py uploads to
              publish_time               when Shorts usually go public, e.g. "05:00 +05:00"
              narrator                   the name of the narrator voice (only for the notes)
              copy_from                  the Short a new one copies its layout from (default: first)

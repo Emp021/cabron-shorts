@@ -1,5 +1,19 @@
 # Changelog
 
+## Version 3.1 (28 December 2026)
+
+Uploading through YouTube Studio without waiting between steps. Picture: ["3.1"](README.md#31-uploading-without-the-waiting).
+
+- **`plan/studio_upload.py`** checks files, texts and dates and hands the videos to Studio on your own computer. It stops on a missing file, a past date, two videos at one time,
+  a Short that is already recorded, and texts YouTube would refuse.
+- **`plan/studio_upload.js`** fills in the form for one Short or a batch in one tab, goes on as soon as Studio is ready, and reads every field back before and after. It does not press
+  Schedule when something differs.
+- **Guide:** `references/upload.md`. New optional settings in `inkbeat.config.json`: `upload_language`, `upload_category`, `upload_ai`.
+- The "AI use" question stays blank unless the user has answered it. The pinned comment still comes after the video is public.
+- **Known limits:** Studio in English (US) only; needs an agent that can run JavaScript in your browser. It has passed on a copy of Studio's form (two videos filled in and scheduled in 20 seconds, without the upload itself) and its read-back on the real Studio. A first full upload with it is still to come, so look at the first one before you press Schedule.
+
+To update: replace the skill folder; in a running project copy the two files from `templates/plan/`.
+
 ## Version 3.0 (28 December 2026)
 
 Characters move, hold things and speak like people, a Short renders about four times faster, and one tool leads through every step.

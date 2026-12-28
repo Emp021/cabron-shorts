@@ -39,7 +39,7 @@ each moving prop really IN the hand; the sound mix numbers; flicker and pacing o
    Then `short.py preview`, look at its 5 sheets once, fix.
 5. Sound: cues -> sfx_find -> `short.py sound`. Music: a real track (`plan/shorts/<key>.json`).
 6. Final: `short.py render` does everything and refuses while a check is missing. Look at `out/<key>_same.jpg` only if it says DIFFERENT.
-7. Cover, seo.md, `plan/record.py`. Upload only if your file says the user ordered it.
+7. Cover, seo.md, `plan/record.py`. Upload only if your file says the user ordered it (the skill's references/upload.md).
 
 **Shared computer:** graphics work always behind the skill's gpu_lock.py `--poll 0.3` (short.py does it by itself); never stop other programs.
 **End:** report in five lines: what the Short is, what you checked, what is weakest, what you could not judge, where the files are.

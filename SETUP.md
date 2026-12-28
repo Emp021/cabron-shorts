@@ -144,6 +144,9 @@ Keep one narrator per channel.
 YouTube channel when Claude gives you the sign-in link. Claude asks before every publish. vidIQ can't set "made for
 kids" or pin a comment: do those in YouTube Studio after the upload.
 
+**YouTube Studio directly (optional, no extra service).** With Claude in Chrome, Claude can fill in Studio's own upload form in one go: put
+`channel_id` and `publish_time` into `inkbeat.config.json` and follow `references/upload.md`.
+
 Without these (or on an agent without them), the workflow still runs: give Claude your own voice-over WAV, word-timings JSON and script TXT, and
 upload the finished MP4 yourself.
 

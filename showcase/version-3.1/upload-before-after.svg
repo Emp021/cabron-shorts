@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="960" height="400" rx="14" fill="#14161c"/>
+<text x="40" y="52" fill="#9aa3b2" font-size="20">Before: five Shorts, step by step</text>
+<text x="40" y="112" fill="#ff8a7a" font-size="56" font-weight="700">215</text><text x="152" y="112" fill="#e8ebf1" font-size="22">separate browser actions</text>
+<g font-size="18" fill="#c5ccd8">
+<rect x="40" y="150" width="268" height="30" rx="6" fill="#4a2f35"/><text x="52" y="171">107 clicks and typed texts</text>
+<rect x="40" y="190" width="200" height="30" rx="6" fill="#4a2f35"/><text x="52" y="211">45 screenshots</text>
+<rect x="40" y="230" width="160" height="30" rx="6" fill="#4a2f35"/><text x="52" y="251">27 fixed waits</text>
+<rect x="40" y="270" width="250" height="30" rx="6" fill="#4a2f35"/><text x="52" y="291">17 rounds of thinking</text></g>
+<line x1="480" y1="36" x2="480" y2="330" stroke="#343a47" stroke-width="2"/>
+<text x="520" y="52" fill="#9aa3b2" font-size="20">Now: one hand-over for all of them</text>
+<g font-size="18" fill="#e8ebf1">
+<rect x="520" y="84" width="400" height="40" rx="8" fill="#23443a"/><text x="536" y="110">1. Check files, texts, dates</text>
+<rect x="520" y="134" width="400" height="40" rx="8" fill="#23443a"/><text x="536" y="160">2. Hand all videos to one Studio tab</text>
+<rect x="520" y="184" width="400" height="40" rx="8" fill="#23443a"/><text x="536" y="210">3. The form fills itself in, no fixed waits</text>
+<rect x="520" y="234" width="400" height="40" rx="8" fill="#23443a"/><text x="536" y="260">4. One look, then Schedule</text>
+<rect x="520" y="284" width="400" height="40" rx="8" fill="#23443a"/><text x="536" y="310">5. Every field is read back and compared</text></g>
+<text x="40" y="368" fill="#9aa3b2" font-size="16">Left: counted in the log of a real batch, 27 December 2026. Sending the video itself still takes as long as your line needs.</text>
+</svg>
