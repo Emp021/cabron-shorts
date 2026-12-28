@@ -4,7 +4,8 @@
     python plan/mix.py src/x/plan.gen.json vo/x/x_vo.wav <music> vo/sfx_x/picks_final.json vo/x/x_mix.wav vo/x/x_mix_final.wav <offset>
 
 Levels (audio-and-voice.md): one-shots peak ~8 dB under the voice peak (SOFT per cue), loudest 100 ms >= 6 dB under the speech RMS; music
-~10 dB under the speech with a 3 dB duck under the voice, a short fade-in and a fade-out.
+~10 dB under the speech with a 3 dB duck under the voice, a short fade-in and a fade-out. A whoosh is loudest ON its cut. Every sound is then
+checked against voice + music (plan/sound_check.py -> vo/x/sound_check.json).
 """
 import json
 import subprocess
@@ -19,6 +20,7 @@ from project import scripts  # noqa: E402
 
 sys.path.insert(0, str(scripts()))
 import sfx_files  # noqa: E402
+import sound_check as SC  # noqa: E402
 
 SR = 48000
 CUES: dict = {}
@@ -26,6 +28,7 @@ BEDS: dict = {}
 SKIP: set = set()  # cue ids to leave out
 MUSIC_DB, DUCK_DB = -10, 3  # a real full-band track sits audibly ~10 dB under the speech
 SOFT: dict = {}  # dB under the voice peak, per cue
+LEFT: list = []  # cues of the plan that got no sound (batch_sound.py)
 PAN: dict = {}  # left/right at the start and the end, per cue
 db = lambda x: 20 * np.log10(max(x, 1e-12))  # noqa: E731
 
@@ -145,7 +148,7 @@ def main(plan_p, vo_p, music_p, picks_p, out_p, master_p, offset="0"):
     if missing:
         raise SystemExit(f"no pick for: {', '.join(missing)}")
 
-    sfx = np.zeros((2, total))
+    sfx, placed, picks = np.zeros((2, total)), [], json.loads(Path(picks_p).read_text(encoding="utf8"))
     for cue in plan["sfx"]:
         if cue["id"] in SKIP:
             continue
@@ -158,11 +161,13 @@ def main(plan_p, vo_p, music_p, picks_p, out_p, master_p, offset="0"):
         p0, p1 = PAN.get(kind, (0, 0))
         pan = np.linspace(p0, p1, len(x))
         st = np.stack([x * np.sqrt(1 - pan), x * np.sqrt(1 + pan)])
-        a = int(max(0, t0) * SR)
+        at = max(0, SC.cut(plan, t0) - SC.loudest(x) if SC.base(kind) in SC.MOVES else t0)
+        a = int(at * SR)
+        placed.append((kind, t0, at, x, picks.get(kind, {}).get("file", kind)))
         b = min(total, a + len(x))
         if b > a:
             sfx[:, a:b] += st[:, : b - a]
-        print(f"{t0:6.2f}s {kind:9s} peak {db(np.abs(x).max()):6.1f} dBFS, loudest 100 ms {db(rms100_max(x)):6.1f} dBFS")
+        print(f"{at:6.2f}s {kind:9s} peak {db(np.abs(x).max()):6.1f} dBFS, loudest 100 ms {db(rms100_max(x)):6.1f} dBFS")
 
     mix = vo[None, :] + sfx
     # the music from the reference's offset
@@ -180,6 +185,7 @@ def main(plan_p, vo_p, music_p, picks_p, out_p, master_p, offset="0"):
     gain[:n0] *= np.linspace(0, 1, n0)
     gain[-n1:] *= np.linspace(1, 0, n1)
     mix += mus * gain
+    SC.save(Path(out_p).parent.name, SC.check(plan, placed, vo + (mus * gain).mean(axis=0), LEFT), len(placed))
     print(f"music: from {offset} s, bed {db(mus_rms * g):.1f} dBFS RMS (speech {db(speech_rms):.1f})")
     nf = int(0.08 * SR)
     mix[:, -nf:] *= np.linspace(1, 0, nf)

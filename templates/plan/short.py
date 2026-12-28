@@ -9,14 +9,14 @@ The work, step by step (long output goes to out/<key>_<step>.log, only what matt
   stills <key> [S01+S02]     full-size stills (0.25 and 0.85 of every shot) + closeups of all heads, hands and feet
   solid <key>                what goes through what, what flickers, and what touches nothing; all must end at 0
   preview <key>              the whole Short, sharp, half rate, + 5 picked sheets: look at them ONCE, here
-  sound <key>                effects, music, mix
+  sound <key>                effects, music, mix, and the check whether every sound is there and heard (plan/sound_check.py)
   render <key> [<key> ...]   the finished film: measured blur, fast render, sound, compared with the preview, numbers. Refuses when a check is missing
                              or older than the scenes (--force). Several keys run one after another; out/night.stop stops after the one in hand
   cover <key>                the cover from plan/shorts/<key>.json
 --as <name> writes to out/<name>... instead (tests)."""
 import datetime, json, os, re, subprocess, sys, time
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).parent)); import parts, share
+sys.path.insert(0, str(Path(__file__).parent)); import parts, share, sound_check
 from project import cfg, scripts, tools
 sys.stdout.reconfigure(encoding="utf8"); D = Path("plan/shorts"); A = sys.argv[1:]; Path("out").mkdir(exist_ok=True)
 opt = lambda n, d="": A[A.index("--" + n) + 1] if "--" + n in A else d
@@ -25,6 +25,7 @@ def size(p): p = Path(p); return p.stat().st_size if p.is_file() else 0
 def newer(a, b): return size(a) and size(b) and Path(a).stat().st_mtime >= Path(b).stat().st_mtime
 def stages(k):
     N = k.capitalize(); src = max((p.stat().st_mtime for p in Path(f"src/{k}").glob("*.ts*")), default=0); sol = Path(f"out/{k}_solid.log"); hits = re.findall(r"(\d+) visible", sol.read_text(errors="ignore"), re.I) if sol.exists() else []
+    sb = sound_check.bad(k); sc = [] if sb is None and size(f"out/{k}.mp4") else [("sound check", sb == [], "run `sound` again" if sb is None else "; ".join(sb))]   # films finished before the check existed are left alone
     old = lambda p: size(p) and Path(p).stat().st_mtime < src; mix, fin = f"vo/{k}/{k}_mix_final.wav", f"out/{k}.mp4"
     try: vid = json.load(open("plan/analytics/shorts.json", encoding="utf8")).get(k, {}).get("video", "")
     except OSError: vid = ""
@@ -33,7 +34,7 @@ def stages(k):
     pr = parts.check(k, "render" if size(f"src/{k}/Short.tsx") else "plan") if parts.need(k) else []; rv = [("parts review", not pr, f"{len(pr)} open (parts.py check {k})" if pr else "")] if parts.need(k) else []
     return [("script", size(f"vo/{k}/script.txt"), ""), *sm, ("voice", size(f"vo/{k}/{k}_vo_timings.json") or size(f"vo/{k}/{k}_timings.json"), ""), *rv, ("plan", size(f"src/{k}/plan.gen.ts"), ""), ("scenes", size(f"src/{k}/Short.tsx"), ""),
             ("solid check", bool(hits) and hits[-1] == "0", (f"{hits[-1]} visible collisions" if hits else "") + (", scenes changed since" if sol.exists() and sol.stat().st_mtime < src else "")),
-            ("touch check", bool(flat) and flat[-1] == "0", (f"{flat[-1]} things that flicker or touch nothing" if flat and flat[-1] != "0" else "") + (", scenes changed since" if fl.exists() and fl.stat().st_mtime < src else "")), ("preview", size(f"out/{k}_preview.mp4") or size(fin), "scenes changed since" if old(f"out/{k}_preview.mp4") else ""), ("sound", size(mix), ""),
+            ("touch check", bool(flat) and flat[-1] == "0", (f"{flat[-1]} things that flicker or touch nothing" if flat and flat[-1] != "0" else "") + (", scenes changed since" if fl.exists() and fl.stat().st_mtime < src else "")), ("preview", size(f"out/{k}_preview.mp4") or size(fin), "scenes changed since" if old(f"out/{k}_preview.mp4") else ""), ("sound", size(mix), ""), *sc,
             ("film", size(fin), "OLDER THAN THE SCENES" if old(fin) else "sound is newer" if size(fin) and size(mix) and not newer(fin, mix) else ""), ("cover", size(f"out/{k}_cover/{k}_cover.jpg"), ""), ("texts", size(f"out/{k}_cover/seo.md"), ""), ("uploaded", vid, vid)]
 def python():
     """a Python that has numpy and Pillow: this one, else one of the others installed (the default `python` here has none)"""
@@ -93,9 +94,9 @@ def do_preview(k):
     run(k, "sheets", [PYX, "plan/sheet.py", "pick", f"out/{o}_preview.mp4", f"out/{o}_pv"], tail=1)
     s = share.note(k); m = share.moment(k, s["words"]) if s else None
     if m: subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{min(m[0] + 0.7, length(k) / 30 - 0.2):.2f}", "-i", f"out/{o}_preview.mp4", "-frames:v", "1", f"out/{o}_share.jpg"]); print(f'share moment: out/{o}_share.jpg. Without sound, does it say "{s["message"]}"?')
-def do_sound(k): run(k, "sound", [PYX, "plan/batch_sound.py", k], keep=r"LUFS|speech|missing|MISSING|weak|rror", tail=2)
+def do_sound(k): run(k, "sound", [PYX, "plan/batch_sound.py", k], keep=r"LUFS|speech|missing|MISSING|weak|rror|sound check|takes turns", tail=2)
 def do_render(k):
-    o = NAME or k; st = {n: (ok, w) for n, ok, w in stages(k)}; no = [f"{n}: {st[n][1] or 'missing'}" for n in ("solid check", "touch check", "sound") if not st[n][0] or "since" in st[n][1]]; pv = Path(f"out/{o}_preview.mp4")
+    o = NAME or k; st = {n: (ok, w) for n, ok, w in stages(k)}; no = [f"{n}: {st[n][1] or 'missing'}" for n in ("solid check", "touch check", "sound", "sound check") if n in st and (not st[n][0] or "since" in st[n][1])]; pv = Path(f"out/{o}_preview.mp4")
     if not pv.exists() or pv.stat().st_mtime < max((p.stat().st_mtime for p in Path(f"src/{k}").glob("*.ts*")), default=0): no.append("preview: missing or older than the scenes")
     if no and "--force" not in A: sys.exit(f"{k}: NOT rendered. First: " + "; ".join(no))
     if not NAME: parts.gate(k, "render")

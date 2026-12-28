@@ -58,7 +58,9 @@
   cue.
 
 ## SFX sourcing: Openverse + Earshot (every video)
-Tools: **Openverse API** (search of openly licensed audio, used with CC0 = no credit needed, Freesound source) and
+Tools: **Openverse API** (search of openly licensed audio, used with CC0 = no credit needed, Freesound source; **10 searches a
+day without a key, 10,000 requests with a free one:** the user runs `sfx_find.py --key` once, types their email and clicks the
+link; the key stays in `~/.openverse.json`, never in the project, a chat or a repo) and
 **Earshot** (github.com/Leonxlnx/earshot, MIT: renders SFX in code and listens with CLAP). Earshot is installed in its
 own venv, `earshot_python` in `inkbeat.config.json` (default `~/tools/earshot/venv`; Python 3.11, `earshot[listen,mcp]`, CPU torch; models in
 `~/.cache/earshot/hf`). If it's missing, reinstall there: `python -m venv`, `pip install torch --index-url
@@ -100,6 +102,21 @@ Worked example: the splash Short (`examples/splash/plan/splash_cues.json`, `spla
 
 ## Master
 Two-pass `loudnorm` to **−14 LUFS integrated, −1 dBTP**, LRA ≤ 7. The picture ends ~0.7 s after the last word.
+
+## The sound check (runs by itself in `short.py sound`)
+`plan/sound_check.py` measures every placed sound against voice + music and writes `vo/<key>/sound_check.json`; `short.py render`
+refuses while a FAIL is open.
+- **FAIL no sound:** a cue was left out because no recording, or only a weak one, was found. Search again with other words.
+- **FAIL not heard / LOOK hardly heard:** 0 / 3 dB over voice + music is the line, in the best third of an octave from 250 Hz up (a
+  phone plays nothing below). Raise it (`SOFT`), move it into a pause, choose a brighter recording, or take the cue out of the plan.
+- **LOOK late:** the recording begins with silence. **LOOK off the cut:** a whoosh is loudest beside its cut.
+- On purpose? `python plan/sound_check.py <key> ok "<cue>@<s>" "why"`.
+- It cannot hear whether a sound is the RIGHT one. Nor can Earshot in a finished mix (28 Dec 2026: 0 of 3 planted mistakes found under
+  voice and music): choose by `z` before the mix, and let the user listen.
+
+**Whooshes:** the mixer puts the loudest point of a `whoosh` / `swish` on the cut nearest to its cue (0.25 s), not the start of the file.
+With `"takes": 4` in the cue list `sfx_find.py` keeps whoosh, whoosh_2, whoosh_3 ... and the Shorts take turns with them. A signature
+transition is the exception: `"sound": {"over": {"whoosh": "whoosh"}}` in the Short's json keeps one file.
 
 ## The sound step of `short.py`
 `python plan/short.py sound <key>` (`plan/batch_sound.py`, `plan/mix.py`) plays the plan's cues from **one library: everything `sfx_find.py` ever picked**

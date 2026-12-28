@@ -60,6 +60,14 @@ python -m venv $HOME\tools\earshot\venv
 
 The last line downloads its models (a few GB) into `~/.cache/earshot`. After that it can run offline.
 
+**Openverse key** (free, recommended): without a key Openverse allows 10 searches a day, too few for one Short. Run this yourself from the skill's folder, type your email, then click the link they send you:
+
+```powershell
+python scripts\sfx_find.py --key
+```
+
+The key is kept in `.openverse.json` in your user folder and found by itself. Do not paste it into a chat or put it into a project.
+
 **Sculta** (a 3D modeller for cars, machines and appliances, GPL-3.0-or-later, github.com/wrong-nebula/sculta). Needed as soon as a Short shows a
 vehicle or machine near the lens that you have no model of yet; the car example already includes its finished model. Install it in its own folder:
 
@@ -218,7 +226,7 @@ without it.
 | The PC lags during a render | Normal for big renders. Lower `--concurrency` (3 for tests), or ask Claude to pause. |
 | A render stops with a timeout | Keep `--timeout=240000`; for long Shorts use `render_chunks.ps1` (it restarts stuck chunks). |
 | Earshot tries to download every run | Set `$env:EARSHOT_OFFLINE='1'` after `earshot doctor --fetch` has finished once. |
-| Openverse returns errors | Anonymous limit ~20 requests/min; `sfx_find.py` waits and resumes. Re-runs reuse downloads. |
+| Openverse returns errors / "limit reached" | 10 searches a day without a key. Get the free one: `sfx_find.py --key` (above). Re-runs reuse downloads. |
 | Shazam finds no music | Common for re-pitched tracks: try the `pitch` argument, give Claude the track name, or pick a real library track in the same mood. |
 | ElevenLabs credits run out | Claude previews ~60 characters per voice before a full build; the Free plan is 10k credits/month. |
 | vidIQ upload says the limit is reached | The free plan allows 3 YouTube uploads a day. |

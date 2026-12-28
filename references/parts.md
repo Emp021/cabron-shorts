@@ -2,7 +2,7 @@
 
 <!-- written by `python plan/parts.py page` from plan/parts.json, do not edit -->
 Before a video is built, the agent goes through this whole list (`python plan/parts.py review KEY`) and decides on every line; the tools refuse to build and to render until that is done and
-the parts it chose are really found in the scenes. 21 parts are compulsory for every video, 24 as soon as the story has the thing they are for, 7 work by themselves.
+the parts it chose are really found in the scenes. 21 parts are compulsory for every video, 24 as soon as the story has the thing they are for, 8 work by themselves.
 
 ## Story and script
 | Part | Use it | How |
@@ -70,6 +70,7 @@ the parts it chose are really found in the scenes. 21 parts are compulsory for e
 ## Sound
 | Part | Use it | How |
 |---|---|---|
+| **Every sound is there and heard, a whoosh is loudest on its cut and takes turns** (`sound-check`) | built in | `short.py sound` runs it, `render` refuses on a FAIL; left on purpose: plan/sound_check.py KEY ok · [audio-and-voice.md](audio-and-voice.md) |
 | **Every effect from real recordings (Openverse + Earshot)** (`real-sfx`) | **always** | cues -> scripts/sfx_find.py; levels against the voice · [audio-and-voice.md](audio-and-voice.md) |
 | **A real track, about 10 dB under the voice** (`real-music`) | **always** | "music": [file, start] in plan/shorts/KEY.json · [audio-and-voice.md](audio-and-voice.md) |
 

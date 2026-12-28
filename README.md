@@ -11,11 +11,23 @@ project. Every rule exists because a render was rejected without it.
 
 **New on this page:** [six Shorts made with version 2](#version-2-six-shorts-from-december-2026), all public on YouTube.
 
+### 3.3: every sound is there, and you can hear it
+
+We measured the sound of 13 of our own finished Shorts. Of 343 planned sounds, 6 were missing without anybody noticing, and 9 could not be heard over the voice and music. So now:
+
+- **A sound check in every Short.** `short.py sound` measures every effect against voice and music, in the range a phone can play. `short.py render` refuses while one is missing or buried. On purpose? Say why, and it goes on.
+- **A whoosh is loudest on the cut.** Before, the loud part came about 0.2 s late. Several whooshes can take turns.
+- **Many more sounds to choose from.** Openverse allows 10 searches a day without a key, too few for one Short. `sfx_find.py --key` gets your own free key (10,000 requests a day).
+
+<img src="showcase/version-3.3/sound-before-after.svg" width="720" alt="Before: 6 of 343 sounds missing, 9 not heard, the whoosh loudest after the cut. Now: no render while a sound is missing or buried, and the whoosh is loudest on the cut">
+
+It measures; it cannot hear whether a sound is the *right* one. Listen before you publish. Guide: [references/audio-and-voice.md](references/audio-and-voice.md).
+
 ### 3.2: nothing is forgotten any more
 
 We checked 18 of our own videos and found parts of this skill that none of them had used, although some would have fitted. So now **every video starts with a review of every part**:
 
-- All 52 parts stand on one list: **[what they are and when they are used](references/parts.md)**. 21 are compulsory for every Short, 24 as soon as the story has the thing they are for, 7 work by themselves.
+- All parts (53 since 3.3) stand on one list: **[what they are and when they are used](references/parts.md)**. 21 are compulsory for every Short, 24 as soon as the story has the thing they are for, 8 work by themselves.
 - The agent decides on each line for *this* story: use it, and where, or not, and why. A "no" that the script speaks against ("taxi" in the text, no vehicle in the plan) is asked again.
 - **`short.py plan` refuses** until every line is decided. **`short.py render` refuses** until the chosen parts are really found in the scenes. Only you can leave a compulsory part out.
 - **Models in one line** (`core/glb.tsx`): a car, machine or appliance made with Sculta loads with `<Model file look />`.
@@ -256,7 +268,7 @@ folder; the install layout and script paths were checked for each, but no full S
   render → QA → cover/SEO → upload). `examples/splash/`: a complete worked Short with every plan and source file. `examples/sculta-car/`:
   a modelled hero car with a driver.
 - `scripts/pipeline/`: channel ranking, reference transcription, Shazam music matching, voice-over silence cut, word
-  alignment, chunked rendering, `progress.py` (where to resume a Short). `scripts/sfx_find.py` + `sfx_files.py`: sound effects from Openverse + Earshot.
+  alignment, chunked rendering, `progress.py` (where to resume a Short). `scripts/sfx_find.py` + `sfx_files.py`: sound effects from Openverse + Earshot; `templates/plan/sound_check.py`: is every one there and heard?
 - `scripts/` (Python 3 + numpy + ffmpeg):
   - `flicker.py VIDEO`: one-frame spikes and the broken-render-tab stride test (exit code 3 on a stride pattern);
   - `analyze_pacing.py VIDEO`: beats/min, % still, % fast, hard cuts, mean L\*;

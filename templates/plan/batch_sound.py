@@ -1,7 +1,7 @@
 """Sound of a Short: picks from one shared library (everything sfx_find.py ever picked, vo/sfx_*/picks*.json), levels, pans, a real track ~10 dB under the
 voice, master -14 LUFS / -1 dBTP.      python plan/batch_sound.py <key> [--check]     -> vo/<key>/<key>_mix_final.wav, vo/<key>/sfx_picks.json, credits
 """
-import glob, json, os, sys
+import glob, json, os, sys, zlib
 from pathlib import Path
 sys.stdout.reconfigure(encoding="utf8", errors="replace"); sys.path.insert(0, str(Path(__file__).parent))
 MUSIC, OVER, PREF = {}, {}, {}
@@ -38,6 +38,23 @@ def pick(lib, cue, key=""):
     return n, (c["batch"] if "batch" in c and (c["batch"].get("z") or 0) >= 2 else max(c.values(), key=lambda v: v.get("z") or 0))
 
 
+TURNS = ("whoosh",)   # sounds that take turns: whoosh, whoosh_2, whoosh_3 ... of the library (sfx_find.py with "takes": 4), another first one in every Short
+
+
+def turns(k, d, lib, out, soft, pan):
+    for n in TURNS:
+        cs = [c for c in d["sfx"] if c["id"] == n]
+        if n not in out or not cs or (k, n) in OVER or n in PREF: continue
+        fam, seen = [], set()
+        for i in [n] + sorted(i for i in lib if i.startswith(n + "_") and i[len(n) + 1:].isdigit()):
+            v = out[n] if i == n else pick(lib, i, k)[1]
+            if v and (v.get("z") or 0) >= 1.5 and v.get("title") not in seen: fam.append((i, v)); seen.add(v.get("title"))
+        for j, c in enumerate(cs):
+            i, v = fam[(zlib.crc32(k.encode()) + j) % len(fam)]; c["id"] = i; out[i], soft[i], pan[i] = v, soft[n], pan[n]
+        used = {c["id"] for c in cs}; print(f"{n}: takes turns between {', '.join(sorted(used))}")
+        if n not in used: del out[n]
+
+
 def main(k, check):
     plan = f"src/{k}/plan.gen.json"; d = json.loads(Path(plan).read_text(encoding="utf8")); lib = library(); out = {}; soft = {}; pan = {}
     for c in sorted({c["id"] for c in d["sfx"]}):
@@ -47,10 +64,10 @@ def main(k, check):
     print("left out:", sorted(set(miss)) or "none", "| music", m, "ok" if os.path.exists(m) else "MISSING")
     if check: return
     if not os.path.exists(m): sys.exit(f"music MISSING: {m}. Put a real track there or name another one in plan/shorts/{k}.json")
-    d["sfx"] = [c for c in d["sfx"] if c["id"] in out]; P = Path(f"vo/{k}"); (P / "sfx_picks.json").write_text(json.dumps(out, indent=1), encoding="utf8"); (P / "mix_plan.json").write_text(json.dumps(d), encoding="utf8")
+    left = [c for c in d["sfx"] if c["id"] not in out]; d["sfx"] = [c for c in d["sfx"] if c["id"] in out]; turns(k, d, lib, out, soft, pan); P = Path(f"vo/{k}"); (P / "sfx_picks.json").write_text(json.dumps(out, indent=1), encoding="utf8"); (P / "mix_plan.json").write_text(json.dumps(d), encoding="utf8")
     (P / "sfx_credits.txt").write_text("\n".join(f'{c}: "{v["title"]}" by {v.get("creator")} (CC0 via Openverse) {v.get("landing")}' if v["source"] == "openverse" else f"{c}: generated with Earshot" for c, v in sorted(out.items())) + "\n", encoding="utf8")
     import mix as X
-    X.SOFT, X.PAN = soft, pan
+    X.SOFT, X.PAN, X.LEFT = soft, pan, left
     X.main(str(P / "mix_plan.json"), f"vo/{k}/{k}_vo.wav", m, str(P / "sfx_picks.json"), f"vo/{k}/{k}_mix.wav", f"vo/{k}/{k}_mix_final.wav", str(t0))
 
 

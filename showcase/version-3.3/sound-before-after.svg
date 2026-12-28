@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="960" height="440" rx="14" fill="#14161c"/>
+<text x="40" y="52" fill="#9aa3b2" font-size="20">Before: 13 of our own Shorts, checked</text>
+<text x="40" y="114" fill="#ff8a7a" font-size="50" font-weight="700">6</text><text x="82" y="112" fill="#e8ebf1" font-size="20">sounds were missing, nobody noticed</text>
+<text x="40" y="172" fill="#ff8a7a" font-size="50" font-weight="700">9</text><text x="82" y="170" fill="#e8ebf1" font-size="20">could not be heard on a phone</text>
+<text x="40" y="232" fill="#e8ebf1" font-size="18">Whoosh: loudest 0.2 s after the cut</text>
+<path d="M150 344 L150.4 338.4 L153.8 338.2 L157.1 338.0 L160.5 338.1 L163.8 338.0 L167.2 338.2 L170.5 336.7 L173.9 336.9 L177.2 337.1 L180.6 336.5 L184.0 335.1 L187.3 335.1 L190.7 333.3 L194.0 329.4 L197.4 325.7 L200.7 321.2 L204.1 318.8 L207.5 315.2 L210.8 308.2 L214.2 304.4 L217.5 301.7 L220.9 296.1 L224.2 293.9 L227.6 297.4 L230.9 295.2 L234.3 296.7 L237.7 296.9 L241.0 286.0 L244.4 283.1 L247.7 283.8 L251.1 283.4 L254.4 282.0 L257.8 288.6 L261.1 288.5 L264.5 291.2 L267.9 291.7 L271.2 300.5 L274.6 300.3 L277.9 303.4 L281.3 304.4 L284.6 302.8 L288.0 290.4 L291.3 291.5 L294.7 285.8 L298.1 284.7 L301.4 291.2 L304.8 299.4 L308.1 307.4 L311.5 313.1 L314.8 314.9 L318.2 315.3 L321.6 320.0 L324.9 322.6 L328.3 328.7 L331.6 334.8 L335.0 336.9 L338.3 339.1 L341.7 340.4 L345.0 342.1 L348.4 342.6 L348 344 Z" fill="#a4525a"/>
+<line x1="190" y1="260" x2="190" y2="356" stroke="#e8ebf1" stroke-width="2" stroke-dasharray="5 4"/><text x="190" y="376" fill="#c5ccd8" font-size="16" text-anchor="middle">the cut</text>
+<line x1="480" y1="36" x2="480" y2="380" stroke="#343a47" stroke-width="2"/>
+<text x="520" y="52" fill="#9aa3b2" font-size="20">Now: checked every time, by itself</text>
+<g font-size="18" fill="#e8ebf1">
+<rect x="520" y="76" width="400" height="40" rx="8" fill="#23443a"/><text x="536" y="102">A sound is missing: no render</text>
+<rect x="520" y="126" width="400" height="40" rx="8" fill="#23443a"/><text x="536" y="152">Buried under voice and music: no render</text>
+<text x="520" y="232">Whoosh: loudest on the cut</text>
+</g>
+<path d="M622 344 L622.1 338.4 L625.4 338.2 L628.8 338.0 L632.1 338.1 L635.5 338.0 L638.9 338.2 L642.2 336.7 L645.6 336.9 L648.9 337.1 L652.3 336.5 L655.6 335.1 L659.0 335.1 L662.4 333.3 L665.7 329.4 L669.1 325.7 L672.4 321.2 L675.8 318.8 L679.1 315.2 L682.5 308.2 L685.8 304.4 L689.2 301.7 L692.6 296.1 L695.9 293.9 L699.3 297.4 L702.6 295.2 L706.0 296.7 L709.3 296.9 L712.7 286.0 L716.0 283.1 L719.4 283.8 L722.8 283.4 L726.1 282.0 L729.5 288.6 L732.8 288.5 L736.2 291.2 L739.5 291.7 L742.9 300.5 L746.2 300.3 L749.6 303.4 L753.0 304.4 L756.3 302.8 L759.7 290.4 L763.0 291.5 L766.4 285.8 L769.7 284.7 L773.1 291.2 L776.5 299.4 L779.8 307.4 L783.2 313.1 L786.5 314.9 L789.9 315.3 L793.2 320.0 L796.6 322.6 L799.9 328.7 L803.3 334.8 L806.7 336.9 L810.0 339.1 L813.4 340.4 L816.7 342.1 L820.1 342.6 L820 344 Z" fill="#3f8f73"/>
+<line x1="720" y1="260" x2="720" y2="356" stroke="#e8ebf1" stroke-width="2" stroke-dasharray="5 4"/><text x="720" y="376" fill="#c5ccd8" font-size="16" text-anchor="middle">the cut</text>
+<text x="40" y="414" fill="#9aa3b2" font-size="16">343 planned sounds in 13 finished Shorts, measured 28 December 2026. The curve is the real whoosh they used.</text>
+</svg>

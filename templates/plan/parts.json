@@ -60,7 +60,8 @@
  {"id": "stepped", "do": "when", "when": "a number, page, lamp or screen switches", "name": "Things that switch do not smear", "how": "`stepped(t)`", "guide": "render-and-qa.md", "proof": {"code": "stepped\\(", "say": "stepped(t)"}, "covers": ["src/inkbeat/core/blurPlan.ts"]}
 ]},
 {"name": "Sound", "items": [
- {"id": "real-sfx", "do": "always", "name": "Every effect from real recordings (Openverse + Earshot)", "how": "cues -> scripts/sfx_find.py; levels against the voice", "guide": "audio-and-voice.md", "proof": {"file": ["vo/{k}/sfx_picks.json", "vo/sfx_{k}/picks_final.json", "vo/sfx_{k}/picks.json", "vo/{k}/sfx_credits.txt"], "say": "picked sounds (vo/KEY/sfx_picks.json)"}, "covers": ["plan/batch_sound.py", "plan/mix.py"]},
+ {"id": "sound-check", "do": "built-in", "name": "Every sound is there and heard, a whoosh is loudest on its cut and takes turns", "how": "`short.py sound` runs it, `render` refuses on a FAIL; left on purpose: plan/sound_check.py KEY ok", "guide": "audio-and-voice.md", "covers": ["plan/sound_check.py"]},
+{"id": "real-sfx", "do": "always", "name": "Every effect from real recordings (Openverse + Earshot)", "how": "cues -> scripts/sfx_find.py; levels against the voice", "guide": "audio-and-voice.md", "proof": {"file": ["vo/{k}/sfx_picks.json", "vo/sfx_{k}/picks_final.json", "vo/sfx_{k}/picks.json", "vo/{k}/sfx_credits.txt"], "say": "picked sounds (vo/KEY/sfx_picks.json)"}, "covers": ["plan/batch_sound.py", "plan/mix.py"]},
  {"id": "real-music", "do": "always", "name": "A real track, about 10 dB under the voice", "how": "\"music\": [file, start] in plan/shorts/KEY.json", "guide": "audio-and-voice.md", "proof": {"json": "plan/shorts/{k}.json#music", "say": "\"music\" in plan/shorts/KEY.json"}}
 ]},
 {"name": "Checks before the render", "items": [

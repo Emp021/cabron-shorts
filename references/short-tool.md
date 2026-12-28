@@ -13,7 +13,7 @@ Read `plan/shorts/_HOW.md` first; it is the working order for the chat that make
 | `... stills <key> [S01+S02]` | full-size stills and close-ups of every head, hand and foot |
 | `... solid <key>` | what goes through what, what flickers, what touches nothing; must end at 0 |
 | `... preview <key>` | the whole Short, sharp, half rate, and 5 sheets of the frames that really differ: look once, here |
-| `... sound <key>` | effects, music, mix at -14 LUFS |
+| `... sound <key>` | effects, music, mix at -14 LUFS, and the sound check: every sound there and heard? `render` refuses if not |
 | `... render <key>` | measured blur, fast render, sound, comparison with the approved preview, the numbers; refuses while a check is missing or older than the scenes, or a part you chose is not found in them |
 | `... cover <key>`, `... status`, `... log <key> "..."` | the cover, what is done and what is next, the notes |
 

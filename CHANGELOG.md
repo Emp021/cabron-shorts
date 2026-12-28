@@ -1,5 +1,20 @@
 # Changelog
 
+## Version 3.3 (28 December 2026)
+
+Every sound of a Short is checked before it can be rendered. Measured on 13 finished Shorts with 343 planned sounds: 6 had been left out without anybody noticing (4 Shorts), 9 could not be heard over voice and music (7 Shorts).
+Picture: ["3.3"](README.md#33-every-sound-is-there-and-you-can-hear-it).
+
+- **The sound check** (`plan/sound_check.py`, runs inside `short.py sound`): FAIL when a cue has no sound or is not louder than voice + music in any band from 250 Hz up (what a phone plays); LOOK when it is hardly heard, begins late,
+  is a whoosh beside its cut, or the same whoosh for the third time. `short.py render` refuses while a FAIL is open. Left on purpose: `python plan/sound_check.py KEY ok "cue@time" "why"`.
+- **Whooshes:** the loudest point lands on the nearest cut (0.25 s), no longer the start of the file. `"takes": 4` in the cue list keeps up to four recordings, and they take turns.
+- **Free Openverse key:** `sfx_find.py --key` (your email, one link to click). It stays in `~/.openverse.json`, outside every project. Without it everything works as before.
+- **Fixed:** the guide said Openverse allows about 20 searches a minute. Without a key it is 10 a day, so the later sounds of a Short were refused one after the other. The search now stops at the limit and says so.
+- **Known limits:** it measures, it does not know whether a sound is the right one. We also tried Earshot on a finished mix with three planted mistakes: under voice and music it found none, so choose by its score before the mix, and listen.
+  No Short has been published with this check yet; it was tested on copies of finished ones and with 22 planted cases.
+
+**Updating a project you already have:** replace the skill folder and copy `sound_check.py`, `mix.py`, `batch_sound.py`, `short.py` and `parts.json` from `templates/plan/`. A Short in progress then needs `short.py sound KEY` once more; finished films are left alone.
+
 ## Version 3.2 (28 December 2026)
 
 Every part of the skill is looked at for every video. A check of 18 finished Shorts showed eight parts that none of them had used; now nothing can be skipped silently.
