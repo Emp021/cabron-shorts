@@ -17,6 +17,7 @@ import { Captions, makeChunks } from "../inkbeat/core/captions";
 import type { Word } from "../inkbeat/core/captions";
 import { CastLight } from "../inkbeat/core/castLight";
 import { useFonts } from "../inkbeat/core/frame";
+import { useModelsReady } from "../inkbeat/core/glb";
 import { handWorld, reachRig } from "../inkbeat/core/ik";
 import type { MoodPreset } from "../inkbeat/core/moods";
 import { setProbe } from "../inkbeat/core/probe";
@@ -86,10 +87,10 @@ export type Built = { FRAMES: number; animals: string[]; camOf: (id: string, t: 
 const DUR: Record<string, number> = { PUSH: 0.7, PULL: 0.75, ORBIT: 0.85, CRANE: 0.9, TILT: 0.7 };
 const WHIP = 6;
 const soft = (inn: string) => inn === "whip" || inn === "push";
-/** joins: setups that continue the lens of the one before (no push frame on that join); movers: what moves faster than the lens */
-export const buildShort = (o: { plan: Plan; moods: Record<string, MoodPreset>; setups: Record<string, Setup>; joins?: string[]; movers?: (id: string, t: number) => V3[]; animals?: string[] }): Built => {
+/** joins: setups that continue the lens of the one before (no push frame on that join); movers: what moves faster than the lens; models: .glb files in public/ (core/glb.tsx) */
+export const buildShort = (o: { plan: Plan; moods: Record<string, MoodPreset>; setups: Record<string, Setup>; joins?: string[]; movers?: (id: string, t: number) => V3[]; animals?: string[]; models?: string[] }): Built => {
   const { plan: P, setups: SETUPS, moods } = o, { SHOTS, BEATS, FPS, WORDS, DURATION } = P, { TOTAL, S, E } = timeline(P), JOIN = new Set(o.joins ?? []), BLEND = 2 / FPS;
-  const CHUNKS = makeChunks(WORDS as unknown as Word[], TOTAL), LAST = (WORDS[WORDS.length - 1][2] as number) + 0.45, ANIMALS = o.animals ?? [];
+  const CHUNKS = makeChunks(WORDS as unknown as Word[], TOTAL), LAST = (WORDS[WORDS.length - 1][2] as number) + 0.45, ANIMALS = o.animals ?? [], MODELS = o.models ?? [];
   for (const sh of SHOTS) if (!SETUPS[sh.id]) throw new Error(`no setup for ${sh.id}`);
   const key = (w: string) => norm(w.split(" ")[0]);
   for (const b of BEATS) { const sh = SHOTS.find((s) => s.id === b.shot)!; if (b.t > sh.t + 1e-3 && !SETUPS[b.shot].keys?.[key(b.word)]) throw new Error(`${b.shot}: no camera key for beat "${b.word}"`); }
@@ -122,7 +123,7 @@ export const buildShort = (o: { plan: Plan; moods: Record<string, MoodPreset>; s
     return <AbsoluteFill style={{ opacity }}><View mood={m} cam={cam} t={t} focus={St.focus(t)} blur={St.blur}>{St.scene({ t, cam })}{at ? <CastLight at={at} cam={cam.pos} mood={m} rimBack={St.rimBack} /> : null}</View></AbsoluteFill>;
   };
   const shotAt = (t: number) => { let i = 0; while (i + 1 < SHOTS.length && t >= SHOTS[i + 1].t) i++; return i; };
-  const useReady = () => { const a = useFonts(), b = useAnimalsReady(ANIMALS); return a && (ANIMALS.length === 0 || b); };
+  const useReady = () => { const a = useFonts(), b = useAnimalsReady(ANIMALS), c = useModelsReady(MODELS); return a && (ANIMALS.length === 0 || b) && c; };
   const blur = () => planBlur({ frames: Math.round(TOTAL * FPS), camAt: (t) => { const i = shotAt(t); return { shot: i, cam: withTransition(i, t, camI(i, t)) }; }, movers: (t) => (o.movers ? o.movers(SHOTS[shotAt(t)].id, t) : []) });
   const Short: React.FC<ShortProps> = ({ noCaptions = false, plan, step = 1 }) => {
     const ready = useReady(), g = useCurrentFrame();

@@ -2,6 +2,7 @@
   python plan/short.py new <key> --idea "..." [--slot 2027-01-09] [--like first] [--title "..."] [--note "..."] [--upload]
   python plan/short.py log <key> "<decision or state>"
   python plan/short.py status [<key>]        what is done, read from the files themselves
+  python plan/short.py review <key>             EVERY part the skill has, one line each: decide on each before anything is built (plan/parts.py). `plan` and `render` refuse without it
 The work, step by step (long output goes to out/<key>_<step>.log, only what matters is printed):
   openings <key>             three openings as clips side by side, with the facts; then:  pick <key> B "why" [--user]
   plan <key>                 timings + plan/<key>_plan_src.py -> plan.gen.ts, then every word and camera key checked
@@ -15,9 +16,9 @@ The work, step by step (long output goes to out/<key>_<step>.log, only what matt
 --as <name> writes to out/<name>... instead (tests)."""
 import datetime, json, os, re, subprocess, sys, time
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).parent)); import share
+sys.path.insert(0, str(Path(__file__).parent)); import parts, share
 from project import cfg, scripts, tools
-sys.stdout.reconfigure(encoding="utf8"); D = Path("plan/shorts"); A = sys.argv[1:]
+sys.stdout.reconfigure(encoding="utf8"); D = Path("plan/shorts"); A = sys.argv[1:]; Path("out").mkdir(exist_ok=True)
 opt = lambda n, d="": A[A.index("--" + n) + 1] if "--" + n in A else d
 now = lambda: datetime.datetime.now().strftime("%d %b %H:%M")
 def size(p): p = Path(p); return p.stat().st_size if p.is_file() else 0
@@ -29,7 +30,8 @@ def stages(k):
     except OSError: vid = ""
     fl = Path(f"out/{k}_touch.log"); flat = [str(int(a) + int(b)) for a, b in re.findall(r"(\d+) SAME PLACE, (\d+) NOT TOUCHING", fl.read_text(errors="ignore"))] if fl.exists() else []
     sm = [("share moment", not share.check(k)[0], ""), ("opening chosen", bool(own(k).get("opening")), "")] if (D / f"{k}.md").exists() else []
-    return [("script", size(f"vo/{k}/script.txt"), ""), *sm, ("voice", size(f"vo/{k}/{k}_vo_timings.json") or size(f"vo/{k}/{k}_timings.json"), ""), ("plan", size(f"src/{k}/plan.gen.ts"), ""), ("scenes", size(f"src/{k}/Short.tsx"), ""),
+    pr = parts.check(k, "render" if size(f"src/{k}/Short.tsx") else "plan") if parts.need(k) else []; rv = [("parts review", not pr, f"{len(pr)} open (parts.py check {k})" if pr else "")] if parts.need(k) else []
+    return [("script", size(f"vo/{k}/script.txt"), ""), *sm, ("voice", size(f"vo/{k}/{k}_vo_timings.json") or size(f"vo/{k}/{k}_timings.json"), ""), *rv, ("plan", size(f"src/{k}/plan.gen.ts"), ""), ("scenes", size(f"src/{k}/Short.tsx"), ""),
             ("solid check", bool(hits) and hits[-1] == "0", (f"{hits[-1]} visible collisions" if hits else "") + (", scenes changed since" if sol.exists() and sol.stat().st_mtime < src else "")),
             ("touch check", bool(flat) and flat[-1] == "0", (f"{flat[-1]} things that flicker or touch nothing" if flat and flat[-1] != "0" else "") + (", scenes changed since" if fl.exists() and fl.stat().st_mtime < src else "")), ("preview", size(f"out/{k}_preview.mp4") or size(fin), "scenes changed since" if old(f"out/{k}_preview.mp4") else ""), ("sound", size(mix), ""),
             ("film", size(fin), "OLDER THAN THE SCENES" if old(fin) else "sound is newer" if size(fin) and size(mix) and not newer(fin, mix) else ""), ("cover", size(f"out/{k}_cover/{k}_cover.jpg"), ""), ("texts", size(f"out/{k}_cover/seo.md"), ""), ("uploaded", vid, vid)]
@@ -73,6 +75,7 @@ def do_plan(k):
     if (D / f"{k}.md").exists() and "--force" not in A:   # Shorts made with `new`: the share moment is settled before anything is built
         bad = share.check(k)[0] + ([] if own(k).get("opening") else ["no opening chosen out of three yet (plan/shorts/_OPENINGS.md)"])
         if bad: sys.exit(f"{k}: NOT planned:\n  " + "\n  ".join(bad))
+    parts.gate(k, "plan")   # no --force: only the user can leave a compulsory part out (parts.py waive)
     run(k, "plan", [PYX, f"plan/{k}_plan_src.py", next(p for p in (f"vo/{k}/{k}_vo_timings.json", f"vo/{k}/{k}_timings.json") if size(p)), f"src/{k}/plan.gen.ts"], keep=r"beats|fast|WARN|warn|longest|rror", tail=2)
     wav = f"vo/{k}/{k}_vo.wav"
     if size(wav): run(k, "mouth", [PYX, "plan/mouth.py", wav, next(p for p in (f"vo/{k}/{k}_vo_timings.json", f"vo/{k}/{k}_timings.json") if size(p)), f"src/{k}/mouth.gen.ts"], tail=1)
@@ -95,6 +98,7 @@ def do_render(k):
     o = NAME or k; st = {n: (ok, w) for n, ok, w in stages(k)}; no = [f"{n}: {st[n][1] or 'missing'}" for n in ("solid check", "touch check", "sound") if not st[n][0] or "since" in st[n][1]]; pv = Path(f"out/{o}_preview.mp4")
     if not pv.exists() or pv.stat().st_mtime < max((p.stat().st_mtime for p in Path(f"src/{k}").glob("*.ts*")), default=0): no.append("preview: missing or older than the scenes")
     if no and "--force" not in A: sys.exit(f"{k}: NOT rendered. First: " + "; ".join(no))
+    if not NAME: parts.gate(k, "render")
     t0 = time.time(); b = bundle(k); N = k.capitalize(); pl = f"out/{o}_blur.json"
     run(k, "blur", ["node", "plan/blur_auto.mjs", "--serve", b, "--comp", f"{N}ShortSub", "--out", pl], keep="exposures|rror", gpu="final"); tot = length(k)
     for a in range(0, tot, 240): run(k, f"render{a:04d}", ["node", "plan/fast_render.mjs", "--serve", b, "--comp", f"{N}ShortSub", "--plan", pl, "--own-plan", "--out", f"out/{o}_silent.mp4", "--work", f"out/{o}_fast", "--from", a, "--to", min(tot, a + 240)], keep="rror|piece", gpu="final")
@@ -104,7 +108,8 @@ def do_render(k):
     run(k, "qa", [PYX, "plan/short_qa.py", f"out/{o}.mp4"], keep=".", ok=(0, 1)); print(f"{k}: out/{o}.mp4 finished in {(time.time() - t0) / 60:.0f} min")
 def do_cover(k): bundle(k); run(k, "cover", [PYX, "plan/batch_cover.py", k], tail=1)
 NAME = opt("as"); STEPS = {"openings": do_openings, "pick": do_pick, "plan": do_plan, "stills": do_stills, "solid": do_solid, "preview": do_preview, "sound": do_sound, "render": do_render, "cover": do_cover}
-if A[:1] and A[0] in STEPS:
+if A[:1] == ["review"] and len(A) > 1: parts.review(A[1])
+elif A[:1] and A[0] in STEPS:
     ks = [x for x in A[1:] if Path(f"src/{x}").is_dir()] if A[0] == "render" else A[1:2]
     if not ks: sys.exit("which Short?")
     for k in ks:
@@ -122,6 +127,7 @@ Read `plan/shorts/_HOW.md` first.
 - **Copy the layout of:** src/{opt('like', cfg().get('copy_from', 'first'))}/ and plan/{opt('like', cfg().get('copy_from', 'first'))}_plan_src.py (same engine)
 - **Share moment** (plan/shorts/_SHARE.md, before the voice): to WHOM, with what message, at which words -> "share" in plan/shorts/{k}.json
 - **Opening** (plan/shorts/_OPENINGS.md, before the voice): three as clips, one chosen
+- **Parts review** (compulsory, once the script is written): `python plan/short.py review {k}`: every part of the skill, used or not, and why. Nothing is planned or rendered without it
 - **Say to the main chat / user:** {opt('note') or 'nothing special'}
 
 ## Log (newest last)

@@ -60,8 +60,8 @@ python -m venv $HOME\tools\earshot\venv
 
 The last line downloads its models (a few GB) into `~/.cache/earshot`. After that it can run offline.
 
-**Sculta** (optional; a 3D modeller for hero props such as cars and machines, GPL-3.0-or-later, github.com/wrong-nebula/sculta).
-Skip it unless you want to model new props: the car example already includes its finished model. Install it in its own folder:
+**Sculta** (a 3D modeller for cars, machines and appliances, GPL-3.0-or-later, github.com/wrong-nebula/sculta). Needed as soon as a Short shows a
+vehicle or machine near the lens that you have no model of yet; the car example already includes its finished model. Install it in its own folder:
 
 ```powershell
 npm install --prefix $HOME\tools\sculta sculta-3d@0.4.7

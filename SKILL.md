@@ -51,6 +51,11 @@ to resume).
 `templates/src/first/`: a small example Short on the newest way of working; copy its layout. `examples/splash/`: the full source of an
 older shipped Short (narration, planner, scenes, cues, mix, cover, SEO); see its README.
 
+## Every video starts with the parts review (compulsory)
+Go through EVERY part of this skill before you build: `python plan/short.py review <key>` (the list: [parts.md](references/parts.md)). ALWAYS = in every video. WHEN = used as soon
+as the story has that thing; if not, write down why. Only the user can leave a compulsory part out. `short.py plan` and `render` refuse until every line is decided and the
+chosen parts are found in the scenes. Without `short.py` (long form, own scripts): `plan/parts.py`. A new part of the skill gets a line in `plan/parts.json`.
+
 ## 0. Start every new project from `templates/`
 `templates/` is a Remotion 4 starter with the whole look already wired. For a new project:
 1. Copy the contents of `templates/` into the new project folder and run `npm install` (the one install this skill
@@ -77,9 +82,7 @@ older shipped Short (narration, planner, scenes, cues, mix, cover, SEO); see its
      elder). Design your own cast by changing the overrides; keep every character of a film in one family
      (characters.md). `DemoCast` shows the three in one light.
 
-For a target look, give Claude 5-10 frames from videos you like, for private analysis only: measure light, color and
-pacing, but don't copy their characters, designs, sets or other distinctive elements. Keep the frames outside the
-project and its git repo, and never ship or publish them.
+For a target look: 5-10 frames from videos you like, to measure light, color and pacing only. Never copy their characters or sets, never ship the frames.
 
 ## 1. Two grammars: pick the right one
 **Shorts (vertical), the viral 3D cartoon cadence** (measured on a sample of popular 3D cartoon Shorts):
@@ -142,8 +145,7 @@ Haze, wide bloom, heavy depth of field, grain and lifted blacks read as cheap. T
   only stands and turns its head reads as a doll.
 - **Props: dress from the prop library first** (`src/inkbeat/props/`: 57 real-scale props on painted maps with relief,
   seeded variation, 11 of them detailed `Hero...` versions for anything within ~4 m of the lens; new props join its catalogue and pass the prop sheet; sets-and-materials.md, "The prop library").
-- **Hero props (optional):** model a car, machine or appliance in Sculta instead of stacking boxes (sets-and-materials.md,
-  "Hero props in Sculta"; `examples/sculta-car/`).
+- **Vehicles, machines, appliances near the lens** are modelled in Sculta, not stacked from boxes: `<Model file look />` (`core/glb.tsx`; sets-and-materials.md).
 - **Animals: start from the animal kit** (`plan/animal/` + `src/inkbeat/animal/`: cow, dog, wolf, Doberman and its puppy, husky; new species from a
   species file), and pass its turnaround + walk check before any shot (characters.md, "Animals").
 
@@ -247,12 +249,10 @@ Hunt the next one with `scripts/flicker.py`, then crop the region over 3 frames 
 - **Upload, only when ordered:** `plan/studio_upload.py` + `.js` fill in YouTube Studio in one go and read it back (references/upload.md).
 - **One chat per Short:** `short.py new <key>` writes its file and log; read `plan/ENGINE_GUIDE.md` instead of the source files.
 - **Three openings and one share moment before the voice** (`plan/shorts/_OPENINGS.md`, `_SHARE.md`).
-- A contract file + plan JSON per sequence + one owner per area (core, sets, cast, sequences, UI, audio).
 - A pilot (~80 s or the first 15 s of a Short) under the new rules, shown before rolling out.
 - Shared sets change only additively: a new variant flag that defaults to the old behavior.
 - A typecheck gate before every bundle (one syntax error in an auto-loaded module breaks everyone's bundle).
-- Sub-agents burn budget fast (many in parallel can use up a usage window in well under an hour): default to none, at
-  most 2–3; at most 3 images per step.
+- Sub-agents burn budget fast: default to none, at most 2–3; at most 3 images per step.
 - If asked to work autonomously, don't stop for gates. Confirm a defect still exists before fixing it. For a whole
   Short from a channel or video link, follow references/autonomous-short.md step by step.
 - Camera keys named after words fire only if that word and occurrence exist; furniture against a wall sits ≥ 1 cm

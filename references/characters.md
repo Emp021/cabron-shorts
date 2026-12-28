@@ -52,7 +52,7 @@ elbows and knees), and old `armL: [..]` poses still work.
 - **Action (argument 0..1 through the move):** jump, throw, kick, punch, trip, flail; push, pull, carry.
 - **Between poses:** `act(t, [[0, MOVES.stand()], [0.8, MOVES.point()], ...])` eases with a small overshoot (`springy`);
   `layer(base, over)` puts an arm action on a walk; `alive(rig, t)` adds breathing and weight shifts to holds.
-- **Overlapping action (optional, off by default):** `act(t, keys, 1)` lets the hips lead and the chest, head, arms and hands
+- **Overlapping action (give it to every hand-made move the viewer watches, 0.4-0.7; without the number it is off):** `act(t, keys, 1)` lets the hips lead and the chest, head, arms and hands
   arrive 0.04-0.14 s later, so a gesture flows instead of every part stopping at once. Use 0.5-1 on standing gestures, 0.5
   at most when the character ends lying face down (a palm dipped 2.9 cm under the floor at 1, 0 at 0.5). Measured on crawl,
   kneel, crouch, sit and pick up: no extra floor contact error. Leave it at 0 when a hand must land exactly on a word.

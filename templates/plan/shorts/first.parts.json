@@ -1,0 +1,112 @@
+{
+ "parts": {
+  "reference": {
+   "do": "no",
+   "text": "an example of our own, nobody gave a video"
+  },
+  "sequel": {
+   "do": "no",
+   "text": "it stands alone, there is no part 2"
+  },
+  "speaking-mouth": {
+   "do": "use",
+   "text": "S03: the old lady says nice day"
+  },
+  "moves": {
+   "do": "use",
+   "text": "you stand with the coffee, then the recorded slip; lady and kid stand",
+   "sure": true
+  },
+  "body-lag": {
+   "do": "no",
+   "text": "nobody gets up or turns by hand here: the only big movement is the recorded slip"
+  },
+  "alive": {
+   "do": "use",
+   "text": "everybody who stands and waits, S01 to S03"
+  },
+  "recorded-moves": {
+   "do": "use",
+   "text": "S04: the slip on the peel, BANANA"
+  },
+  "faces": {
+   "do": "use",
+   "text": "S02 smug to happy, S03 the lady, S04 the fall"
+  },
+  "holds": {
+   "do": "use",
+   "text": "S01 and S02: the coffee cup, CUP"
+  },
+  "keep-apart": {
+   "do": "no",
+   "text": "nobody walks, all three stand on open pavement"
+  },
+  "own-cast": {
+   "do": "use",
+   "text": "cast.tsx: you, the lady, the kid"
+  },
+  "animal-kit": {
+   "do": "no",
+   "text": "only three people and a banana peel"
+  },
+  "living-nature": {
+   "do": "no",
+   "text": "a paved town street between house fronts, no lawn or tree near the lens"
+  },
+  "rocks": {
+   "do": "no",
+   "text": "a town street, nothing rocky"
+  },
+  "water": {
+   "do": "no",
+   "text": "a dry town street"
+  },
+  "mist": {
+   "do": "no",
+   "text": "a clear day, nothing falls into water"
+  },
+  "liquid": {
+   "do": "no",
+   "text": "the coffee stays in the cup, it flies as one thing"
+  },
+  "hero-props": {
+   "do": "no",
+   "text": "no prop of the library stands within 4 m of the lens"
+  },
+  "own-close-props": {
+   "do": "no",
+   "text": "the cup and the peel are simple shapes in cast.tsx"
+  },
+  "modelled-machine": {
+   "do": "no",
+   "text": "no vehicle or machine in the picture"
+  },
+  "real-door": {
+   "do": "no",
+   "text": "nobody goes through a door"
+  },
+  "stepped": {
+   "do": "no",
+   "text": "nothing switches or counts"
+  },
+  "engine-tests": {
+   "do": "no",
+   "text": "the engine stays as it is"
+  },
+  "upload": {
+   "do": "no",
+   "text": "an example, never uploaded"
+  },
+  "painted-surfaces": {
+   "do": "use",
+   "text": "the street and house fronts of the demo set",
+   "in": [
+    "src/demo/Street.tsx"
+   ]
+  },
+  "opening-sign": {
+   "do": "waived",
+   "text": "the starter's example, older than this rule"
+  }
+ }
+}

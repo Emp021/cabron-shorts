@@ -106,11 +106,13 @@ on the painted maps with relief. Import from `./inkbeat/props`; each takes `{ p,
   (never Math.random). The loaf test: a crust with browned blotches, score cuts and flour specks read as bread; the
   generic "sand" tile read as an orange ball.
 
-## Hero props in Sculta (optional)
+## Hero props in Sculta (vehicles, machines, appliances near the lens)
 Boxes and cylinders are fine for the set, but the one to three hard objects a Short is about (a car, a machine, an appliance)
 look like stacked blocks. [Sculta](https://github.com/wrong-nebula/sculta) turns a one-page text script into a clean `.glb` in
 about a second. It is a separate tool under GPL-3.0-or-later: install it yourself (SETUP.md), never copy its code into a
-project or this skill. The skill works without it.
+project or this skill. The skill works without it, but then say so: the parts review asks for a modelled vehicle or machine whenever one is near the lens.
+- **Use it in one line:** put the `.glb` into `public/`, name it in `buildShort({ ..., models: ["taxi/taxi.glb"] })`, then `<Model file="taxi/taxi.glb" look={{ body: { c: "#f2b632", tex: "metal", bump: 0.3 }, tyre: { c: "#24242a" } }} />`; `useGlb(file)`
+  gives the parts by name, for wheels that turn (`src/inkbeat/core/glb.tsx`). Keep every model and its script: the next Short uses it again.
 - **Not for** characters, animals, faces, foliage or cloth: use the kits above.
 - Worked example: `examples/sculta-car/` (script, `.glb`, the loader, paint, glass, turning wheels, a driver who holds the wheel).
 - One named part per material. In React give each part its own `M` with our textures: ink and relief work on it unchanged.

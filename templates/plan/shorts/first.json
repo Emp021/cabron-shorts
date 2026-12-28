@@ -1,11 +1,63 @@
 {
+ "finding": "the example Short: no numbers of its own (yours: what the last Shorts showed, and what this one tests)",
+ "hooks": [
+  {
+   "kind": "2 a warning (what-if)",
+   "line": "There is a banana on this street, and you have not seen it yet."
+  },
+  {
+   "kind": "4 worst moment",
+   "line": "You are in the air, and your coffee is higher than you are."
+  },
+  {
+   "kind": "3 flat result",
+   "line": "This man lost his coffee, his shoe and his good name in two seconds."
+  },
+  {
+   "kind": "1 everyday",
+   "line": "If you see a banana peel on the street, most people would just walk around it."
+  },
+  {
+   "kind": "5 object becomes",
+   "line": "This banana is about to become the most famous thing on the street."
+  }
+ ],
+ "loop": "\"And now the whole street knows your name\" -> the street nobody was watching in the first line",
  "openings": {
-  "A": { "kind": "2 a warning", "odd": "a peel lies right in front of a man who looks at his coffee" },
-  "B": { "kind": "4 worst moment", "odd": "he is in the air and his coffee is higher than he is" },
-  "C": { "kind": "3 flat result", "odd": "he lies on the street and an old lady looks down at him" }
+  "A": {
+   "kind": "2 a warning",
+   "odd": "a peel lies right in front of a man who looks at his coffee"
+  },
+  "B": {
+   "kind": "4 worst moment",
+   "odd": "he is in the air and his coffee is higher than he is"
+  },
+  "C": {
+   "kind": "3 flat result",
+   "odd": "he lies on the street and an old lady looks down at him"
+  }
  },
- "opening": { "id": "A", "why": "the peel is in the first picture and he does not see it", "by": "me", "when": "example" },
- "share": { "to": "the friend who trips over nothing", "message": "this is you every single morning", "kind": "you", "words": "the whole street knows your name" },
- "music": ["public/music/track.mp3", 0],
- "cover": { "at": "S04:0.45", "lines": ["ONE BANANA", "ONE COFFEE"] }
+ "opening": {
+  "id": "A",
+  "why": "the peel is in the first picture and he does not see it",
+  "by": "me",
+  "when": "example"
+ },
+ "share": {
+  "to": "the friend who trips over nothing",
+  "message": "this is you every single morning",
+  "kind": "you",
+  "words": "the whole street knows your name"
+ },
+ "music": [
+  "public/music/track.mp3",
+  0
+ ],
+ "cover": {
+  "at": "S04:0.45",
+  "lines": [
+   "ONE BANANA",
+   "ONE COFFEE"
+  ]
+ }
 }

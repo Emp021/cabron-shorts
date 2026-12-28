@@ -11,6 +11,17 @@ project. Every rule exists because a render was rejected without it.
 
 **New on this page:** [six Shorts made with version 2](#version-2-six-shorts-from-december-2026), all public on YouTube.
 
+### 3.2: nothing is forgotten any more
+
+We checked 18 of our own videos and found parts of this skill that none of them had used, although some would have fitted. So now **every video starts with a review of every part**:
+
+- All 52 parts stand on one list: **[what they are and when they are used](references/parts.md)**. 21 are compulsory for every Short, 24 as soon as the story has the thing they are for, 7 work by themselves.
+- The agent decides on each line for *this* story: use it, and where, or not, and why. A "no" that the script speaks against ("taxi" in the text, no vehicle in the plan) is asked again.
+- **`short.py plan` refuses** until every line is decided. **`short.py render` refuses** until the chosen parts are really found in the scenes. Only you can leave a compulsory part out.
+- **Models in one line** (`core/glb.tsx`): a car, machine or appliance made with Sculta loads with `<Model file look />`.
+
+<img src="showcase/version-3.2/parts-before-after.svg" width="720" alt="Before: 8 parts never used in 18 videos. Now: a review of every part before each video, and no render without it">
+
 ### 3.1: uploading without the waiting
 
 The agent fills in YouTube Studio in one go, for one Short or a whole batch: title, description, cover, tags, "not made for kids", hidden like count, date and hour.

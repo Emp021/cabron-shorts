@@ -13,12 +13,17 @@ Is there a file `plan/shorts/_MINE.md`? Read it too: this project's own rules (c
 **Never skipped, whatever it costs:** solid_check at 0 visible collisions; `closeups.py` at full size (hands, faces, feet); frame 0 and the cover at full size;
 each moving prop really IN the hand; the sound mix numbers; flicker and pacing on the finished file.
 
+**Every part of the skill is looked at, in every Short.** After the script: `python plan/short.py review <key>` prints all of them (moves, nature, water, models, checks ...). ALWAYS = compulsory; only the
+user can leave one out. WHEN = compulsory as soon as it is true for this story, otherwise you write down why not. Answer all in one go: `python plan/parts.py set <key> -` with lines `use ID "S03: where"` / `no ID "why"`.
+`plan` refuses without it; `render` refuses until what you chose is really found in the scenes. Never answer from habit: read the script beside the list, and prefer a part that says "no video has used it yet" when it fits.
+
 **Steps** (rules in the skill `cabron-shorts`, references/autonomous-short.md; read only the section you are in)
 0. Read `plan/analytics/LATEST.md` (newest numbers; plan/studio_numbers.py writes it) and `python plan/share.py list`: say in your log which finding this Short follows or tests.
 1. Script (references/script-voice.md; first line: the hook-writer skill if installed, else its section "Five hooks, keep one"; **the moment somebody sends to one person: plan/shorts/_SHARE.md**, `python plan/share.py check <key>` must say ok before
    the voice is made) -> `vo/<key>/script.txt`.
    **Before the voice: three openings as clips, one chosen** (plan/shorts/_OPENINGS.md; `short.py openings <key>`, `short.py pick <key> B "why"`). User there? Send the clip and let
    the user pick; nobody there: choose yourself by the rules there and go on. The voice: `narrator_voice_id` in inkbeat.config.json, one take, at most two.
+   **Then the parts review** (above): it decides what this Short is built with.
 2. `vo_prep.py` -> timings; `plan/<key>_plan_src.py` -> `src/<key>/plan.gen.ts`; `python plan/batch_words.py <key>` must print no bad word.
 3. Scenes with `buildShort` from src/batch/engine.tsx: copy the layout of the Short named in your file (the starter's own example: src/first, plan/first_plan_src.py). Counters and switching things take `stepped(t)`.
    **Who says it, says it:** when the voice speaks a character's own words ("where to?", "the airport"), that character's mouth speaks them:

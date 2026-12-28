@@ -1,5 +1,23 @@
 # Changelog
 
+## Version 3.2 (28 December 2026)
+
+Every part of the skill is looked at for every video. A check of 18 finished Shorts showed eight parts that none of them had used; now nothing can be skipped silently.
+Picture: ["3.2"](README.md#32-nothing-is-forgotten-any-more).
+
+- **The parts review** (`plan/parts.py`, `short.py review KEY`): all 52 parts of the skill in `plan/parts.json`, as a page: `references/parts.md`. ALWAYS = compulsory, WHEN = compulsory as soon as it is true
+  for the story, built in = works by itself.
+- **Two locks:** `short.py plan` refuses while a line is undecided; `short.py render` refuses while a chosen part is not found in the scenes, a check is missing or older than the scenes. `--force` does not open them;
+  only the user can leave a compulsory part out (`parts.py waive`).
+- It asks again when a "no" does not fit the script or the scenes, when one reason was copied for many parts, and when the skill has got a new part since.
+- **New in `plan/shorts/<key>.json`:** `finding` (which number this Short follows), `hooks` (five first lines of five kinds), `loop` (what the last line returns to).
+- **`parts.py report`** shows which video used what, and what nobody has used yet. **`parts.py audit`** fails when a file of the starter belongs to no part, so a later update cannot be forgotten.
+- **Fixed:** the first `short.py` command in a new project stopped because the `out` folder was not there yet.
+- **`core/glb.tsx`:** finished models (.glb, for example from Sculta) in one line; `buildShort({ models: [...] })` waits for them.
+- **Known limits:** the tool sees that a part is in the scene code, not whether it is used well. Look at the pictures.
+
+**Updating a project you already have:** copy `plan/parts.py`, `plan/parts.json` and the other changed files from `templates/`. Videos that were finished before need no review: `python plan/parts.py older KEY KEY2`.
+
 ## Version 3.1.1 (28 December 2026)
 
 The upload helper works on the real YouTube Studio now. A first test there found two faults that the copy of Studio's form had hidden.

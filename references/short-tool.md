@@ -7,13 +7,14 @@ Read `plan/shorts/_HOW.md` first; it is the working order for the chat that make
 | Command | What it does |
 |---|---|
 | `python plan/short.py new <key> --idea "..."` | the Short's own file; also writes `plan/ENGINE_GUIDE.md` (every move, face, prop, set and helper in one short list: read it instead of the source) |
+| `... review <key>` | **compulsory, once the script is written:** every part of the skill, one line each ([parts.md](parts.md)); you decide on each. Answers: `python plan/parts.py set <key> -`, one a line: `use ID "S03: where"` or `no ID "why"` |
 | `... openings <key>`, `... pick <key> B "why"` | three openings as 3-second clips side by side, before any voice is made; then the choice |
-| `... plan <key>` | timings -> plan, lip track, and a check of every word and camera key; refuses a new Short without a share moment and a picked opening |
+| `... plan <key>` | timings -> plan, lip track, and a check of every word and camera key; refuses a Short without a share moment, a picked opening and a finished parts review |
 | `... stills <key> [S01+S02]` | full-size stills and close-ups of every head, hand and foot |
 | `... solid <key>` | what goes through what, what flickers, what touches nothing; must end at 0 |
 | `... preview <key>` | the whole Short, sharp, half rate, and 5 sheets of the frames that really differ: look once, here |
 | `... sound <key>` | effects, music, mix at -14 LUFS |
-| `... render <key>` | measured blur, fast render, sound, comparison with the approved preview, the numbers; refuses while a check is missing or older than the scenes |
+| `... render <key>` | measured blur, fast render, sound, comparison with the approved preview, the numbers; refuses while a check is missing or older than the scenes, or a part you chose is not found in them |
 | `... cover <key>`, `... status`, `... log <key> "..."` | the cover, what is done and what is next, the notes |
 
 Try it: `python plan/short.py plan first`, `stills first`, `openings first`, `preview first`. `sound` and `render` need a voice
@@ -24,7 +25,10 @@ A new Short: `src/<key>/index.ts` with `batchRoot("<Key>", buildShort({ plan, mo
 
 ## `plan/shorts/<key>.json`
 ```json
-{ "openings": { "A": { "kind": "1 everyday", "odd": "..." }, "B": {}, "C": {} },
+{ "finding": "what this Short follows or tests from the newest numbers",
+  "hooks": [{ "kind": "2 what-if", "line": "..." }, "... five, each of another kind (1-6)"],
+  "loop": "last line -> what it returns to in the first",
+  "openings": { "A": { "kind": "1 everyday", "odd": "..." }, "B": {}, "C": {} },
   "share": { "to": "the friend who trips over nothing", "message": "this is you every morning", "kind": "you", "words": "..." },
   "music": ["public/music/track.mp3", 0], "sound": { "over": { "growl": "bear" } },
   "cover": { "at": "S04:0.45", "lines": ["ONE BANANA", "ONE COFFEE"] } }

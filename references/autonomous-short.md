@@ -58,6 +58,8 @@ still run every check below. End with the deliverables list, the QA numbers and 
   - **Loop:** the last sentence, and what it returns to in the first
   - **Opening tag:** the 1–3 words painted in the first shot that the voice does not say there (shorts.md, "Tag discipline")
 - `vo/<short>/script.txt` = exactly the spoken words.
+- **Then the parts review, compulsory:** `python plan/short.py review <short>` lists every part this skill has ([parts.md](parts.md)). Decide on each line for THIS story, with the shot or with the
+  reason. It replaces remembering: a part that is not decided stops the plan, a part that was chosen and not built stops the render.
 
 ## 2. Voice-over (ElevenLabs MCP)
 - Voice: the channel's own narrator if `inkbeat.config.json` has `narrator_voice_id` (a voice designed for the channel

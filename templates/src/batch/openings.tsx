@@ -5,6 +5,7 @@
 import React from "react";
 import { AbsoluteFill, Composition, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadAnimals, useAnimalsReady } from "../inkbeat/animal/Animal";
+import { useModelsReady } from "../inkbeat/core/glb";
 import { Captions, makeChunks } from "../inkbeat/core/captions";
 import type { Word } from "../inkbeat/core/captions";
 import { CastLight } from "../inkbeat/core/castLight";
@@ -21,11 +22,11 @@ export const guessWords = (line: string, rate = 3.5): Word[] => {
   let t = 0;
   return w.map((x, i) => { const a = t, b = t + size[i] * k; t = b + (/[,;:]$/.test(x) ? 0.12 : /[.?!]$/.test(x) ? 0.25 : 0); return [x, a, b]; });
 };
-export const openRoot = (name: string, moods: Record<string, MoodPreset>, open: Record<string, Opening>, animals: string[] = []): React.FC => {
+export const openRoot = (name: string, moods: Record<string, MoodPreset>, open: Record<string, Opening>, animals: string[] = [], models: string[] = []): React.FC => {
   const N = 45, Open: React.FC<{ ids: string[] }> = ({ ids }) => {
-    const f = useFonts(), a = useAnimalsReady(animals), n = useCurrentFrame(), id = ids[Math.min(ids.length - 1, Math.floor(n / N))], t = (n % N) / useVideoConfig().fps, o = open[id];
+    const f = useFonts(), a = useAnimalsReady(animals), g = useModelsReady(models), n = useCurrentFrame(), id = ids[Math.min(ids.length - 1, Math.floor(n / N))], t = (n % N) / useVideoConfig().fps, o = open[id];
     if (!o) throw new Error(`no opening ${id}: ${Object.keys(open).join(" ")}`);
-    if (!f || (animals.length && !a)) return <AbsoluteFill style={{ background: "#000" }} />;
+    if (!f || !g || (animals.length && !a)) return <AbsoluteFill style={{ background: "#000" }} />;
     const words = guessWords(o.line), m = moods[o.mood], cam = o.cam(t), at = o.cast ? o.cast(t) : null;
     return <AbsoluteFill style={{ background: "#000" }}><View key={id} mood={m} cam={cam} t={t} focus={o.focus(t)} blur={o.blur ?? 0.7}>{o.scene(t)}{at ? <CastLight at={at} cam={cam.pos} mood={m} /> : null}</View><Captions chunks={makeChunks(words, 9)} t={t} until={words[words.length - 1][2] + 0.4} /></AbsoluteFill>;
   };
