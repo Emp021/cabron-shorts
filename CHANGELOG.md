@@ -1,5 +1,15 @@
 # Changelog
 
+## Version 3.1.1 (28 December 2026)
+
+The upload helper works on the real YouTube Studio now. A first test there found two faults that the copy of Studio's form had hidden.
+
+- **Tags:** Studio turns the text into tags only when the field loses the focus; the helper now leaves the field before it checks them. In 3.1 it stopped here.
+- **Date:** the calendar takes a date only when its little form is submitted, not on Enter. In 3.1 the date stayed as it was, and the helper refused to go on.
+- Tested on the real Studio with a private clip: everything up to the Schedule button in 13 seconds, read back correctly. The Schedule click and a batch have passed on a copy of Studio's form only.
+
+To update: replace the skill folder; in a running project copy `templates/plan/studio_upload.js`.
+
 ## Showcase (28 December 2026)
 
 Six published Shorts made with version 2 are now on the front page and in `showcase/README.md`: Blizzard, Hummingbird, Hair, Owl, Thoughts and Dog's Nose. Pages only; the skill itself is still 3.1.

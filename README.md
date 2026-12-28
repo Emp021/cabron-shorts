@@ -18,7 +18,9 @@ It refuses the wrong channel, a wrong date and any field that does not read back
 
 <img src="showcase/version-3.1/upload-before-after.svg" width="720" alt="Before: 215 separate browser actions for five Shorts. Now: one hand-over, one look, every field read back">
 
-It has passed on a copy of Studio's form (two videos filled in and scheduled in 20 seconds, without the upload itself) and its read-back on the real Studio. A first full upload with it is still to come, so look at the first one before you press Schedule.
+Tested on the real Studio with a private clip (28 December 2026): title, description, cover, tags, settings, date and hour filled in and read back in 13 seconds. The last click, Schedule, and a whole batch have passed on a copy of Studio's form only, so look at the first one before you press Schedule.
+
+**3.1.1 repairs it:** in 3.1 the helper stopped at the tags and could not set the date on the real Studio. If you have 3.1, replace `plan/studio_upload.js`.
 
 ### 3.0
 

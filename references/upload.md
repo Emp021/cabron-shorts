@@ -34,4 +34,4 @@ The wrong channel, a file that did not arrive intact, a field that does not read
 - The pinned comment: a scheduled video takes none before it is public.
 - Copyright: "No issues found" at the end of the checks. Scheduling goes on while they still run, so read it back before the video goes public.
 
-Tested on a copy of Studio's form (two videos in 20 seconds without the upload itself; each refusal above provoked) and, on the real Studio, for step 6 and the calendar. The speed of the upload is still that of your line.
+Tested on the real Studio with a private clip: the form filled in, dated and read back in 13 seconds, up to the Schedule button, and step 6. The Schedule click and a batch have passed on a copy of Studio's form only (two videos in 20 seconds; each refusal above provoked), so look at the first one yourself. The speed of the upload is still that of your line.

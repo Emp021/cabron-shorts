@@ -34,14 +34,14 @@ const fill=async k=>{const m=M.videos[k],d=D(),b=A('#textbox',d),bad=[],ok=(v,n)
  if(m.ai==='no'){const a=radio('VIDEO_HAS_ALTERED_CONTENT_NO',d);a?.click();ok(a&&await until(()=>on(a),3000),'AI use')}
  const lk=A('ytcp-checkbox-lit',d).find(c=>/how many viewers like/i.test(c.innerText));if(lk&&on(lk))($('[role=checkbox]',lk)||lk).click();ok(lk&&await until(()=>!on(lk),3000),'hidden likes');
  const tc=$('#tags-container',d),cl=$('#clear-button',tc);if(vis(cl)){cl.click();await until(()=>!tags(d),3000)}
- const ti=$('input#text-input',tc);ti.focus();ti.value=m.tags+',';fire(ti,'input');ok(await until(()=>tags(d)===m.tags,5000),'tags');ti.blur();
+ const ti=$('input#text-input',tc);ti.focus();ti.value=m.tags+',';fire(ti,'input');await S(100);ti.blur();ok(await until(()=>tags(d)===m.tags,5000),'tags');
  if(m.language)ok(await pick(LANG,m.language,d),'language');if(m.category)ok(await pick(CAT,m.category,d),'category');
  ok(!/must be|couldn.t be uploaded|too (big|large)/i.test(nz($('ytcp-thumbnail-uploader',d)?.innerText)),'cover');if(bad.length)throw Error(k+' wrong: '+bad.join(', '))};
 const date=async k=>{const m=M.videos[k],d=D(),ex=()=>A('#second-container-expand-button, #second-container ytcp-icon-button',d).find(vis);
  for(let i=0;i<8&&!pk(d)&&!ex();i++){const n=$('#next-button',d);if(vis(n))n.click();await until(()=>pk(d)||ex(),1200)}
  if(!pk(d)){ex()?.click();await until(()=>pk(d),6000,'the schedule fields')}const p=pk(d);
  if(nz($('#datepicker-trigger',p).innerText)!==m.date){$('#datepicker-trigger',p).click();const cal=()=>A('ytcp-date-picker input').find(vis),c=await until(cal,5000,'the calendar');
-  c.focus();c.value=m.date;fire(c,'input','change','enter');await until(()=>nz($('#datepicker-trigger',p).innerText)===m.date,3000);c.blur();
+  c.focus();c.value=m.date;fire(c,'input','change');await S(100);c.closest('form')?.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));const set=()=>nz($('#datepicker-trigger',p).innerText)===m.date;if(!await until(set,1500)){fire(c,'enter');await until(set,1500)}c.blur();
   if(cal())c.closest('tp-yt-paper-dialog')?.close?.();if(await until(()=>!cal(),1500)===null)throw Error('calendar still open: click an empty spot, then run U.time()')}
  await time(k)};
 const time=async k=>{const m=M.videos[k],p=pk(D()),ti=inp(p),it=()=>A('tp-yt-paper-item').filter(vis).find(x=>nz(x.innerText)===m.time);
