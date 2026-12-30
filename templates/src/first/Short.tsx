@@ -6,7 +6,7 @@ import * as PLAN from "./plan.gen";
 import { CUP, CupShape, KID, LADY, Peel, YOU } from "./cast";
 import { add, buildShort, clamp, E_, handOf, headAt, lookAt, Man, reach, timeline, up } from "../batch/engine";
 import type { Rig, Setup, V3, Who } from "../batch/engine";
-import { Street } from "../demo/Street";
+import { Street, StreetBoard } from "../demo/Street";
 import { faceAt } from "../inkbeat/char/emotions";
 import { holdDirs } from "../inkbeat/char/hold";
 import { motionOf } from "../inkbeat/char/motion";
@@ -39,20 +39,20 @@ const SETUPS: Record<string, Setup> = {
     base: () => aim([0.55, 1.35, 4.3], [-0.2, 0.95, -0.6], 44, 0.46),
     keys: { seen: { to: () => aim([0.35, 0.95, 2.6], [-0.12, 0.5, 0.1], 42, 0.5), dur: 0.8 } },
     focus: (t) => (t > word("seen") ? PEEL : headAt(you(t))), cast: (t) => headAt(you(t)),
-    scene: ({ t }) => (<><Street /><Peel p={PEEL} yaw={0.4} /><Man {...you(t)} t={t} face={E_("happy", { lookY: -0.6 })} holds={{ R: CUP }} /></>),
+    scene: ({ t }) => (<><Street t={t} /><StreetBoard p={[0.4, 0.16, -2.35]} text="MONDAY 8:59" /><Peel p={PEEL} yaw={0.4} /><Man {...you(t)} t={t} face={E_("happy", { lookY: -0.6 })} holds={{ R: CUP }} /></>),
   },
   S02: {
     mood: "day", blur: 1.0,
     base: () => aim([-0.1, 1.4, 0.75], [-0.24, 1.24, -1.1], 40, 0.5),
     keys: { seconds: { to: () => aim([-0.05, 1.55, 0.45], [-0.32, 1.5, -1.2], 40, 0.42), dur: 0.7 } },
     focus: (t) => headAt(you(t)), cast: (t) => headAt(you(t)),
-    scene: ({ t }) => (<><Street /><Man {...you(t)} t={t} face={faceAt(t, [[0, E_("smug", { lookY: -0.5 })], [word("seconds"), E_("happy"), 0.15]])} holds={{ R: CUP }} /></>),
+    scene: ({ t }) => (<><Street t={t} /><Man {...you(t)} t={t} face={faceAt(t, [[0, E_("smug", { lookY: -0.5 })], [word("seconds"), E_("happy"), 0.15]])} holds={{ R: CUP }} /></>),
   },
   S03: {
     mood: "day", blur: 1.0,
     base: (t) => aim([0.55, 1.5, 1.35 - 0.2 * up(t, S("S03"), 1.8)], [1.0, 1.38, -1.0], 40, 0.42),
     focus: (t) => headAt(lady(t)), cast: (t) => headAt(lady(t)),
-    scene: ({ t }) => (<><Street /><Man {...lady(t)} name="lady" t={t} face={say(t, word("nice") - 0.06, word("day") + 0.35, E_("happy"))} /></>),
+    scene: ({ t }) => (<><Street t={t} /><Man {...lady(t)} name="lady" t={t} face={say(t, word("nice") - 0.06, word("day") + 0.35, E_("happy"))} /></>),
   },
   S04: {
     mood: "golden", blur: 0.7,
@@ -60,7 +60,7 @@ const SETUPS: Record<string, Setup> = {
     keys: { name: { to: () => aim([0.3, 1.3, 5.0], [0.05, 0.62, 0], 47, 0.46), dur: 0.7 } },
     focus: (t) => (t < T_SLIP ? headAt(faller(t)) : PEEL), cast: (t) => (t < T_SLIP + 0.2 ? headAt(faller(t)) : null),
     shake: (t) => { const u = t - T_SLIP - 0.55; return u > 0 && u < 0.3 ? Math.sin(u * 40) * (1 - u / 0.3) : 0; },
-    scene: ({ t }) => { const c = cupFly(t), u = clamp((t - T_SLIP) / 0.4); return (<><Street /><Peel p={add(PEEL, [0.1 * u, 0, 0.9 * u])} yaw={0.4 + 5 * u} />
+    scene: ({ t }) => { const c = cupFly(t), u = clamp((t - T_SLIP) / 0.4); return (<><Street t={t} /><Peel p={add(PEEL, [0.1 * u, 0, 0.9 * u])} yaw={0.4 + 5 * u} />
       <Man {...faller(t)} t={t} face={faceAt(t, [[0, E_("happy")], [T_SLIP - 0.05, E_("terror"), 0.08], [T_SLIP + 0.7, E_("dizzy"), 0.12]])} holds={t < T_SLIP ? { R: CUP } : undefined} />
       {t >= T_SLIP ? <group position={c.p} rotation={c.r} userData={{ flies: true }}><CupShape /></group> : null}
       <Man {...lookAt(stand(LADY, LP, -0.5, t), PEEL, 0.8 * up(t, T_SLIP, 0.4))} name="lady" t={t} face={faceAt(t, [[0, E_("happy")], [T_SLIP + 0.1, E_("shocked"), 0.12]])} />

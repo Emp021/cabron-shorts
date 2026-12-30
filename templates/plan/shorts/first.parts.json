@@ -105,8 +105,8 @@
    ]
   },
   "opening-sign": {
-   "do": "waived",
-   "text": "the starter's example, older than this rule"
+   "do": "use",
+   "text": "S01: the board behind you says MONDAY 8:59, he is late"
   }
  }
 }

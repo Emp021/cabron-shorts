@@ -162,7 +162,8 @@ Without one, the vidIQ connector:
 4. `vidiq_social_post_draft_create`: title, description (`text`), tags, `privacyStatus` (the user's choice),
    `categoryId` 1 (Film & Animation), `thumbnailImageId`. Show the draft and wait for the user's yes on it, then
    `vidiq_social_post_publish`, then poll `vidiq_social_post_status` until it has a `postUrl`.
-5. vidIQ can't set "made for kids" or pin a comment: the user does both in YouTube Studio. The free vidIQ plan allows
+5. vidIQ can't set "made for kids" or pin a comment. [upload.md](upload.md) sets "not made for kids" in YouTube Studio by itself; the comment is posted and pinned once the
+   video is public (a scheduled video takes none before), by the agent when the user approved its text, else by the user. The free vidIQ plan allows
    3 YouTube uploads a day.
 
 ## PowerShell gotchas met on this PC

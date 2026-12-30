@@ -26,7 +26,10 @@ P.BEATS = [
     (("seconds", 1), "PUSH", "on your face"),
     (("name", 1), "PUSH", "on you, on the ground"),
 ]
-P.TAGS = []
+P.TAGS = [
+    # what the voice does not say: he is late (the board in S01 shows it)
+    (("banana", 1), "MONDAY 8:59", "the board behind you", "joke"),
+]
 P.ACCENT = []
 P.SFX = [
     (("banana", 1), "steps", "", 0.0),

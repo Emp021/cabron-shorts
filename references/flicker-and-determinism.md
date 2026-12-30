@@ -54,3 +54,26 @@ Rules:
 4. Locate the object: render a still with a debug pick at the pixel (log every object under it: distance, geometry
    type and size, material). Two hits at the same distance = z-fighting; a segmented plane = cloth.
 5. To see whether an artifact is ink, render once with the outline off, then raise one edge threshold at a time.
+
+## The eight causes, and the rule behind each fix
+1. **Per-tab state.** Remotion renders with several browser tabs; any three.js state initialized once per tab differs
+   between tabs. **Every frame must be a pure function of the frame number**: no `Math.random`, `Date`,
+   `performance.now`, no one-time-initialized objects whose state changes later, no caches keyed by `Object3D.id`,
+   nothing mutated only on some frames. Example: a shadow camera whose projection was computed once → recompute and
+   call `updateProjectionMatrix()` every render.
+2. **GPU overload.** Three renders in parallel × concurrency 8 lost GL state: every 8th frame went dark. **One render
+   on the GPU at a time** (a lock, see render-and-qa.md); concurrency ≤ 8 for finals, ≤ 3 for tests.
+3. **Camera drift** makes screen-space ink and bloom crawl on fine detail → long-form held frames are perfectly still;
+   Shorts move but use motion blur.
+4. **Dotted ink**: double-sided wavy planes (curtains) → one flat normal per double-sided mesh in the normal pass;
+   object boundaries → object-id edges; sub-pixel sticks → skip ink below a projected thickness; grazing planes → turn
+   off the one-sided depth-jump test; animated grain or ink wobble → 0.
+5. **Z-fighting**: coplanar overlapping boxes (wall corners from two boxes sharing a face, ground slabs whose tops
+   meet) → offset ≥ 1 cm, start the second wall behind the first; decals ≥ 3–4 mm proud; live mirrors off when unused.
+   Bars and frames must only touch, never overlap (overlaps inked a flickering black blob).
+6. **Shadow crawl**: snap the shadow box to whole shadow texels and quantize its size; patch three's screen-locked PCF
+   dither (it crawls under any camera move).
+7. **Memory**: a per-object material cache grew every shot → the browser ran out of memory. Bound every cache.
+8. **Strobing**: fast periodic motion (anything cycling at ~4 Hz) and very fast lens moves read as flicker even with
+   motion blur: cycles ≤ ~2 Hz, big moves ≥ ~0.85 s.
+Hunt the next one with `scripts/flicker.py`, then crop the region over 3 frames.

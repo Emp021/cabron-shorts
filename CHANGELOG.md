@@ -1,5 +1,28 @@
 # Changelog
 
+## Version 3.4 (30 December 2026)
+
+The agent looks at its own pictures before you do, and the checks say where they are blind.
+Picture: ["3.4"](README.md#34-the-agent-looks-first-you-no-longer-find-the-obvious-faults).
+
+**New**
+- **`plan/eyes.py`**, part of `short.py stills`: one page per shot with a side view of everybody who sits, lies or leans, and a written answer to each. `preview` and `render` refuse while a page is open. A page that looks the same after a change keeps its answer.
+- **`short.py look KEY S05@0.3`**: a quick look while you build (packs in about 10 s instead of 40). **`short.py solid KEY --quick`**: 1 to 6 minutes while scenes still change; the long check now says how far it is.
+- **`plan/pace.py`** measures the preview (the plan's estimate was too low: 32 % fast promised, 41 % real) and names the shots that are too fast.
+- **`plan/gpu_test.mjs`**: no graphics card = build here, check and render elsewhere. **DRAFT mark** on a film made with a plain `npx remotion render`.
+- **Sign check** in `touch_check.mjs`: a sign that is covered, cut off or too small through the whole Short is reported.
+- `MOVES.lieFront({ look: 1 })`, `reachW` (a hand of a lying or falling body), `sky: false` for rooms without a view, `phoneBack` (a phone turned to its owner).
+
+**Fixed**
+- `solid_check.mjs` said 0 although big things were marked `solid: false`: it now names them and does not pass. It also reports a head bent back so far that the neck comes out through the chin.
+- `reach()` missed its target on lying bodies without a word; now it says so.
+- Captions joined two sentences after a closing quotation mark. The book stack flickered from far away. `closeups.py` crashed on a head beside the lens, and `stills` went on without its sheets.
+- The example Short follows the skill's own rules: a sign in its first shot, a living tree and grass. The guide no longer says that the comment is always pinned by hand.
+
+**Known limits:** the page must be looked at honestly, the tool cannot see it for you. Hair and cloth going through things, and gaps between parts, are still found only by eye. The pace is shown, not enforced. Tested on finished Shorts and planted faults; no new Short has been published with it yet.
+
+**Updating a project you already have:** replace the skill folder and copy `templates/plan/` (keep your own `plan/shorts/<key>.*`) and `templates/src/inkbeat`, `templates/src/batch`. A Short in progress needs `short.py stills KEY` and `short.py solid KEY` once more; finished films are left alone.
+
 ## Version 3.3 (28 December 2026)
 
 Every sound of a Short is checked before it can be rendered. Measured on 13 finished Shorts with 343 planned sounds: 6 had been left out without anybody noticing (4 Shorts), 9 could not be heard over voice and music (7 Shorts).

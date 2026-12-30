@@ -18,6 +18,8 @@ export type SolidHit = { kind: "person" | "self" | "object" | "inside"; who: str
 type Mesh = { o: THREE.Mesh; box: THREE.Box3; tris: Float32Array | null; person: THREE.Object3D | null; root: THREE.Object3D | null; size: number; opaque: boolean };
 type Chain = { part: string; pts: THREE.Vector3[]; tol: number; hand?: number };
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+/** degrees a head may be bent back from the chest before the neck shows through the chin */
+const NECK = 45;
 
 /** bone chains in the world, from the body outwards; the last point of an arm is the middle of the hand, of a leg the toes */
 export const chainsOf = (P: Person, m: THREE.Matrix4): Chain[] => {
@@ -117,6 +119,21 @@ const label = (o: THREE.Object3D) => {
 /** for core/contact.ts */
 export const solidTools = { trisOf, cross, label, isSolid };
 export type SolidMesh = Mesh;
+/** big things that stand still and were marked `solid: false`: the check is blind there, so it says so (a man sat 20 cm inside a beanbag and the check said 0) */
+export type Skipped = { what: string; cm: [number, number, number]; at: V3 };
+const skipped = new Map<string, { m: number[]; moved: boolean; s: Skipped | null }>();
+const skip = (o: THREE.Object3D) => {
+  const e = o.matrixWorld.elements, old = skipped.get(o.uuid);
+  if (old) { if (!old.moved && e.some((x, i) => Math.abs(x - old.m[i]) > 1e-3)) old.moved = true; return; }
+  const b = new THREE.Box3().setFromObject(o);
+  if (b.isEmpty()) { skipped.set(o.uuid, { m: [...e], moved: false, s: null }); return; }
+  const s = b.getSize(v()), d = [s.x, s.y, s.z].sort((p, q) => p - q), c = b.getCenter(v());
+  let big: THREE.Mesh | null = null, vol = 0;
+  o.traverse((q) => { if ((q as THREE.Mesh).isMesh && (q as THREE.Mesh).geometry) { const g = (q as THREE.Mesh).geometry; if (!g.boundingBox) g.computeBoundingBox(); const l = g.boundingBox!.getSize(v()).length(); if (l > vol && g.type !== "TubeGeometry") { vol = l; big = q as THREE.Mesh; } } });
+  // cables, flat pictures on a wall and small bits are no furniture
+  skipped.set(o.uuid, { m: [...e], moved: false, s: big && d[0] > 0.08 && d[1] > 0.25 ? { what: o.name || label(big), cm: [s.x, s.y, s.z].map((x) => Math.round(x * 100)) as [number, number, number], at: [c.x, c.y, c.z].map((x) => Math.round(x * 100) / 100) as V3 } : null });
+};
+export const solidSkipped = (): Skipped[] => [...skipped.values()].filter((q) => q.s && !q.moved).map((q) => q.s as Skipped);
 const before = new Map<string, Float32Array>(); // local matrices of the last sample: a group whose matrix changes is a moving object
 
 export const checkSolid = (scene: THREE.Object3D, cam: THREE.PerspectiveCamera): SolidHit[] => {
@@ -126,7 +143,8 @@ export const checkSolid = (scene: THREE.Object3D, cam: THREE.PerspectiveCamera):
   const ms: Mesh[] = [];
   const movers = new Set<THREE.Object3D>();
   const walk = (o: THREE.Object3D, person: THREE.Object3D | null, root: THREE.Object3D | null) => {
-    if (!o.visible || o.userData.solid === false) return;
+    if (!o.visible) return;
+    if (o.userData.solid === false) { if (!person) skip(o); return; }
     if (o.userData.person) { person = o; people.push({ o, P: o.userData.person as Person, name: (o.userData.person as Person).name ?? `person ${people.length + 1}` }); }
     o.updateMatrix();
     const old = before.get(o.uuid);
@@ -189,6 +207,10 @@ export const checkSolid = (scene: THREE.Object3D, cam: THREE.PerspectiveCamera):
       for (const m of ms) if (m.person !== o && !m.person && m.size > 0.3 && c.pts.every((p) => m.box.containsPoint(p)) && inside(m, mid) && inside(m, c.pts[c.pts.length - 1]))
         add({ kind: "inside", who: name, part: c.part, what: label(m.o), cm: 99 }, mid, (q) => q === m || q.person === o);
     }
+    // ---- the head bent back so far that the neck comes out through the chin: lift the chest instead (MOVES.lieFront({ look: 1 }))
+    const upC = v(0, 1, 0).applyQuaternion(P.sk.qChest as THREE.Quaternion), upH = v(0, 1, 0).applyQuaternion(new THREE.Quaternion().copy(P.sk.headQ as THREE.Quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((P.sk.head.nod * Math.PI) / 180, (P.sk.head.yaw * Math.PI) / 180, (-P.sk.head.tilt * Math.PI) / 180, "YXZ")))), fC = v(0, 0, 1).applyQuaternion(P.sk.qChest as THREE.Quaternion);
+    const bent = (upC.angleTo(upH) * 180) / Math.PI;
+    if (bent > NECK && upH.dot(fC) < 0) { const h = chainsOf(P, o.matrixWorld).find((c) => c.part === "head")!.pts[1]; add({ kind: "self", who: name, part: "head", what: "their own neck", cm: bent }, h, (q) => q.person === o); }
     // ---- their own arm through their own body or head
     const cs = chainsOf(P, o.matrixWorld);
     const k = v().setFromMatrixScale(o.matrixWorld).y;

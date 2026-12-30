@@ -79,6 +79,17 @@ export const reachRig = (o: { rig: Rig | RigBlend; side: "L" | "R"; target: V3; 
   const arm: ArmRig = { at: [p.x, p.y, p.z] as Vec, shape: o.shape ?? "grip", palm: o.palm, fingers: o.fingers, pole: o.pole, in: o.in };
   return layer(o.rig, o.side === "L" ? { armL: arm } : { armR: arm });
 };
+/** The same for ANY body, also one that lies, falls or hangs (a rig with `root`): target, palm, fingers and pole are all given in the WORLD.
+ *  reachRig() takes the target before the body is turned, so on a lying body its hand goes to a wrong place. */
+export const reachRigW = (o: { rig: Rig | RigBlend; side: "L" | "R"; target: V3; position: V3; yaw: number; height?: number; build?: Partial<Build> } & Pick<ArmRig, "shape" | "palm" | "fingers" | "pole">): Rig | RigBlend => {
+  const h = o.height ?? 1.7, l = layoutOf(o.build), sk = skeletonOf({ rig: o.rig } as RigPose, l), D = Math.PI / 180, V = (q: ArrayLike<number>) => new THREE.Vector3(q[0], q[1], q[2]);
+  const r = (o.rig as Rig).root as { pitch?: number; yaw?: number; roll?: number; p?: V3 } | undefined, rq = new THREE.Quaternion().setFromEuler(new THREE.Euler((r?.pitch ?? 0) * D, (r?.yaw ?? 0) * D, -(r?.roll ?? 0) * D, "YXZ"));
+  const Y = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), o.yaw).invert(), rp = V(r?.p ?? [0, 0, 0]), piv = sk.hips.clone().sub(rp);
+  const T = V(o.target).sub(V(o.position)).applyQuaternion(Y).divideScalar(h).sub(rp).sub(piv).applyQuaternion(rq.clone().invert()).add(piv);
+  const ch = (sk.qChest as THREE.Quaternion).clone().invert(), dir = (d?: ArrayLike<number>): Vec | undefined => { if (!d) return undefined; const q = V(d).applyQuaternion(Y).applyQuaternion(ch); return [o.side === "L" ? -q.x : q.x, q.y, q.z] as Vec; };
+  const arm: ArmRig = { at: [T.x, T.y, T.z] as Vec, shape: o.shape ?? "grip", palm: dir(o.palm as never), fingers: dir(o.fingers as never), pole: dir(o.pole as never) };
+  return layer(o.rig, o.side === "L" ? { armL: arm } : { armR: arm });
+};
 /** world position of a joint of a posed character */
 export const jointWorld = (joint: "hips" | "kneeL" | "kneeR" | "footL" | "footR" | "elbowL" | "elbowR", o: { position: V3; yaw: number; height?: number; pose: ArmPose; build?: Partial<Build> }): V3 => {
   const sk = skeletonOf(o.pose, layoutOf(o.build));

@@ -10,6 +10,12 @@ Is there a file `plan/shorts/_MINE.md`? Read it too: this project's own rules (c
   the preview you approved; look only at its one picture. Never open the same sheet twice.
 - Save every decision with `python plan/short.py log <key> "<text>"`. If this chat ends, the next one goes on from the file.
 
+**You look first; the user never finds a fault you could have seen.** `short.py stills` makes one large page per shot, with a view from the side of everybody who sits, lies or leans. Open EVERY page as a
+picture, one at a time, and answer what you see (`python plan/eyes.py set <key> -`): neck and head joined, ON the seat and not in it, the hand really holds, nothing through hair or clothes, parts that belong together
+touch, signs readable, clear without sound. Repair every fault, make the stills again. **Send the user no picture, sheet or clip before `eyes.py show <key>` says that nothing is open.** `preview` and `render` refuse.
+No Short ends with a seat, bed, table or other big thing marked `solid: false`: the check is blind there and says so. A film made without `short.py render` is a draft.
+While scenes still change: `short.py look <key> S05@0.3` and `short.py solid <key> --quick`; the long checks once, at the end.
+
 **Never skipped, whatever it costs:** solid_check at 0 visible collisions; `closeups.py` at full size (hands, faces, feet); frame 0 and the cover at full size;
 each moving prop really IN the hand; the sound mix numbers; flicker and pacing on the finished file.
 

@@ -111,7 +111,7 @@ For a target look: 5-10 frames from videos you like, to measure light, color and
   composition imports (the starter `plan/plan_src.py` does this for shots, captions and tags; add beats and a readable
   `PLAN.md` as you grow it). To move a beat, edit the source and re-run.
 - Print the stats every run: beats/min, longest holds and where, hard cuts, sentence starts on a beat, an estimate of
-  fast-motion share. **Targets for Shorts: 56 ± 4 beats/min, ≤ 35% fast frames, ≈ 0 hard cuts.** Planning ~10% more
+  fast-motion share (an estimate: `short.py preview` measures the real one and names the shots that are too fast). **Targets for Shorts: 56 ± 4 beats/min, ≤ 35% fast frames, ≈ 0 hard cuts.** Planning ~10% more
   beats than the target helps: small moves on flat frames don't register on the analyzer.
 - Light follows the acts: give every act its own light and palette (dusk, night, a cold interior, or a golden payoff).
 - Put sound-off tags in the plan (section 7). Work in gates: plan → STOP → look-dev stills → STOP → pilot/Short →
@@ -175,28 +175,10 @@ Haze, wide bloom, heavy depth of field, grain and lifted blacks read as cheap. T
 - Moves between distant framings must stay framed the whole way (no empty sky mid-move): pan from one position or
   route the move past something.
 
-## 5. Flicker: the causes found, and the rule behind each fix
-1. **Per-tab state.** Remotion renders with several browser tabs; any three.js state initialized once per tab differs
-   between tabs. **Every frame must be a pure function of the frame number**: no `Math.random`, `Date`,
-   `performance.now`, no one-time-initialized objects whose state changes later, no caches keyed by `Object3D.id`,
-   nothing mutated only on some frames. Example: a shadow camera whose projection was computed once → recompute and
-   call `updateProjectionMatrix()` every render.
-2. **GPU overload.** Three renders in parallel × concurrency 8 lost GL state: every 8th frame went dark. **One render
-   on the GPU at a time** (a lock, see render-and-qa.md); concurrency ≤ 8 for finals, ≤ 3 for tests.
-3. **Camera drift** makes screen-space ink and bloom crawl on fine detail → long-form held frames are perfectly still;
-   Shorts move but use motion blur.
-4. **Dotted ink**: double-sided wavy planes (curtains) → one flat normal per double-sided mesh in the normal pass;
-   object boundaries → object-id edges; sub-pixel sticks → skip ink below a projected thickness; grazing planes → turn
-   off the one-sided depth-jump test; animated grain or ink wobble → 0.
-5. **Z-fighting**: coplanar overlapping boxes (wall corners from two boxes sharing a face, ground slabs whose tops
-   meet) → offset ≥ 1 cm, start the second wall behind the first; decals ≥ 3–4 mm proud; live mirrors off when unused.
-   Bars and frames must only touch, never overlap (overlaps inked a flickering black blob).
-6. **Shadow crawl**: snap the shadow box to whole shadow texels and quantize its size; patch three's screen-locked PCF
-   dither (it crawls under any camera move).
-7. **Memory**: a per-object material cache grew every shot → the browser ran out of memory. Bound every cache.
-8. **Strobing**: fast periodic motion (anything cycling at ~4 Hz) and very fast lens moves read as flicker even with
-   motion blur: cycles ≤ ~2 Hz, big moves ≥ ~0.85 s.
-Hunt the next one with `scripts/flicker.py`, then crop the region over 3 frames (flicker-and-determinism.md).
+## 5. Flicker
+**Every frame is a pure function of the frame number:** no `Math.random`, `Date`, state made once per tab, unbounded caches. One render on the GPU at a time. Faces never share a
+place (>= 1 cm apart, decals 3-4 mm proud). Cycles <= ~2 Hz, big moves >= ~0.85 s. The eight causes, each with its fix, before you build a set or when something flickers:
+[flicker-and-determinism.md](references/flicker-and-determinism.md), "The eight causes".
 
 ## 6. Render and QA (summary; recipe in render-and-qa.md)
 - WebGL in headless Chrome: `--gl=angle`, a long `--timeout` (240 s), one render process, one bundle per project
@@ -208,8 +190,13 @@ Hunt the next one with `scripts/flicker.py`, then crop the region over 3 frames 
 - **Look at full size, not only at sheets:** `plan/stills.mjs` + `plan/closeups.py` on 2 stills per setup. It crops every
   head, hand and foot 1:1 and lists cut heads, faces under captions, buried or floating bodies. Small sheets hid all of
   these in shipped Shorts.
-- **`plan/solid_check.mjs` and `plan/touch_check.mjs` before every render** (`short.py solid`): nothing passes through anything, nothing
-  flickers, nothing floats, every hand reaches its thing. Both end at 0.
+- **You look first (compulsory, `plan/eyes.py`).** `short.py stills` makes one large page per shot, with a view FROM THE SIDE of everybody who sits, lies or
+  leans. Open every page yourself, answer what you SEE (`eyes.py set`), repair every fault. **The user gets no picture before that;** `preview` and `render`
+  refuse. A man 20 cm inside a beanbag and a neck out through a chin had passed every measuring check; the user saw both at first glance.
+- **`short.py solid` before every render:** nothing passes through anything, flickers or floats, every hand reaches its thing, every sign can be read. All end at 0. It
+  names big things marked `solid: false`: there it is blind, so take the mark off. `--quick` while scenes still change, the full run once at the end.
+- **A film made without `short.py render` is a draft and is never delivered;** it carries a DRAFT mark. No graphics card (`plan/gpu_test.mjs`): build here, check and
+  render on another computer, never lower the quality to get through.
 - QA on every render: `flicker.py` (spikes from whips or lightning are fine; trace the rest), `analyze_pacing.py`
   (beats/min, % still, % fast, cuts, L\*), a 2 fps contact sheet eye-checked for interpenetration and empty frames,
   loudness, and a **muted** read of the sheet: does the story read without sound?

@@ -14,21 +14,22 @@ import { PostFX } from "../post/PostFX";
 import type { V3 } from "../types";
 import { BlurProbe } from "./blurProbe";
 import { moodOf } from "./moods";
-import { probed, probeOn } from "./probe";
+import { probed, probeOn, setProbe } from "./probe";
 import type { MoodPreset } from "./moods";
 import { contact } from "./contact";
 import { samePlace } from "./sameplace";
-import { checkSolid } from "./solid";
+import { unreadable } from "./signs";
+import { checkSolid, solidSkipped } from "./solid";
 import { shotLight } from "./shadows"; // also patches three's screen-locked PCF dither
 import type { Cam } from "./shadows";
 
 export type { Cam };
 
-const CamSet: React.FC<{ cam: Cam; far: number }> = ({ cam, far }) => {
+const CamSet: React.FC<{ cam: Cam & { near?: number }; far: number }> = ({ cam, far }) => {
   const { camera } = useThree();
   const c = camera as THREE.PerspectiveCamera;
   c.fov = cam.fov;
-  c.near = 0.02;
+  c.near = cam.near ?? 0.02;
   c.far = far;
   c.position.set(...cam.pos);
   const dir = new THREE.Vector3(...cam.look).sub(c.position).normalize();
@@ -69,12 +70,12 @@ const SolidOut: React.FC = () => {
   const frame = useCurrentFrame();
   const f = React.useRef(frame);
   f.current = frame;
-  useFrame((s) => console.log("INKSOLID " + JSON.stringify({ frame: f.current, hits: checkSolid(s.scene, s.camera as THREE.PerspectiveCamera) })), 1);
+  useFrame((s) => console.log("INKSOLID " + JSON.stringify({ frame: f.current, hits: checkSolid(s.scene, s.camera as THREE.PerspectiveCamera), skipped: solidSkipped() })), 1);
   return null;
 };
 /** plan/same_place.mjs: surfaces that lie in the same place and will flicker */
 const FlatOut: React.FC = () => {
-  useFrame((s) => { ((globalThis as { __inkFlat?: Map<HTMLCanvasElement, unknown> }).__inkFlat ??= new Map()).set(s.gl.domElement, { same: samePlace(s.scene, s.camera as THREE.PerspectiveCamera), loose: contact(s.scene, s.camera as THREE.PerspectiveCamera) }); }, 1);
+  useFrame((s) => { ((globalThis as { __inkFlat?: Map<HTMLCanvasElement, unknown> }).__inkFlat ??= new Map()).set(s.gl.domElement, { same: samePlace(s.scene, s.camera as THREE.PerspectiveCamera), loose: contact(s.scene, s.camera as THREE.PerspectiveCamera), signs: unreadable(s.scene, s.camera as THREE.PerspectiveCamera) }); }, 1);
   return null;
 };
 /** touch_check.mjs --plant: two faults on purpose, a box that hangs in the air before the lens and two plates in one place. A check that does not
@@ -115,7 +116,11 @@ export type ViewProps = {
   style?: React.CSSProperties;
 };
 
-export const View: React.FC<ViewProps> = ({ mood: m, cam, t, focus, blur = 1.4, exposure = 0, air, sky = true, width = 1080, height = 1920, children, style }) => {
+type Ask = { inkSolid?: boolean; inkBlur?: boolean; inkFlat?: boolean; inkPlant?: boolean; inkRings?: V3[]; /** plan/eyes.py: print where everybody is */ inkProbe?: boolean; /** plan/eyes.py: the same moment through another lens, sharp everywhere; `near` cuts away a wall in between */ inkCam?: Cam & { near?: number } };
+export const View: React.FC<ViewProps> = ({ mood: m, cam: own, t, focus: sharp, blur: soft = 1.4, exposure = 0, air, sky = true, width = 1080, height = 1920, children, style }) => {
+  const ask = getInputProps() as Ask;
+  const cam: Cam & { near?: number } = ask.inkCam ?? own, focus = ask.inkCam ? undefined : sharp, blur = ask.inkCam ? 0 : soft;
+  if (ask.inkProbe) setProbe(true);
   const mood = typeof m === "string" ? moodOf(m) : m;
   const L = shotLight(mood, cam);
   const fd = Math.max(0.2, new THREE.Vector3(...cam.pos).distanceTo(new THREE.Vector3(...(focus ?? cam.look))));
@@ -135,7 +140,6 @@ export const View: React.FC<ViewProps> = ({ mood: m, cam, t, focus, blur = 1.4, 
     grade: { ...P.grade, exposure: P.grade.exposure + exposure },
     air: air?.fog || air?.mist?.length ? A.hook : undefined,
   };
-  const ask = getInputProps() as { inkSolid?: boolean; inkBlur?: boolean; inkFlat?: boolean; inkPlant?: boolean; inkRings?: V3[] };
   const canvas = (
     <ThreeCanvas width={width} height={height} shadows flat style={{ position: "absolute", inset: 0, ...style }}>
       <CamSet cam={cam} far={600} />

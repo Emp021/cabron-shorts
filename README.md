@@ -11,6 +11,19 @@ project. Every rule exists because a render was rejected without it.
 
 **New on this page:** [six Shorts made with version 2](#version-2-six-shorts-from-december-2026), all public on YouTube.
 
+### 3.4: the agent looks first, you no longer find the obvious faults
+
+In a finished Short a man sat 20 cm inside his beanbag, and in another shot a neck came out through a chin. Every measuring check had said 0; the user saw both at first glance. So now:
+
+- **One large page per shot**, with an extra view **from the side** of everybody who sits, lies or leans. The agent opens every page and writes down what it sees. No preview, no render and no picture for you before that.
+- **The checks know their blind spots.** They name furniture that was left out of the collision check, a neck bent too far, and signs that nobody can read.
+- **A film made around the checks says DRAFT, NOT CHECKED** in the picture. A computer without a graphics card is told so at the start.
+- **The real pace is measured in the preview**, and the shots that are too fast are named.
+
+<img src="showcase/version-3.4/look-first-before-after.jpg" width="720" alt="Left: a neck through the chin, a man inside a beanbag, both passed every check. Right: repaired. The side view shows it at once">
+
+(The two faults, staged again as a test.) The agent still has to look honestly; the tool can only ask for it, page by page. Guide: [references/render-and-qa.md](references/render-and-qa.md).
+
 ### 3.3: every sound is there, and you can hear it
 
 We measured the sound of 13 of our own finished Shorts. Of 343 planned sounds, 6 were missing without anybody noticing, and 9 could not be heard over the voice and music. So now:

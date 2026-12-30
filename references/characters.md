@@ -93,7 +93,9 @@ Never park a prop at the hand by eye. Describe the thing once (boxes, cylinders,
 the left one mirrors it): `const CUP: Held = { solids: [{ cyl: [0.042, 0.052] }], hold: { from: [1, 0, 0], thumb: [0, 1, 0] }, node: <MyCup /> }`,
 then `<Man {...w} holds={{ R: CUP }} />`. The palm moves in until it touches, every finger closes until it lies on the thing, the thumb looks for the
 place opposite, and the thing hangs on the hand, so it cannot drift out. Upright: `reach(w, "R", at, holdDirs(CUP.hold, "R"))`. Nine worked
-examples, cup to photo: `src/holdtest/things.ts`. **`R` is the hand on the +x side:** on somebody who faces the camera it is the one on the right
+examples, cup to photo: `src/holdtest/things.ts`; a phone turned to its owner is held low (`phoneBack`), or the forearm runs through its lower end.
+**Lying on the front with the face to the lens:** `MOVES.lieFront({ look: 1 })` lifts the chest; never bend only the head up, the neck comes out through the chin (solid_check reports more than 45 degrees).
+**A hand of a body that lies, falls or hangs:** `reachW` (target, palm, fingers, pole in the world); `reach` lands somewhere else there and says so. **`R` is the hand on the +x side:** on somebody who faces the camera it is the one on the right
 of the picture. A target on the other side drags the arm through the chest.
 
 ### Who says it, says it

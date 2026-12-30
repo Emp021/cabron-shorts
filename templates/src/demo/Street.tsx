@@ -5,6 +5,7 @@
 import React from "react";
 import * as THREE from "three";
 import { boxG, coreMat, cylG, Label, M, sphG } from "../inkbeat/core/kit";
+import { BranchTree, Grass } from "../inkbeat/props";
 import type { V3 } from "../inkbeat/types";
 
 export const Window: React.FC<{ p: V3; w?: number; h?: number; frame?: string; lit?: boolean }> = ({ p, w = 0.9, h = 1.2, frame = "#f2ead8", lit }) => (
@@ -99,7 +100,17 @@ const SHOP = { x: 1.8, z: -7.4, d: 4.2, awningY: 2.55 };
 const SHOP_WALL_Z = SHOP.z + SHOP.d / 2;
 
 /** the set; `shopSign` puts ONE sign on the shop (a key object), nothing else gets text */
-export const Street: React.FC<{ shopSign?: string; lamp?: number }> = ({ shopSign = "BAKERY", lamp = 0 }) => (
+const BED: V3 = [-2.15, 0.16, -3.25];
+/** a board on a post: big flat letters that can be read without sound */
+export const StreetBoard: React.FC<{ p: V3; text: string; w?: number }> = ({ p, text, w = 1.0 }) => (
+  <group position={p}>
+    <M g={cylG(0.035, 0.035, 1.98, 12)} c="#2a3238" tex="metal" p={[0, 0.99, -0.05]} />
+    <M g={boxG(w, w * 0.36, 0.05)} c="#24406e" tex="metal" p={[0, 2.1, 0]} />
+    <Label text={text} p={[0, 2.1, 0.029]} w={w * 0.94} h={w * 0.3} fg="#fff6d8" bg="#24406e" font={0.7} />
+  </group>
+);
+/** `t` = the time: the tree and the grass move in the wind */
+export const Street: React.FC<{ shopSign?: string; lamp?: number; t?: number }> = ({ shopSign = "BAKERY", lamp = 0, t = 0 }) => (
   <group>
     <M g={boxG(60, 0.2, 60)} c="#8a8290" tex="stone" ts={1.5} p={[0, -0.1, 0]} cast={false} />
     <M g={boxG(30, 0.16, 3.2)} c="#c8bcae" tex="stone" p={[0, 0.08, -3.6]} cast={false} />
@@ -115,6 +126,10 @@ export const Street: React.FC<{ shopSign?: string; lamp?: number }> = ({ shopSig
     <Crate p={[3.85, 0.76, -4.55]} s={0.4} yaw={0.6} />
     <Barrel p={[-2.6, 0.16, -4.4]} />
     <Planter p={[-5.0, 0.16, -4.6]} />
+    {/* living nature: a tree in a bed of real grass */}
+    <M g={boxG(1.7, 0.1, 1.1)} c="#4a7a3a" tex="grass" p={[BED[0], BED[1] + 0.05, BED[2]]} cast={false} />
+    <Grass p={[BED[0], BED[1] + 0.1, BED[2]]} w={1.6} d={1.0} t={t} h={0.2} density={420} />
+    <BranchTree p={[BED[0], BED[1] + 0.09, BED[2]]} t={t} h={3.9} leaves={3200} />
     {/* foreground props close to the lens: depth (they fall into the mild depth of field) */}
     <Crate p={[2.4, 0, 2.2]} s={0.55} yaw={0.5} />
     <M g={cylG(0.05, 0.05, 1.1, 10)} c="#2a3238" tex="metal" p={[-2.2, 0.55, 2.6]} />

@@ -77,7 +77,9 @@ export const canvasTex = (key: string, w: number, h: number, draw: (g: CanvasRen
   return t;
 };
 const labelMats = new Map<string, THREE.Material>();
+const signSize = new Map<string, { w: number; h: number }>(); // how much of the plate the letters take
 /** a bold painted text panel (lit, so it sits in the set's light); bg "none" = transparent paint on the surface */
+/** a sign. plan/touch_check.mjs looks whether it can be read: not covered, not cut off, letters big enough */
 export const Label: React.FC<{ text: string; p: V3; r?: V3; w: number; h: number; fg?: string; bg?: string; font?: number; stamp?: boolean }> = ({ text, p, r, w, h, fg = "#1a1416", bg = "#f4ead6", font = 0.62, stamp }) => {
   const key = `${text}|${fg}|${bg}|${w}|${h}|${font}|${stamp ? 1 : 0}`;
   let m = labelMats.get(key);
@@ -100,6 +102,7 @@ export const Label: React.FC<{ text: string; p: V3; r?: V3; w: number; h: number
         g.font = `800 ${fs}px Poppins`;
       }
       g.fillText(text, W / 2, H / 2 + fs * 0.04);
+      signSize.set(key, { w: Math.min(1, g.measureText(text).width / W), h: Math.min(1, (fs * 0.72) / H) });
       if (stamp) {
         g.strokeStyle = fg;
         g.lineWidth = H * 0.07;
@@ -116,7 +119,7 @@ export const Label: React.FC<{ text: string; p: V3; r?: V3; w: number; h: number
     labelMats.set(key, m);
   }
   return (
-    <mesh position={p} rotation={r} material={m} receiveShadow userData={{ outline: false }}>
+    <mesh position={p} rotation={r} material={m} receiveShadow userData={{ outline: false, sign: { text, ...(signSize.get(key) ?? { w: 0.9, h: font }) } }}>
       <planeGeometry args={[w, h]} />
     </mesh>
   );

@@ -33,6 +33,17 @@ exposures and needed 17. Things that switch at once (counters, scoreboards) must
 - "Chrome ran out of memory" / validation failures = too much load or a cache leak. A heavy scene can use well over 10
   GB of RAM at high concurrency: use 6–8 and never two renders at once.
 
+## You look first: one page per shot
+`short.py stills <key>` ends with `plan/eyes.py make`: `out/<key>_stills/eyes/S01.jpg` ... holds the shot's two stills large, and beside them the same moment **from the side** for
+everybody who sits, lies, kneels or leans (the lens is set square to them, a wall in between is cut away). Open every page as a picture, one at a time, never as a sheet of many. Ask:
+neck, head and body joined? ON the seat, not in it? hand really holds, arm through nothing? hair and clothes? parts that belong together touch? signs readable? clear with the sound
+off? Then `python plan/eyes.py set <key> -`, one line a page: `S05 ok "you sits on the beanbag, it bends under him, both feet on the rug"` or `S07 fault "..."`. It asks for what you SEE, by name;
+the same words twice are refused. A page that still looks the same after a change keeps its answer. **Nothing is shown to the user before every page is answered**; `preview` and `render` refuse.
+
+## A plain render is a draft
+A film made with `npx remotion render` never met the checks: it carries the mark DRAFT, NOT CHECKED and is never delivered. Only `short.py render` takes the mark away, and only when every check is
+done (`--force` keeps it). First of all the tools ask once a day whether Chrome has a graphics card (`plan/gpu_test.mjs`); without one, write and build here, check and render on another computer.
+
 ## One render on the GPU at a time
 Two renders sharing the GPU lost GL state and produced dark frames. Wrap every `remotion render` / `remotion still` in
 a lock: `python scripts/gpu_lock.py -- npx remotion render …`. It takes an operating-system lock on an empty lock

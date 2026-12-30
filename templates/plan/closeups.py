@@ -41,6 +41,7 @@ for sid, P in sorted(probe.items()):
             if not s: return None
             x, y, z, k = s; R = rad * k
             if R < W * 0.012 or x < -R or x > W + R or y < -R or y > H + R: return None
+            R = min(R, 1200)  # a head right beside the lens (your own eyes, a phone in your hand) asked for a crop of 20,000 px and stopped the tool
             t = im.crop((int(x - R), int(y - R), int(x + R), int(y + R))).resize((300, 300), Image.LANCZOS)
             g = ImageDraw.Draw(t); g.rectangle((0, 0, 300, 16), fill=(0, 0, 0)); g.text((4, 3), f"{who} {kind} {2 * R:.0f}px", fill=(255, 255, 90))
             tiles.append(t); return s

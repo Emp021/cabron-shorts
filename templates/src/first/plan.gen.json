@@ -99,7 +99,14 @@
    "shot": "S04"
   }
  ],
- "tags": [],
+ "tags": [
+  {
+   "text": "MONDAY 8:59",
+   "t": 0.76,
+   "on": "the board behind you",
+   "kind": "joke"
+  }
+ ],
  "sfx": [
   {
    "t": 0.76,

@@ -46,7 +46,7 @@ export const BookStack: React.FC<PropBase & { n?: number }> = ({ n = 3, ...b }) 
         return (
           <group key={i} position={[0, yy, 0]} rotation={[0, (hash(seed, i + 9) - 0.5) * 0.4, 0]}>
             <M g={rbox(w, th, 0.15, 0.004)} c={BOOK_COLS[Math.floor(hash(seed, i + 2) * BOOK_COLS.length)]} tex="weave" ts={2} bump={0.5} p={[0, 0, 0]} />
-            <M g={boxG(w - 0.01, th - 0.006, 0.006)} c="#f4ecd8" p={[0.004, 0, 0.073]} cast={false} />
+            <M g={boxG(w - 0.01, th - 0.006, 0.006)} c="#f4ecd8" p={[0.004, 0, 0.076]} cast={false} />{/* 4 mm in front of the cover: 1 mm flickered from far away */}
           </group>
         );
       })}

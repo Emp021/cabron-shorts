@@ -7,5 +7,5 @@ export const BEATS = [{"t": 3.21, "move": "PUSH", "note": "on the peel", "word":
 /** [text, onset s, end s] for makeChunks() in core/captions.tsx */
 export const WORDS = [["There", 0, 0.33], ["is", 0.33, 0.56], ["a", 0.56, 0.76], ["banana", 0.76, 1.12], ["on", 1.12, 1.35], ["this", 1.35, 1.65], ["street,", 1.65, 2.0], ["and", 2.12, 2.39], ["you", 2.39, 2.65], ["have", 2.65, 2.95], ["not", 2.95, 3.21], ["seen", 3.21, 3.5], ["it", 3.5, 3.74], ["yet.", 3.74, 4.0], ["You", 4.28, 4.54], ["have", 4.54, 4.84], ["a", 4.84, 5.04], ["hot", 5.04, 5.31], ["coffee", 5.31, 5.66], ["and", 5.66, 5.93], ["about", 5.93, 6.25], ["two", 6.25, 6.52], ["seconds.", 6.52, 6.9], ["Nice", 7.18, 7.48], ["day,", 7.48, 7.74], ["says", 7.86, 8.16], ["the", 8.16, 8.42], ["old", 8.42, 8.69], ["lady.", 8.69, 8.98], ["And", 9.26, 9.52], ["now", 9.52, 9.79], ["the", 9.79, 10.05], ["whole", 10.05, 10.38], ["street", 10.38, 10.74], ["knows", 10.74, 11.06], ["your", 11.06, 11.36], ["name.", 11.36, 11.65]] as const;
 export const ACCENT_WORDS = [] as const;
-export const TAGS = [] as const;
+export const TAGS = [{"text": "MONDAY 8:59", "t": 0.76, "on": "the board behind you", "kind": "joke"}] as const;
 export const SFX = [{"t": 0.76, "id": "steps", "note": ""}, {"t": 5.31, "id": "gleam", "note": ""}, {"t": 10.05, "id": "whoosh", "note": ""}, {"t": 11.36, "id": "thump", "note": ""}] as const;
