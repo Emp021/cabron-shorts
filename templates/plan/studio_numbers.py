@@ -39,7 +39,7 @@ def table(j):
     if j.get("channel") != CH: raise ValueError(f'this is channel {j.get("channel")}, not {NAME}')
     miss = [w for w in WANT if w not in j["heads"]]
     if miss: raise ValueError(f"columns missing: {miss}; found {j['heads']}")
-    m = re.search(r"([A-Z][a-z]{2} \d+, \d{4})$", j["range"])
+    m = re.search(r"^([A-Z][a-z]{2}) \d+(?:, \d{4})? . (?:([A-Z][a-z]{2}) )?(\d+, \d{4})$", j["range"])   # "Nov 30 – Dec 27, 2026", in one month "Dec 2 – 29, 2026"
     if not m: raise ValueError(f'no date range found ("{j["range"]}")')
     rows = {}
     for r in j["rows"]:
@@ -47,7 +47,7 @@ def table(j):
         if len(r["v"]) != len(j["heads"]): raise ValueError(f'{r["name"][:40]}: {len(r["v"])} values for {len(j["heads"])} columns')
         rows[r["id"] or r["name"]] = {"title": re.sub(r"^[\d:]+ ", "", r["name"]), **{WANT[h]: num(x) for h, x in zip(j["heads"], r["v"]) if h in WANT}}
     if len(rows) < 5: raise ValueError(f"only {len(rows)} videos in the table: not loaded yet?")
-    return dt.datetime.strptime(m[1], "%b %d, %Y").date(), rows
+    return dt.datetime.strptime(f"{m[2] or m[1]} {m[3]}", "%b %d, %Y").date(), rows
 def keep(j): through, rows = table(j); p = T / f"{through}.json"; save(p, {"read": dt.datetime.now().isoformat(timespec="minutes"), "through": str(through), "videos": rows}); return p, len(rows)
 def update(p):
     s = load(p, {}); through = dt.date.fromisoformat(s["through"]); V = s["videos"]; M = load(MARKS, {}); SH = load(D / "shares.json", {}); S = shorts(); new = []; lost = []

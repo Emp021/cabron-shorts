@@ -1,5 +1,12 @@
 # Changelog
 
+## Version 3.4.1 (30 December 2026)
+
+**Fixed**
+- `plan/studio_numbers.js` and `.py` stored nothing ("no date range found") on the days when Studio's last 28 days lie inside one month: Studio then writes "Dec 2 – 29, 2026" without the second month name. Both forms are read now. Found and tested on the real Studio page.
+
+**Updating:** copy the two files from `templates/plan/`. Nothing else changed.
+
 ## Version 3.4 (30 December 2026)
 
 The agent looks at its own pictures before you do, and the checks say where they are blind.

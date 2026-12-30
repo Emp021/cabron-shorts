@@ -11,6 +11,8 @@ project. Every rule exists because a render was rejected without it.
 
 **New on this page:** [six Shorts made with version 2](#version-2-six-shorts-from-december-2026), all public on YouTube.
 
+**3.4.1 (30 December 2026):** the tool that reads your Shorts' numbers from YouTube Studio stored nothing on a few days of the month, because Studio shortens the date there. Fixed; [details](CHANGELOG.md).
+
 ### 3.4: the agent looks first, you no longer find the obvious faults
 
 In a finished Short a man sat 20 cm inside his beanbag, and in another shot a neck came out through a chin. Every measuring check had said 0; the user saw both at first glance. So now:
