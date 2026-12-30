@@ -156,7 +156,7 @@ const shoulderOf = (sp: ReturnType<typeof makeSpine>, l: Layout, s: number, shru
 };
 
 /** hands resting on body parts: the point ON the surface plus the palm's own thickness */
-const touchPoint = (o: { touch: Touch; s: number; T: Targets; sp: ReturnType<typeof makeSpine>; l: Layout; hf: ReturnType<typeof headFrames>; feet: [FootT, FootT] }): { p: P3; palm: P3; fingers: P3 | null } => {
+const touchPoint = (o: { touch: Touch; s: number; T: Targets; sp: ReturnType<typeof makeSpine>; l: Layout; hf: ReturnType<typeof headFrames>; feet: [FootT, FootT]; /** the shoulder of the arm that reaches */ from?: P3 }): { p: P3; palm: P3; fingers: P3 | null } => {
   const { touch, s, T, sp, l, hf } = o;
   const hs = l.b.headScale;
   const palmT = HAND_R * l.b.hand * HAND_SHAPE.t * 0.95;
@@ -171,12 +171,19 @@ const touchPoint = (o: { touch: Touch; s: number; T: Targets; sp: ReturnType<typ
   const qHead = hf.headQ.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(T.head.nod * D2R, T.head.yaw * D2R, -T.head.tilt * D2R, "YXZ")));
   const onHead = (x: number, y: number, z: number) => {
     // x, y, z in head half-widths from the head center, pushed out to the skull
-    const n = v(x, y, z).normalize();
-    const R = HEAD_HW * hs;
+    const R = HEAD_HW * hs, want = v(x, y, z).normalize(), out = (n: P3) => {
     const k = n.y > 0 ? 1.06 : HEAD_BOT;
     const surf = v(n.x * R, n.y * R * k, n.z * R * HEAD_DEPTH);
     const nn = v(n.x, n.y / k, n.z / HEAD_DEPTH).normalize();
-    return { p: surf.addScaledVector(nn, palmT * 0.9).add(v(0, HEAD_BOT * R, 0)).applyQuaternion(qHead).add(hf.headP), palm: nn.clone().negate().applyQuaternion(qHead) };
+    return { p: surf.addScaledVector(nn, palmT * 0.9).add(v(0, HEAD_BOT * R, 0)).applyQuaternion(qHead).add(hf.headP), palm: nn.clone().negate().applyQuaternion(qHead) }; };
+    // these heads are big and the arms short: a place the hand cannot get to (the crown) would leave it inside the skull. It slides down
+    // the side of the head, on the skin, to the first place it reaches
+    let got = out(want); const far = 0.96 * armLen(l);
+    if (o.from && got.p.distanceTo(o.from) > far) {
+      const c = v(0, HEAD_BOT * R, 0).applyQuaternion(qHead).add(hf.headP), side = o.from.clone().sub(c).applyQuaternion(qHead.clone().invert()); side.x = Math.sign(side.x || s) * Math.max(Math.abs(side.x), 0.9 * Math.abs(side.y)); side.z = Math.max(side.z, 0.35 * Math.abs(side.x)); side.normalize();
+      for (let u = 0.04; u <= 1.001; u += 0.04) { got = out(want.clone().lerp(side, u).normalize()); if (got.p.distanceTo(o.from) <= far) break; }
+    }
+    return got;
   };
   switch (touch) {
     case "hip": {
@@ -410,7 +417,7 @@ const targetsOf = (rig: Rig | RigBlend, pose: RigPose, l: Layout): Targets => {
     let fingers = arm.fingers ? dir(arm.fingers) : null;
     if (arm.at) H = v(...arm.at);
     else if (arm.touch) {
-      const c = touchPoint({ touch: arm.touch, s: arm.cross ? -s : s, T, sp, l, hf, feet });
+      const c = touchPoint({ touch: arm.touch, s: arm.cross ? -s : s, T, sp, l, hf, feet, from: S });
       H = c.p;
       if (arm.off) H.add(v(s * arm.off[0] * A, arm.off[1] * A, arm.off[2] * A).applyQuaternion(frame));
       palm = palm ?? c.palm;

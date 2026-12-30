@@ -11,6 +11,18 @@ project. Every rule exists because a render was rejected without it.
 
 **New on this page:** [six Shorts made with version 2](#version-2-six-shorts-from-december-2026), all public on YouTube.
 
+### 3.5: hands no longer vanish inside heads
+
+These cartoon people have big heads and short arms. "Hands on the head" sent both hands to a place the arms cannot reach, so they ended inside the skull, in every video that used the pose, and no check said a word.
+
+<img src="showcase/version-3.5/poses-before-after.jpg" width="820" alt="Left two people: the old poses, one hand gone in the hair and the other arm cut off by the face. Right two: repaired, both hands lie on the head">
+
+(Left: the two old poses. Right: the same ones now.)
+
+- **The check now looks at a person against themselves:** hands and arms that disappear, held things in the head, ties and hair under the skin, hats in walls, a hand out of its sleeve.
+- **Ten ready-made poses are repaired** at the source, and all of them are tested on three bodies.
+- **Small gaps count in close-ups:** a handle 1 cm beside its mug is reported.
+
 **3.4.2 (30 December 2026):** sounds you chose by ear can take turns from Short to Short, and the upload helper has passed its first whole upload; [details](CHANGELOG.md).
 
 **3.4.1 (30 December 2026):** the tool that reads your Shorts' numbers from YouTube Studio stored nothing on a few days of the month, because Studio shortens the date there. Fixed; [details](CHANGELOG.md).

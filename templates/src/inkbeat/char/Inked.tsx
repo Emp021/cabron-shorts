@@ -17,11 +17,13 @@ export type InkedProps = {
   quaternion?: THREE.Quaternion;
   scale?: number | [number, number, number];
   renderOrder?: number;
+  /** what of a person this is, for core/ownbody.ts: "head", "hair", "hat", "torso", "arm L", "hand L", "leg L", "shoe L" */
+  part?: string;
 };
 
-export const Inked: React.FC<InkedProps> = ({ geo, mat, ink = 0.007, under = 0.5, back = 0, cast = true, receive = true, position, rotation, quaternion, scale, renderOrder }) => (
+export const Inked: React.FC<InkedProps> = ({ geo, mat, ink = 0.007, under = 0.5, back = 0, cast = true, receive = true, position, rotation, quaternion, scale, renderOrder, part }) => (
   <group position={position} rotation={rotation} quaternion={quaternion} scale={scale}>
-    <mesh geometry={geo} material={mat} castShadow={cast} receiveShadow={receive} renderOrder={renderOrder} />
+    <mesh geometry={geo} material={mat} castShadow={cast} receiveShadow={receive} renderOrder={renderOrder} userData={part ? { part } : undefined} />
     {ink > 0 ? <mesh geometry={hullGeo(geo)} material={hullMat(ink, under, undefined, undefined, back)} /> : null}
   </group>
 );

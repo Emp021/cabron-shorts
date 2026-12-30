@@ -79,7 +79,7 @@ the parts it chose are really found in the scenes. 22 parts are compulsory for e
 |---|---|---|
 | **Every head, hand and foot at full size** (`closeups`) | **always** | `short.py stills` · [render-and-qa.md](render-and-qa.md) |
 | **You look at every page yourself, before the user sees anything** (`own-look`) | **always** | `short.py stills` makes one page per shot, with a side view of everybody who sits or lies; open each, `eyes.py set KEY -` · [render-and-qa.md](render-and-qa.md) |
-| **Nothing passes through anything** (`solid`) | **always** | `short.py solid` ends at 0 · [render-and-qa.md](render-and-qa.md) |
+| **Nothing passes through anything, also not through the own body** (`solid`) | **always** | `short.py solid` ends at 0: also hands in heads, ties and strands under the skin, hats in walls, hands out of sleeves · [render-and-qa.md](render-and-qa.md) |
 | **Nothing floats, nothing flickers, every hand reaches, every sign can be read** (`touch`) | **always** | `short.py solid` ends at 0; `--plant` proves that it sees your Short · [render-and-qa.md](render-and-qa.md) |
 | **The whole Short once as a preview, and the share moment without sound** (`preview`) | **always** | `short.py preview`, look at its sheets · [short-tool.md](short-tool.md) |
 | **Old against new, on the same frames** (`engine-tests`) | when this Short changes a part of the engine or its look | `plan/ab.py`, `plan/lab_clip.mjs` · [render-and-qa.md](render-and-qa.md) |

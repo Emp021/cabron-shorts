@@ -92,16 +92,21 @@ A fixed 4 exposures shows four stepped ink outlines on every whip and wastes tim
 `node plan/solid_check.mjs --entry src/index.ts --comp <Short> --out out/<short>_solid [--allow plan/<short>_touch.json]`
 (use the plain 30 fps composition, not the `Sub` one; `--no-bundle --bundle <dir>` reuses a bundle).
 - It measures every 3rd frame without drawing it (`core/solid.ts`): each character's bones, body and head against every triangle
-  that is not theirs; people against each other; an arm through its own body; everything that moves, and library props, against the
-  set. The report gives who, what, depth in cm, seconds and place, and `hit_<frame>.png` has a pink ring on it. Exit code 1 = not clean.
+  that is not theirs; people against each other; everything that moves, and library props, against the set. The report gives who, what,
+  depth in cm, seconds and place, and `hit_<frame>.png` has a pink ring on it. Exit code 1 = not clean.
+- **A person against themselves, hair, cloth and joints** (`core/ownbody.ts`, since 3.5): an arm, hand, leg or held thing that disappears in their
+  own head, hair, body or other limb; a tie, strand or cord that dives under the skin and comes out again; hair or a hat through a wall
+  or another person; a hand that left its sleeve. It asks "does it disappear", not "does it touch": a sleeve against the body, a chin in a
+  collar and crossed arms are fine. Usual cure: a hand sent to a place these short arms reach (cheek, temple), `reachW`, a pole that
+  points outwards.
 - Fix the scene: move the prop, change the pose, route the walk (`walkPath`), stop the hand (`stopAt`), open the wall (`doorBox`).
 - **Meant to touch?** Add it to `plan/<short>_touch.json` with a `why`. Match the exact shape, never only its colour: in the splash
   example `#d8342a` was the car AND the door, so a colour-only rule hid an arm in the door. A name helps:
   `<group userData={{ solid: "front door" }}>`. Usual entries: a driver inside a one-piece car shell, mud or water hitting someone, a
   machine part sliding on its own guide.
 - "Hidden" lines (`--all`) cannot be seen from the camera. Fix them only if they are cheap.
-- **It does not see:** contact under ~3 cm, soft things (foliage, grass, instanced meshes, `ink={false}` bits), whatever a character
-  holds or wears, and custom animals (only their meshes as moving objects). Those stay on the eye check of the closeups.
+- **It does not see:** contact under ~3 cm, foliage, grass, instanced meshes, wide soft things (a coat, a cape, a cushion), a hat that sits
+  wrong on its own head, and custom animals (only their meshes as moving objects). Those stay on the look pages and the closeups.
 - After changing `core/solid.ts`, score it on planted mistakes (all 20 must be right): `node plan/solid_check.mjs --entry
   src/lab/index.ts --comp SolidLab --every 2 --out out/lab/solid --pictures 0`, then `python plan/solid_test.py out/lab/solid/report.json`.
 

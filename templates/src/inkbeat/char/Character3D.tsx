@@ -410,12 +410,12 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
           const r1 = LEG_R[1] * b.limb;
           return (
             <group key={i}>
-              <Inked geo={g} mat={legM} ink={ink("limb")} under={under("limb")} cast={cast} />
+              <Inked part={`leg ${i ? "R" : "L"}`} geo={g} mat={legM} ink={ink("limb")} under={under("limb")} cast={cast} />
               <Inked geo={cuffGeo()} mat={hemMat} ink={ink("limb", 0.6)} under={0.2} cast={cast} position={m.c.clone().addScaledVector(d, -r1 * 0.55)} quaternion={quatAlong(d)} scale={[r1 * 1.13, r1 * 0.9, r1 * 1.13]} />
               <group position={sk.feet[i].ankle} quaternion={sk.feet[i].q}>
                 <group position={[0, -ANKLE_Y, 0]}>
-                  <Inked geo={shoes.upper} mat={shoeMat} ink={ink("shoe")} under={under("shoe")} cast={cast} />
-                  <Inked geo={shoes.sole} mat={soleMat} ink={ink("shoe", 0.7)} under={0.1} cast={cast} />
+                  <Inked part={`shoe ${i ? "R" : "L"}`} geo={shoes.upper} mat={shoeMat} ink={ink("shoe")} under={under("shoe")} cast={cast} />
+                  <Inked part={`shoe ${i ? "R" : "L"}`} geo={shoes.sole} mat={soleMat} ink={ink("shoe", 0.7)} under={0.1} cast={cast} />
                   {sneaker ? <Inked geo={laceGeo()} mat={laceMat} ink={0} cast={false} /> : null}
                 </group>
               </group>
@@ -423,10 +423,10 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
           );
         })}
         {parts3.torso ? (
-          <Inked geo={parts3.torso} mat={torsoMat} ink={ink("torso")} under={under("torso")} cast={cast} />
+          <Inked part="torso" geo={parts3.torso} mat={torsoMat} ink={ink("torso")} under={under("torso")} cast={cast} />
         ) : (
           <group position={sk.spine[0].p} quaternion={sk.spine[0].q} scale={[1 + breath * 0.004, 1 + breath * 0.007, 1 + breath * 0.006]}>
-            <Inked geo={torsoBase} mat={torsoMat} ink={ink("torso")} under={under("torso")} cast={cast} />
+            <Inked part="torso" geo={torsoBase} mat={torsoMat} ink={ink("torso")} under={under("torso")} cast={cast} />
           </group>
         )}
         <Inked geo={parts3.neck} mat={skinM} ink={ink("ear")} under={0.2} cast={cast} />
@@ -445,12 +445,12 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
           const r1 = ARM_R[1] * b.limb;
           return (
             <group key={i}>
-              <Inked geo={g} mat={armM} ink={ink("limb")} under={under("limb")} cast={cast} />
-              <Inked geo={cuffGeo()} mat={cuffMat} ink={ink("limb", 0.6)} under={0.2} cast={cast} position={m.c.clone().addScaledVector(d, -r1 * 0.2)} quaternion={quatAlong(d)} scale={[r1 * 1.2, r1 * 0.8, r1 * 1.2]} />
+              <Inked part={`arm ${i ? "R" : "L"}`} geo={g} mat={armM} ink={ink("limb")} under={under("limb")} cast={cast} />
+              <Inked part={`arm ${i ? "R" : "L"}`} geo={cuffGeo()} mat={cuffMat} ink={ink("limb", 0.6)} under={0.2} cast={cast} position={m.c.clone().addScaledVector(d, -r1 * 0.2)} quaternion={quatAlong(d)} scale={[r1 * 1.2, r1 * 0.8, r1 * 1.2]} />
               <group position={h.p} quaternion={h.q} scale={handScale}>
                 {/* the thumb side is anatomy, never the pose; hand ink is light (a hand is small on screen) */}
-                <Inked geo={fingerHand(fit ?? handShape(i), i === 0 ? 1 : -1)} mat={look.gloves ? charMat(look.gloves, { spec: LIGHT.clothSpec * 0.6 }) : skinM} ink={ink("hand", 0.42) / handScale} under={0.15} back={0.035} cast={cast} />
-                {fit && held?.node ? <group matrixAutoUpdate={false} matrix={fit.m}>{held.node}</group> : null}
+                <Inked part={`hand ${i ? "R" : "L"}`} geo={fingerHand(fit ?? handShape(i), i === 0 ? 1 : -1)} mat={look.gloves ? charMat(look.gloves, { spec: LIGHT.clothSpec * 0.6 }) : skinM} ink={ink("hand", 0.42) / handScale} under={0.15} back={0.035} cast={cast} />
+                {fit && held?.node ? <group matrixAutoUpdate={false} matrix={fit.m} userData={{ part: i ? "held R" : "held L" }}>{held.node}</group> : null}
               </group>
             </group>
           );
@@ -466,18 +466,19 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
           <group position={[0, breath * 0.0012, 0]} rotation={[0, headYaw, 0]}>
             <group rotation={[headNod * D2R, 0, -headTilt * D2R]}>
               <group position={[0, HEAD_BOT * HEAD_HW * hs, 0]} scale={hs}>
-                    <Inked geo={head} mat={headMat} ink={ink("head") / hs} under={under("head")} cast={cast} />
+                    <Inked part="head" geo={head} mat={headMat} ink={ink("head") / hs} under={under("head")} cast={cast} />
                     {ears
                       ? ([1, -1] as const).map((s) => <Inked key={s} geo={earGeo(s, seed)} mat={skinM} ink={ink("ear") / hs} under={under("ear")} cast={cast} />)
                       : null}
-                    {hairG ? <Inked geo={hairG} mat={hairMat} ink={ink("hair") / hs} under={under("hair")} cast={cast} /> : null}
+                    {hairG ? <Inked part="hair" geo={hairG} mat={hairMat} ink={ink("hair") / hs} under={under("hair")} cast={cast} /> : null}
                     {hairHem ? <mesh geometry={hairHem} material={inkMat()} /> : null}
-                    {bun ? <Inked geo={bun} mat={hairMat} ink={ink("hair") / hs} under={under("hair")} cast={cast} /> : null}
+                    {bun ? <Inked part="hair" geo={bun} mat={hairMat} ink={ink("hair") / hs} under={under("hair")} cast={cast} /> : null}
                     {/* thin wire: no post ink on the glasses (it would fill the rims) */}
                     {glasses ? <mesh geometry={glasses} material={glassesMat} castShadow={cast} userData={{ outline: false }} /> : null}
                     {parts.map((p, i) => (
                       <Inked
                         key={i}
+                        part="hat"
                         geo={p.geo}
                         mat={charMat(p.color === "hat" ? hatColor : p.color === "band" ? hatBand : p.color, { spec: p.spec ?? 0, gloss: (p.spec ?? 0) * 0.2, rim: p.rim, map: p.tex ? hatTexture(p.tex) : null })}
                         ink={p.hull ? (ink("hat") * (p.inkK ?? 1)) / hs : 0}

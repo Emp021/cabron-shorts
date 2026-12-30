@@ -26,10 +26,10 @@ const away = (p: THREE.Vector3, m: SolidMesh, max: number, enough: number) => {
   return best < max ? best : Infinity;
 };
 const pts = (m: SolidMesh, n: number) => { const t = solidTools.trisOf(m), k = t.length / 9, s = Math.max(1, Math.floor(k / n)), out: THREE.Vector3[] = []; for (let i = 0; i < k; i += s) { const j = i * 9; out.push(v(t[j], t[j + 1], t[j + 2]), v((t[j] + t[j + 3] + t[j + 6]) / 3, (t[j + 1] + t[j + 4] + t[j + 7]) / 3, (t[j + 2] + t[j + 5] + t[j + 8]) / 3), v((t[j] + t[j + 3]) / 2, (t[j + 1] + t[j + 4]) / 2, (t[j + 2] + t[j + 5]) / 2)); } return out; };
-const touches = (a: SolidMesh, b: SolidMesh) => {
-  if (!box1.copy(a.box).expandByScalar(TOUCH).intersectsBox(b.box)) return false;
+const touches = (a: SolidMesh, b: SolidMesh, T = TOUCH) => {
+  if (!box1.copy(a.box).expandByScalar(T).intersectsBox(b.box)) return false;
   const [s, l] = a.size < b.size ? [a, b] : [b, a];
-  for (const [p, q] of [[s, l], [l, s]]) { const B = q.box.clone().expandByScalar(TOUCH); for (const x of pts(p, 90)) if (B.containsPoint(x) && away(x, q, TOUCH * 1.01, TOUCH) <= TOUCH) return true; }
+  for (const [p, q] of [[s, l], [l, s]]) { const B = q.box.clone().expandByScalar(T); for (const x of pts(p, 90)) if (B.containsPoint(x) && away(x, q, T * 1.01, T) <= T) return true; }
   // one runs right through the other without a sample point near its skin
   const t = solidTools.trisOf(s), step = Math.max(1, Math.floor(t.length / 9 / 60)) * 9, L = solidTools.trisOf(l), A = v(), C = v();
   for (let i = 0; i < t.length; i += step) for (let k = 0; k < 3; k++) { A.fromArray(t, i + k * 3); C.fromArray(t, i + ((k + 1) % 3) * 3); let hit = false; solidTools.cross(L, A, C, () => (hit = true)); if (hit) return true; }
@@ -51,6 +51,9 @@ export const contact = (scene: THREE.Object3D, cam: THREE.PerspectiveCamera, h =
   const out: Loose[] = [], q = v(), on = (p: THREE.Vector3) => { q.copy(p).project(cam); return q.z < 1 && Math.abs(q.x) < 0.98 && Math.abs(q.y) < 0.98; }, px = (p: THREE.Vector3, size: number) => Math.round((size * focal) / Math.max(0.1, p.distanceTo(eye))), V = (p: THREE.Vector3) => [p.x, p.y, p.z].map((x) => Math.round(x * 1000) / 1000) as V3;
   const open = (p: THREE.Vector3, mine: (m: SolidMesh) => boolean) => { const e = eye.clone().lerp(p, 1 - Math.min(0.5, 0.04 / Math.max(0.1, eye.distanceTo(p)))), b = new THREE.Box3().setFromPoints([eye, e]); for (const m of ms) { if (!m.opaque || mine(m) || !m.box.intersectsBox(b)) continue; let hit = false; solidTools.cross(solidTools.trisOf(m), eye, e, () => (hit = true)); if (hit) return false; } return true; };
   const set = ms.filter((m) => !m.person);
+  /** how far apart two things may be and still count as touching: 1.6 cm, but close to the lens only what 12 pixels hide (a handle 1 cm beside its mug is plain
+   *  to see in a close-up) */
+  const slack = (m: SolidMesh) => Math.min(TOUCH, Math.max(0.005, (12 * Math.max(0.1, m.box.distanceToPoint(eye))) / focal));
 
   // ---- people: is anything under them?
   const drop = (p: THREE.Vector3, far: number) => { const e = p.clone().add(v(0, -far, 0)), b = new THREE.Box3().setFromPoints([p, e]); let best = Infinity; for (const m of set) if (m.box.intersectsBox(b)) solidTools.cross(solidTools.trisOf(m), p, e, (u) => { best = Math.min(best, u * far); }); return best; };
@@ -74,14 +77,14 @@ export const contact = (scene: THREE.Object3D, cam: THREE.PerspectiveCamera, h =
   // ---- things: does every one hang on something?
   const id = set.map((_, i) => i), find = (i: number): number => (id[i] === i ? i : (id[i] = find(id[i]))), held = new Set<number>(), body = ms.filter((m) => m.person);
   const order = set.map((m, i) => ({ m, i, x: m.box.min.x })).sort((a, b) => a.x - b.x), big = (m: SolidMesh) => m.size > 2.4 || m.box.min.y < 0.012;
-  for (let a = 0; a < order.length; a++) for (let b = a + 1; b < order.length && order[b].x <= order[a].m.box.max.x + TOUCH; b++) { const A = order[a], B = order[b]; if (find(A.i) === find(B.i) || (big(A.m) && big(B.m))) continue; if (touches(A.m, B.m)) id[find(A.i)] = find(B.i); }
+  for (let a = 0; a < order.length; a++) for (let b = a + 1; b < order.length && order[b].x <= order[a].m.box.max.x + TOUCH; b++) { const A = order[a], B = order[b]; if (find(A.i) === find(B.i) || (big(A.m) && big(B.m))) continue; if (touches(A.m, B.m, slack(A.m.size < B.m.size ? A.m : B.m))) id[find(A.i)] = find(B.i); }
   const parts = new Map<number, (SolidMesh & { flies: boolean })[]>(); set.forEach((m, i) => { const r = find(i); parts.set(r, [...(parts.get(r) ?? []), m]); if (big(m) || m.flies) held.add(r); });
   for (const [r, P] of parts) {
-    if (held.has(r)) continue; const b = P.reduce((x, m) => x.union(m.box), new THREE.Box3()), s = b.getSize(v()), size = Math.max(s.x, s.y, s.z), c = b.getCenter(v()), wide = px(c, size);
+    if (held.has(r)) continue; const b = P.reduce((x, m) => x.union(m.box), new THREE.Box3()), s = b.getSize(v()), size = Math.max(s.x, s.y, s.z), c = b.getCenter(v()), wide = px(c, size), tight = Math.min(...P.map(slack));
     if (size < 0.035 || wide < 26 || !on(c)) continue; let d = Infinity, who = "";
     for (const m of body) { if (m.box.distanceToPoint(b.clampPoint(m.box.getCenter(v()), v())) > 0.35 && !b.clone().expandByScalar(0.3).intersectsBox(m.box)) continue; for (const p of P) { if (touches(p, m)) { d = 0; break; } for (const x of pts(p, 25)) { const k = away(x, m, Math.min(d, 0.3), 0.01); if (k < d) { d = k; who = people.find((y) => y.o === m.person)?.name ?? ""; } } } if (d === 0) break; }
-    if (d < 0.02) continue; let g = Infinity; for (const m of set) { if (P.includes(m)) continue; for (const p of P) { if (!p.box.clone().expandByScalar(0.3).intersectsBox(m.box)) continue; for (const x of pts(p, 25)) g = Math.min(g, away(x, m, Math.min(g, 0.3), 0.01)); } }
-    if (Math.min(d, g) < 0.022 || !open(c, (m) => P.some((y) => y === m))) continue;
+    if (d < 1.25 * tight) continue; let g = Infinity; for (const m of set) { if (P.includes(m)) continue; for (const p of P) { if (!p.box.clone().expandByScalar(0.3).intersectsBox(m.box)) continue; for (const x of pts(p, 25)) g = Math.min(g, away(x, m, Math.min(g, 0.3), 0.01)); } }
+    if (Math.min(d, g) < 1.37 * tight || !open(c, (m) => P.some((y) => y === m))) continue;
     // in or beside somebody's hands: it must really touch. Anywhere else only a gap the camera can see counts
     const hand = Math.min(...people.flatMap((y) => { const M = y.o.matrixWorld.clone().multiply(new THREE.Matrix4().makeRotationX(y.P.lean)); return y.P.sk.hands.map((x) => { const p = x.p.clone().applyMatrix4(M); return Math.min(...P.map((m) => away(p, m, 0.3, 0.02))); }); }), Infinity);
     if (hand > 0.3 && g < 0.3) {

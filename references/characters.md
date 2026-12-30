@@ -45,7 +45,7 @@ Now `pose={{ rig: MOVES.run(ph) }}` drives the whole body (pelvis, spine, should
 elbows and knees), and old `armL: [..]` poses still work.
 - **Travel:** walk, run, sneak, march, tired, limp, waddle, tiptoe, crawl, climb, swim. The argument is a PHASE. Get it from
   the distance covered: `gaitPhase("run", metres, height, build)`, so feet, hands and knees stay planted at any speed.
-  Check `gaitRate(...)` ≤ ~2.5 cycles/s; faster strobes: shorten the path or pick a faster gait. A crawl runs at ~1.3 m/s.
+  Check `gaitRate(...)` ≤ ~2.5 cycles/s; faster strobes: shorten the path or pick a faster gait. A crawl runs at ~1.3 m/s. It looks 35 degrees down: a higher chest leaves the hands in the air.
 - **Standing:** stand, handsOnHips, armsCrossed, think, point, wave, shrug, facepalm, headInHands, fistShake, cheer, surrender,
   cower, drenched, startled, flourish, dance.
 - **Low and seated:** crouch, kneel, kneelBoth, beg, sit, sitFloor, pickUp, drive, lieBack, lieFront.

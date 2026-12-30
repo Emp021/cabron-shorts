@@ -1,5 +1,22 @@
 # Changelog
 
+## Version 3.5 (31 December 2026)
+
+A person can no longer go through themselves without anybody noticing, and ten ready-made poses that did it are repaired.
+Picture: ["3.5"](README.md#35-hands-no-longer-vanish-inside-heads).
+
+**New**
+- **`core/ownbody.ts`**, part of `short.py solid`: an arm, hand, leg or held thing that disappears in the person's own head, hair, body or other limb; a tie, a strand of hair or a cord that dives under the skin and comes out again; hair or a hat through a wall or another person; a hand that left its sleeve. It asks "does it disappear", not "does it touch": a sleeve against the body, a chin in a collar and crossed arms are left alone.
+- **Gaps in close-ups** (`core/contact.ts`): near the lens a part 1 cm beside the thing it belongs to is reported. Before, everything under 2 cm passed at any distance.
+
+**Fixed**
+- **Ten poses of `MOVES`:** cower, headInHands and facepalm put the hands inside the head, think and throw into the body, pickUp and limp an arm into the body or a leg; in crawl, sneak and jump the neck came out through the chin. A hand sent to a place on the head that these short arms cannot reach now stops on the skin, at the nearest place they do reach.
+- `crawl` looks 35 degrees down now. A chest lifted higher leaves the hands hanging in the air; for a face to the lens put the lens low in front, or take `MOVES.lieFront({ look: 1 })`.
+
+**Tested:** 8 people with planted faults (all found) and 13 correct ones (none reported), every ready-made pose on three bodies, and ten finished Shorts whose reports were looked at one by one: nearly all were real faults that every earlier check had passed. **Known limits:** wide cloth (a coat, a cape) and a hat that sits wrong on its own head are not seen. No new Short has been published with it yet.
+
+**Updating:** copy `templates/src/inkbeat/` and `templates/plan/solid_check.mjs`, `short.py`, `parts.json`. A Short in progress may show new lines in `short.py solid`: repair the pose, do not loosen the limits. The ten poses look a little different; finished films are left alone.
+
 ## Version 3.4.2 (30 December 2026)
 
 - **Several good recordings of one sound take turns.** Name them `sob`, `sob_2`, `sob_3` in a pick list under `vo/sfx_<name>/picks.json` and write `{"turns": ["sob"]}` into `plan/shorts/_sounds.json`: every Short starts with another one, as the whooshes do. Tested in four mixes of finished Shorts.

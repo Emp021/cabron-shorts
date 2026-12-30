@@ -90,7 +90,7 @@ const sneak = (ph: number): Rig => {
     pelvis: { p: [0.05 * sin(ph - 0.6), -0.3 + 0.04 * sin(2 * ph), -0.06], pitch: 18, yaw: 6 * s },
     spine: { pitch: 26, twist: -8 * s },
     shrug: 0.7,
-    head: { level: 0.95, nod: -4, yaw: 14 * sin(ph * 0.5) },
+    head: { level: 0.92, nod: -3, yaw: 14 * sin(ph * 0.5) },
     armL: arm(-s),
     armR: arm(s),
     legL: stepLeg(ph, 0, d),
@@ -120,7 +120,7 @@ const limp = (ph: number): Rig => {
   const r = walk(ph, { energy: 0.5 });
   const d: GaitDef = { stride: STRIDE.limp, duty: 0.62, lift: 0.03, kick: 0, heel: 14, toe: 0, wide: 0.9 };
   const dip = Math.max(0, sin(ph));
-  return { ...r, pelvis: { p: [0.08 * dip, -0.07 - 0.07 * dip, 0], roll: -8 * dip, pitch: 6 }, spine: { pitch: 10, side: 8 * dip }, armR: { touch: "thigh", shape: "flat" }, legL: stepLeg(ph, 0, d), legR: stepLeg(ph, 0.5, d) };
+  return { ...r, pelvis: { p: [0.08 * dip, -0.07 - 0.07 * dip, 0], roll: -8 * dip, pitch: 6 }, spine: { pitch: 10, side: 8 * dip }, armR: { touch: "thigh", off: [0.1, 0, 0.04], pole: [1, -0.2, -0.4], shape: "flat" }, legL: stepLeg(ph, 0, d), legR: stepLeg(ph, 0.5, d) };
 };
 const waddle = (ph: number): Rig => {
   const d: GaitDef = { stride: STRIDE.waddle, duty: 0.6, lift: 0.08, kick: 0, heel: 8, toe: 4, wide: 1.4 };
@@ -152,9 +152,11 @@ const crawl = (ph: number, o: { low?: number } = {}): Rig => {
   const knee = (k: { z: number; up: number }): LegRig => ({ kneeAt: k.z * 0.72, p: [1, 0.05 * k.up, 0], pitch: 80, yaw: 0 });
   const arm = (h: { z: number; up: number }): ArmRig => ({ p: [0.1, 0, 0.1 + h.z * 0.62], ground: 0.12 * h.up, pole: [0.75, 0.1, -0.7], shape: "flat" });
   return {
-    pelvis: { p: [0.02 * sin(ph), -0.5, -0.3], pitch: 80 + 6 * low, yaw: 5 * s, roll: 4 * sin(ph) },
-    spine: { pitch: 6 + 8 * low, twist: -8 * s },
-    head: { level: 0.86, nod: -4 },
+    // the face looks 35 degrees down: more, and the neck comes out through the chin (over 45). Lift the chest for it and the hands hang in the air (up to
+    // 18 cm in one of our Shorts). For a face to the lens put the lens low in front, or take lieFront({ look: 1 })
+    pelvis: { p: [0.02 * sin(ph), -0.5, -0.3], pitch: 84 + 4 * low, yaw: 5 * s, roll: 4 * sin(ph) },
+    spine: { pitch: -6 + 6 * low, twist: -8 * s },
+    head: { level: 0.56 },
     shrug: 0.25,
     armL: arm(hL),
     armR: arm(hR),
@@ -183,7 +185,7 @@ const WIDE: Pick<Rig, "legL" | "legR"> = { legL: { p: [1.7, 0, 0.02], yaw: 14 },
 
 const handsOnHips = (): Rig => with_(stand({ relax: 0.5 }), { ...WIDE, spine: { pitch: -4 }, armL: { touch: "hip", pole: [1, -0.05, -0.35], shape: "flat" }, armR: { touch: "hip", pole: [1, -0.05, -0.35], shape: "flat" } });
 const armsCrossed = (): Rig => with_(stand(), { spine: { pitch: -3 }, shrug: 0.15, armL: { p: [-0.66, -0.33, 0.6], pole: [1, -0.55, 0.45], fingers: [-1, 0.25, 0.05], palm: [0, 0, -1], shape: "flat" }, armR: { p: [-0.62, -0.47, 0.74], pole: [1, -0.6, 0.6], fingers: [-1, 0.3, -0.1], palm: [0, 0, -1], shape: "flat" } });
-const think = (): Rig => with_(stand(), { spine: { pitch: 5, side: -3 }, head: { tilt: 9, nod: 4 }, armR: { touch: "chin", pole: [0.35, -1, 0.35], shape: "point" }, armL: { p: [-0.42, -0.42, 0.52], pole: [0.9, -0.7, 0], palm: [0, 1, 0], shape: "flat" } });
+const think = (): Rig => with_(stand(), { spine: { pitch: 5, side: -3 }, head: { tilt: 9, nod: 4 }, armR: { touch: "chin", off: [0.06, -0.03, 0.12], pole: [0.8, -1, 0.7], shape: "point" }, armL: { p: [-0.42, -0.42, 0.52], pole: [0.9, -0.7, 0], palm: [0, 1, 0], shape: "flat" } });
 const point = (dir: Vec = [0.35, 0.05, 1]): Rig => {
   const n = Math.hypot(...dir);
   return with_(stand({ side: -1 }), { spine: { twist: -14, pitch: 4 }, armR: { in: "body", p: [(dir[0] / n) * 0.97, (dir[1] / n) * 0.97, (dir[2] / n) * 0.97], palm: [-0.4, -1, 0], shape: "point" }, armL: { touch: "hip", pole: [1, -0.05, -0.4], shape: "flat" } });
@@ -215,7 +217,7 @@ const beg = (): Rig => ({ ...kneelBoth(), spine: { pitch: 8 }, head: { nod: -12,
 const sitFloor = (): Rig => ({ pelvis: { p: [0, -0.86, 0], pitch: -10 }, spine: { pitch: 16 }, head: { level: 0.9 }, armL: { touch: "knee" }, armR: { touch: "knee" }, legL: { p: [1.4, 0, 0.62], yaw: 14, knee: [0.3, 1, 0.3] }, legR: { p: [1.4, 0, 0.62], yaw: 14, knee: [0.3, 1, 0.3] } });
 /** on a seat: `h` = the seat's height in leg lengths under the hips' joint (0.5 = a normal chair) */
 const sit = (o: { recline?: number } = {}): Rig => ({ pelvis: { p: [0, -0.47, 0], pitch: -(o.recline ?? 0) * 0.5 }, spine: { pitch: 3 - (o.recline ?? 0) * 0.5 }, head: { level: 0.9 }, armL: { touch: "thigh", shape: "flat" }, armR: { touch: "thigh", shape: "flat" }, legL: { p: [1.15, 0, 0.46], knee: [0.12, 0.8, 0.6] }, legR: { p: [1.3, 0, 0.56], knee: [0.18, 0.8, 0.6] } });
-const pickUp = (): Rig => ({ pelvis: { p: [0, -0.42, -0.26], pitch: 44 }, spine: { pitch: 34 }, head: { level: 0.55, nod: 16 }, armR: { in: "body", p: [-0.05, -0.92, 0.3], palm: [-1, 0, 0], shape: "grip" }, armL: { touch: "knee", shape: "flat" }, legL: { p: [1.2, 0, 0.2] }, legR: { p: [1.2, 0, -0.16], pitch: 20 } });
+const pickUp = (): Rig => ({ pelvis: { p: [0, -0.42, -0.26], pitch: 44 }, spine: { pitch: 34 }, head: { level: 0.55, nod: 16 }, armR: { in: "body", p: [0.1, -0.9, 0.34], palm: [-1, 0, 0], shape: "grip" }, armL: { p: [0.62, -0.5, 0.1], pole: [1, 0.3, -0.2], shape: "open" }, legL: { p: [1.2, 0, 0.2] }, legR: { p: [1.2, 0, -0.16], pitch: 20 } });
 
 // ------------------------------------------------------------------ effort
 const push = (ph = 0): Rig => {
@@ -229,7 +231,7 @@ const carry = (): Rig => with_(stand({ relax: 0.3 }), { pelvis: { p: [0, -0.06, 
 const throw_ = (u: number): RigBlend | Rig => {
   const wind: Rig = { pelvis: { p: [0, -0.12, -0.16], yaw: 32 }, spine: { pitch: -8, twist: 26 }, head: { level: 1, yaw: -44 }, armR: { p: [0.52, 0.42, -0.42], pole: [1, -0.4, -0.5], palm: [0, 1, 0.5], shape: "grip" }, armL: { p: [0.2, 0.05, 0.85], shape: "open" }, legL: { p: [1, 0.18, 0.42], pitch: -8 }, legR: { p: [1.1, 0, -0.34], yaw: 34 } };
   const rel: Rig = { pelvis: { p: [0, -0.16, 0.2], yaw: -20, pitch: 10 }, spine: { pitch: 16, twist: -30 }, head: { level: 1, yaw: 34 }, armR: { p: [-0.05, 0.28, 0.92], pole: [1, -0.2, 0], palm: [0, -1, 0.3], shape: "open" }, armL: { p: [0.4, -0.55, -0.4] }, legL: { p: [1, 0, 0.42] }, legR: { p: [1, 0, -0.5], pitch: 48 } };
-  const end: Rig = { ...rel, spine: { pitch: 30, twist: -42 }, armR: { p: [-0.55, -0.55, 0.45], shape: "relaxed" } };
+  const end: Rig = { ...rel, spine: { pitch: 30, twist: -42 }, armR: { p: [-0.4, -0.5, 0.72], shape: "relaxed" } };
   return u < 0.45 ? { from: stand(), to: wind, u: ss(0, 0.45, u) } : u < 0.65 ? { from: wind, to: rel, u: ss(0.45, 0.65, u) } : { from: rel, to: end, u: ss(0.65, 1, u) };
 };
 const kick = (u: number): Rig | RigBlend => {
@@ -254,7 +256,7 @@ const climb = (ph: number): Rig => {
 /** u 0 → 1: crouch (0-0.25), take off, tuck at the top (0.5), land (0.8) and recover. `up` = height in leg lengths */
 const jump = (u: number, o: { up?: number } = {}): Rig | RigBlend => {
   const H = o.up ?? 0.55;
-  const load: Rig = { squash: 0.94, pelvis: { p: [0, -0.4, -0.12], pitch: 26 }, spine: { pitch: 24 }, head: { level: 1 }, armL: { p: [0.2, -0.62, -0.62], shape: "fist" }, armR: { p: [0.2, -0.62, -0.62], shape: "fist" }, legL: { p: [1.2, 0, 0] }, legR: { p: [1.2, 0, 0] } };
+  const load: Rig = { squash: 0.94, pelvis: { p: [0, -0.4, -0.12], pitch: 26 }, spine: { pitch: 24 }, head: { level: 0.82 }, armL: { p: [0.2, -0.62, -0.62], shape: "fist" }, armR: { p: [0.2, -0.62, -0.62], shape: "fist" }, legL: { p: [1.2, 0, 0] }, legR: { p: [1.2, 0, 0] } };
   const at = (k: number, tuck: number): Rig => ({ squash: 1 + 0.05 * (1 - tuck), pelvis: { p: [0, H * k + 0.04, 0], pitch: 4 }, spine: { pitch: -6 + 14 * tuck }, shrug: 0.4, head: { level: 1, nod: -6 }, armL: { p: [0.42, 0.72, 0.3], palm: [0, 0, 1], shape: "open" }, armR: { p: [0.42, 0.72, 0.3], palm: [0, 0, 1], shape: "open" }, legL: { p: [1.1, H * k + 0.34 * tuck, 0.14 * tuck], pitch: 48 - 30 * tuck }, legR: { p: [1.1, H * k + 0.2 * tuck, -0.3 * tuck], pitch: 48 } });
   if (u < 0.22) return { from: stand({ relax: 0 }), to: load, u: ss(0, 0.2, u) };
   if (u < 0.32) return { from: load, to: at(0.25, 0), u: ss(0.22, 0.32, u) };

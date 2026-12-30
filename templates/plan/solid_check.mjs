@@ -53,7 +53,7 @@ const meant = events.filter(ok);
 const bad = events.filter((e) => !ok(e) && e.seen === "yes").sort((a, b) => b.cm - a.cm);
 const quiet = events.filter((e) => !ok(e) && e.seen !== "yes");
 const t = (f) => (f / comp.fps).toFixed(1);
-const say = (e) => `${t(e.first)}-${t(e.last)} s  ${e.who}'s ${e.part}${e.parts.length > 1 ? ` (+ ${e.parts.filter((p) => p !== e.part).join(", ")})` : ""} ${e.what === "their own neck" ? `is bent back ${e.cm.toFixed(0)} degrees, the neck comes out through the chin: lift the chest (MOVES.lieFront({ look: 1 })), of` : e.kind === "inside" ? "is INSIDE" : "goes " + e.cm.toFixed(0) + " cm through"} ${e.what}   at ${e.at.join(", ")}`;
+const say = (e) => `${t(e.first)}-${t(e.last)} s  ${e.kind === "soft" ? `the ${e.who}` : `${e.who}'s ${e.part}`}${e.parts.length > 1 ? ` (+ ${e.parts.filter((p) => p !== e.part).join(", ")})` : ""} ${e.what === "their own neck" ? `is bent back ${e.cm.toFixed(0)} degrees, the neck comes out through the chin: lift the chest (MOVES.lieFront({ look: 1 })), of` : e.kind === "inside" ? "is INSIDE" : e.kind === "gap" ? `has a gap of ${e.cm.toFixed(0)} cm between` : e.kind === "soft" ? "dives under the skin of" : e.kind === "self" ? `disappears (${e.cm.toFixed(0)} cm deep) in` : "goes " + e.cm.toFixed(0) + " cm through"} ${e.what}   at ${e.at.join(", ")}`;
 const frames = [...new Set(bad.map((e) => e.frame))].slice(0, Number(arg("pictures", "6")));
 await Promise.all([0, 1].map(async (w) => {
   for (let i = w; i < frames.length; i += 2) {

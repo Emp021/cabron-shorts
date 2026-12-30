@@ -9,11 +9,12 @@ import type { Skeleton } from "../char/body";
 import { ANKLE_Y, HEAD_HW, TORSO_DEPTH, TORSO_R } from "../char/family";
 import type { Layout } from "../char/skeleton";
 import type { V3 } from "../types";
+import { ownBody } from "./ownbody";
 
 /** what Character3D hangs on its root group (userData.person) */
 export type Person = { name?: string; sk: Skeleton; l: Layout; lean: number };
 /** seen: "yes", "hidden" (something opaque is in front) or "off" (outside the frame) */
-export type SolidHit = { kind: "person" | "self" | "object" | "inside"; who: string; part: string; what: string; cm: number; at: V3; seen: "yes" | "hidden" | "off" };
+export type SolidHit = { kind: "person" | "self" | "object" | "inside" | "soft" | "hair" | "gap"; who: string; part: string; what: string; cm: number; at: V3; seen: "yes" | "hidden" | "off" };
 
 type Mesh = { o: THREE.Mesh; box: THREE.Box3; tris: Float32Array | null; person: THREE.Object3D | null; root: THREE.Object3D | null; size: number; opaque: boolean };
 type Chain = { part: string; pts: THREE.Vector3[]; tol: number; hand?: number };
@@ -211,20 +212,10 @@ export const checkSolid = (scene: THREE.Object3D, cam: THREE.PerspectiveCamera):
     const upC = v(0, 1, 0).applyQuaternion(P.sk.qChest as THREE.Quaternion), upH = v(0, 1, 0).applyQuaternion(new THREE.Quaternion().copy(P.sk.headQ as THREE.Quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((P.sk.head.nod * Math.PI) / 180, (P.sk.head.yaw * Math.PI) / 180, (-P.sk.head.tilt * Math.PI) / 180, "YXZ")))), fC = v(0, 0, 1).applyQuaternion(P.sk.qChest as THREE.Quaternion);
     const bent = (upC.angleTo(upH) * 180) / Math.PI;
     if (bent > NECK && upH.dot(fC) < 0) { const h = chainsOf(P, o.matrixWorld).find((c) => c.part === "head")!.pts[1]; add({ kind: "self", who: name, part: "head", what: "their own neck", cm: bent }, h, (q) => q.person === o); }
-    // ---- their own arm through their own body or head
-    const cs = chainsOf(P, o.matrixWorld);
-    const k = v().setFromMatrixScale(o.matrixWorld).y;
-    const spine = cs.find((c) => c.part === "body")!.pts;
-    const head = cs.find((c) => c.part === "head")!.pts[1];
-    for (const c of cs) if (c.hand)
-      for (let i = 0; i <= 8; i++) {
-        const p = c.pts[1].clone().lerp(c.pts[2], i / 8);
-        const line = new THREE.Line3(spine[0], spine[2]).closestPointToPoint(p, true, v());
-        const rb = 0.6 * TORSO_R * TORSO_DEPTH * P.l.b.torsoDepth * k, rh = 0.72 * HEAD_HW * P.l.b.headScale * k;
-        const deep = Math.max(rb - line.distanceTo(p), rh - head.distanceTo(p));
-        if (deep > 0.01) add({ kind: "self", who: name, part: c.part, what: rh - head.distanceTo(p) > 0.01 ? "their own head" : "their own body", cm: deep * 100 + 3 }, p, (q) => q.person === o);
-      }
   }
+
+  // ---- themselves, soft things, hair and hats, joints (ownbody.ts)
+  ownBody(scene, people, ms, solidTools, add);
 
   // ---- moving objects against everything, still props against each other
   const roots = [...new Set(ms.map((m) => m.root).filter((r): r is THREE.Object3D => !!r))];
