@@ -11,6 +11,8 @@ project. Every rule exists because a render was rejected without it.
 
 **New on this page:** [six Shorts made with version 2](#version-2-six-shorts-from-december-2026), all public on YouTube.
 
+**3.4.2 (30 December 2026):** sounds you chose by ear can take turns from Short to Short, and the upload helper has passed its first whole upload; [details](CHANGELOG.md).
+
 **3.4.1 (30 December 2026):** the tool that reads your Shorts' numbers from YouTube Studio stored nothing on a few days of the month, because Studio shortens the date there. Fixed; [details](CHANGELOG.md).
 
 ### 3.4: the agent looks first, you no longer find the obvious faults
@@ -56,7 +58,7 @@ It refuses the wrong channel, a wrong date and any field that does not read back
 
 <img src="showcase/version-3.1/upload-before-after.svg" width="720" alt="Before: 215 separate browser actions for five Shorts. Now: one hand-over, one look, every field read back">
 
-Tested on the real Studio with a private clip (28 December 2026): title, description, cover, tags, settings, date and hour filled in and read back in 13 seconds. The last click, Schedule, and a whole batch have passed on a copy of Studio's form only, so look at the first one before you press Schedule.
+Tested on the real Studio with a private clip (28 December 2026): title, description, cover, tags, settings, date and hour filled in and read back in 13 seconds. Since 30 December 2026 the last click, Schedule, is proven there too, with a whole upload read back right. Several videos in one go have passed on a copy of Studio's form only.
 
 **3.1.1 repairs it:** in 3.1 the helper stopped at the tags and could not set the date on the real Studio. If you have 3.1, replace `plan/studio_upload.js`.
 

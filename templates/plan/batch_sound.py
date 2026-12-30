@@ -13,7 +13,7 @@ SOFT = {"fart2": 6, "bear": 9, "whoosh": 15, "swish": 12, "shimmer": 14, "gleam"
         "purr": 11, "fly": 13, "flip": 11, "rustle": 11, "heartbeat": 11, "snore": 11, "firework": 11, "boom": 9, "sob": 11, "babylaugh": 10, "hic": 5, "sneeze": 6, "fart": 6, "meow": 8, "drum": 10, "gasp": 11, "wheel": 14, "scurry": 12, "squeak": 12, "stones": 9, "alarm": 13, "buzz": 12}
 PAN = {"whoosh": (-0.6, 0.6), "swish": (0.4, -0.3), "jet": (-0.6, 0.6), "fly": (-0.6, 0.5), "scurry": (-0.4, 0.4), "street": (-0.2, 0.2), "tick": (0.3, 0.3)}
 
-_P = Path("plan/shorts/_sounds.json")   # optional: {"prefer": {"wind": ["igloo", "wind"]}} = the sound "wind" always comes from vo/sfx_igloo
+_P = Path("plan/shorts/_sounds.json")   # optional: {"prefer": {"wind": ["igloo", "wind"]}} = the sound "wind" always comes from vo/sfx_igloo; {"turns": ["sob"]} = sob, sob_2, sob_3 ... take turns like the whooshes
 if _P.exists(): PREF = json.loads(_P.read_text(encoding="utf8")).get("prefer", {})
 for _f in glob.glob("plan/shorts/[a-z]*.json"):   # every Short keeps its own choices there
     _k, _j = Path(_f).stem, json.loads(Path(_f).read_text(encoding="utf8"))
@@ -39,6 +39,7 @@ def pick(lib, cue, key=""):
 
 
 TURNS = ("whoosh",)   # sounds that take turns: whoosh, whoosh_2, whoosh_3 ... of the library (sfx_find.py with "takes": 4), another first one in every Short
+if _P.exists(): TURNS += tuple(n for n in json.loads(_P.read_text(encoding="utf8")).get("turns", []) if n not in TURNS)
 
 
 def turns(k, d, lib, out, soft, pan):

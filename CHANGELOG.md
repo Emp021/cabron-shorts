@@ -1,5 +1,12 @@
 # Changelog
 
+## Version 3.4.2 (30 December 2026)
+
+- **Several good recordings of one sound take turns.** Name them `sob`, `sob_2`, `sob_3` in a pick list under `vo/sfx_<name>/picks.json` and write `{"turns": ["sob"]}` into `plan/shorts/_sounds.json`: every Short starts with another one, as the whooshes do. Tested in four mixes of finished Shorts.
+- The upload helper went through a whole real upload, with the Schedule click: form 28 seconds, click 4, every field right. Several videos in one go are still tested on a copy of the form only.
+
+**Updating:** copy `templates/plan/batch_sound.py`.
+
 ## Version 3.4.1 (30 December 2026)
 
 **Fixed**

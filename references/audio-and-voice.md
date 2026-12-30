@@ -115,7 +115,7 @@ refuses while a FAIL is open.
   voice and music): choose by `z` before the mix, and let the user listen.
 
 **Whooshes:** the mixer puts the loudest point of a `whoosh` / `swish` on the cut nearest to its cue (0.25 s), not the start of the file.
-With `"takes": 4` in the cue list `sfx_find.py` keeps whoosh, whoosh_2, whoosh_3 ... and the Shorts take turns with them. A signature
+With `"takes": 4` in the cue list `sfx_find.py` keeps whoosh, whoosh_2, whoosh_3 ... and the Shorts take turns with them. Other sounds do the same when they are named in `{"turns": ["sob"]}` in `plan/shorts/_sounds.json`. A signature
 transition is the exception: `"sound": {"over": {"whoosh": "whoosh"}}` in the Short's json keeps one file.
 
 ## The sound step of `short.py`
